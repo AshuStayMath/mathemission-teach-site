@@ -1,0 +1,5 @@
+# AK's Weekly Note is public: MM Study (study.mathemission.in) reads these files directly, so a note
+# published here reaches students at once (doc 120).
+<IfModule mod_headers.c>
+  Header set Access-Control-Allow-Origin "*"
+</IfModule>

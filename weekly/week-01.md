@@ -38,6 +38,7 @@ That leaves exactly $j$ terms equal to $1$, so the sum is $j = \lfloor nf \rfloo
 - $n = 2$ gives a favourite: $\lfloor x \rfloor + \left\lfloor x + \tfrac12 \right\rfloor = \lfloor 2x \rfloor$.
 - $\displaystyle\sum_{k=0}^{9} \left\lfloor \pi + \frac{k}{10} \right\rfloor = \lfloor 10\pi \rfloor = 31$. Nine terms are $3$ and one is $4$.
 
+<!-- teach -->
 ## In class
 - **Where it appears:** sums of floors with equally spaced shifts, often disguised as $\displaystyle\sum_{k=0}^{n-1}\left\lfloor \frac{m+k}{n}\right\rfloor$ with $x = \frac{m}{n}$.
 - **The trap:** students try to evaluate each floor separately. Show them the "split off the fractional part" move first. It is the whole proof.
@@ -51,6 +52,22 @@ This note is **your copy**. Change anything. The original stays in AK's Lab.
 2. **Link:** tap [[Fractional Part]] and [[Floor Function]]. If that note is not in your notebook yet, the tap opens a new blank note with that title. In each, write 3 lines in your own words: what the idea says and where you would use it.
 3. **Connect:** add one link to a note of yours where floors appear (a question, a lecture, a trick).
 4. **Modify:** add your own example or classroom story below.
+<!-- /teach -->
+<!-- study -->
+## In the exam
+- **Where it appears in JEE:** sums of floors with equally spaced shifts, such as $\lfloor x \rfloor + \left\lfloor x + \tfrac13 \right\rfloor + \left\lfloor x + \tfrac23 \right\rfloor$, inside an equation to solve or a sum to evaluate. Spot the shifts $0, \tfrac1n, \dots, \tfrac{n-1}{n}$ and the whole sum becomes one floor, $\lfloor nx \rfloor$.
+- **The usual slip:** working out each floor on its own and miscounting the terms that jump to the next integer. Split off the fractional part first; then you only count.
+- **Try:** find all real $x$ with $\lfloor x \rfloor + \left\lfloor x + \tfrac12 \right\rfloor = 7$. *(Answer: by the $n = 2$ case this is $\lfloor 2x \rfloor = 7$, so $7 \le 2x < 8$, that is $3.5 \le x < 4$.)*
+
+---
+
+## Your turn: link it into your notes
+This note is **your copy** in My Notes. Change anything. The original stays with AK.
+1. **Read** it once with a pen in hand.
+2. **Link:** tap [[Fractional Part]] and [[Floor Function]]. If that note is not in your notebook yet, the tap opens a new blank note with that title. In each, write 3 lines in your own words: what the idea says and where you would use it.
+3. **Connect:** add one link to a note of yours where floors appear (a PYQ you solved, a chapter note, a question from your Mistake Book).
+4. **Try it:** solve the Try question above before you read its answer, and write your working below.
+<!-- /study -->
 
 ### My notes
 -

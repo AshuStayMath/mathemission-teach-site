@@ -38,6 +38,7 @@ Either way we get the larger number. Stepping left instead gives the min. $\blac
 - $\max(x, -x) = \dfrac{0 + |2x|}{2} = |x|$. So the modulus function is itself a maximum.
 - Adding the two formulas: $\max(f,g) + \min(f,g) = f + g$.
 
+<!-- teach -->
 ## In class
 - **Where it appears:** graphs and integrals of $\max\{f(x), g(x)\}$ or $\min\{f(x), g(x)\}$. The formula turns a "piecewise" function into one expression, and it shows exactly where the corner is: where $f = g$, because that is where $|f-g|$ has its kink.
 - **The trap:** students try to integrate $\max\{f, g\}$ as one curve. First find where $f = g$, then split the interval and take the upper curve on each piece.
@@ -51,6 +52,22 @@ This note is **your copy**. Change anything. The original stays in AK's Lab.
 2. **Link:** tap [[Absolute Value]] and [[Graph Transformations]]. If that note is not in your notebook yet, the tap opens a new blank note with that title. In each, write 3 lines in your own words: what the idea says and where you would use it.
 3. **Connect:** add one link to a note of yours where max or min of two functions appears (a graph, an integral, a question).
 4. **Modify:** add your own example or classroom story below.
+<!-- /teach -->
+<!-- study -->
+## In the exam
+- **Where it appears in JEE:** the area or integral of $\max\{f(x), g(x)\}$ or $\min\{f(x), g(x)\}$, and questions on where such a function is not differentiable. The corners sit where $f = g$, because that is where $|f-g|$ has its kink.
+- **The usual slip:** integrating $\max\{f, g\}$ as one curve. First find where $f = g$, then split the interval and take the right curve on each piece.
+- **Try:** $\displaystyle\int_{-1}^{1} \min\{x, x^2\}\,dx$. *(Answer: on $[-1, 0]$, $x \le x^2$; on $[0, 1]$, $x^2 \le x$. So $-\frac12 + \frac13 = -\frac16$.)*
+
+---
+
+## Your turn: link it into your notes
+This note is **your copy** in My Notes. Change anything. The original stays with AK.
+1. **Read** it once with a pen in hand.
+2. **Link:** tap [[Absolute Value]] and [[Graph Transformations]]. If that note is not in your notebook yet, the tap opens a new blank note with that title. In each, write 3 lines in your own words: what the idea says and where you would use it.
+3. **Connect:** add one link to a note of yours where max or min of two functions appears (a graph, an integral, a PYQ you solved).
+4. **Try it:** solve the Try question above before you read its answer, and write your working below.
+<!-- /study -->
 
 ### My notes
 -
