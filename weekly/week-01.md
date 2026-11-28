@@ -14,9 +14,9 @@ tags:
 
 # Hermite's Identity
 
-> [!abstract] The identity
-> For every real $x$ and every positive integer $n$,
-> $$\sum_{k=0}^{n-1} \left\lfloor x + \frac{k}{n} \right\rfloor = \lfloor nx \rfloor$$
+**The identity.** For every real $x$ and every positive integer $n$,
+
+$$\sum_{k=0}^{n-1} \left\lfloor x + \frac{k}{n} \right\rfloor = \lfloor nx \rfloor$$
 
 **Key idea:** split $x$ into its integer part and its [[Fractional Part]]. The integer part passes straight through the [[Floor Function]], so only the fractional part needs thought.
 
@@ -48,7 +48,7 @@ That leaves exactly $j$ terms equal to $1$, so the sum is $j = \lfloor nf \rfloo
 ## Your turn: link it into your brain
 This note is **your copy**. Change anything. The original stays in AK's Lab.
 1. **Read** it once with a pen in hand.
-2. **Link:** click [[Fractional Part]] and [[Floor Function]]. If you don't have those notes yet, Obsidian creates them. Write 3 lines in each in your own words.
+2. **Link:** tap [[Fractional Part]] and [[Floor Function]]. If that note is not in your notebook yet, the tap opens a new blank note with that title. In each, write 3 lines in your own words: what the idea says and where you would use it.
 3. **Connect:** add one link to a note of yours where floors appear (a question, a lecture, a trick).
 4. **Modify:** add your own example or classroom story below.
 
