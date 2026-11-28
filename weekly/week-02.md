@@ -14,9 +14,9 @@ tags:
 
 # The Maximum of Two Functions
 
-> [!abstract] The formula
-> For any two real numbers (or functions) $f$ and $g$,
-> $$\max(f, g) = \frac{f + g + |f - g|}{2}, \qquad \min(f, g) = \frac{f + g - |f - g|}{2}$$
+**The formula.** For any two real numbers (or functions) $f$ and $g$,
+
+$$\max(f, g) = \frac{f + g + |f - g|}{2}, \qquad \min(f, g) = \frac{f + g - |f - g|}{2}$$
 
 **Key idea:** every pair of numbers is "the midpoint, plus or minus half the gap". The gap is $|f - g|$, the [[Absolute Value]] of the difference. So the larger one is the midpoint plus half the gap, and the smaller one is the midpoint minus half the gap.
 
@@ -48,7 +48,7 @@ Either way we get the larger number. Stepping left instead gives the min. $\blac
 ## Your turn: link it into your brain
 This note is **your copy**. Change anything. The original stays in AK's Lab.
 1. **Read** it once with a pen in hand.
-2. **Link:** click [[Absolute Value]] and [[Graph Transformations]]. If you don't have those notes yet, Obsidian creates them. Write 3 lines in each in your own words.
+2. **Link:** tap [[Absolute Value]] and [[Graph Transformations]]. If that note is not in your notebook yet, the tap opens a new blank note with that title. In each, write 3 lines in your own words: what the idea says and where you would use it.
 3. **Connect:** add one link to a note of yours where max or min of two functions appears (a graph, an integral, a question).
 4. **Modify:** add your own example or classroom story below.
 
