@@ -14,10 +14,11 @@ tags:
 
 # Telescoping Series
 
-> [!abstract] The result
-> If the general term can be written as $T_n = V(n) - V(n+1)$ for some function $V$, then
-> $$\sum_{n=1}^{N} T_n = V(1) - V(N+1)$$
-> Every middle term cancels, like a telescope folding shut.
+**The result.** If the general term can be written as $T_n = V(n) - V(n+1)$ for some function $V$, then
+
+$$\sum_{n=1}^{N} T_n = V(1) - V(N+1)$$
+
+Every middle term cancels, like a telescope folding shut.
 
 **Key idea:** there is no formula to memorise. The skill is to *see* $T_n$ as a difference of the same function at two neighbouring places. Most often that difference comes from [[Partial Fractions]] or a clever factorisation like the one in [[The Sophie Germain to Abel's Summation]].
 
@@ -48,7 +49,7 @@ $$S_{10} = \tfrac12\,[V(1) - V(11)] = \tfrac12\left[-1 - \tfrac{1}{109}\right] =
 ## Your turn: link it into your brain
 This note is **your copy**. Change anything. The original stays in AK's Lab.
 1. **Read** it once with a pen in hand.
-2. **Link:** click [[Partial Fractions]] and [[The Sophie Germain to Abel's Summation]]. If you don't have those notes yet, Obsidian creates them. Write 3 lines in each in your own words.
+2. **Link:** tap [[Partial Fractions]] and [[The Sophie Germain to Abel's Summation]]. If that note is not in your notebook yet, the tap opens a new blank note with that title. In each, write 3 lines in your own words: what the idea says and where you would use it.
 3. **Connect:** add one link to a note of yours where a sum collapsed (a question, a lecture, a trick).
 4. **Modify:** add your own example or classroom story below.
 
