@@ -445,8 +445,8 @@ function form() {
       <label class="f">How many of each type <span class="pill2">(available in brackets)</span></label>
       <div class="row3">${FORM_BUCKETS(t).filter(([b]) => b !== 'subj' || avail.subj || W.counts[t].subj).map(([b, name]) => `<div><label class="f" style="margin-top:0">${name} <span class="pill2">(${avail[b]})</span></label><input class="i" type="number" min="0" max="${max}" data-n="${b}" value="${W.counts[t][b] || 0}"></div>`).join('')}</div>
       <p class="small dim" style="margin-top:6px">Total ${total()} · up to ${max} questions per sheet${K.pro() ? '' : ' on the Free plan (90 with Teach Pro)'}.</p>
-      ${t === 'adv' ? `<label class="f">Difficulty mix</label>
-      <div class="seg" id="diff">${[['easy', 'Gentle'], ['balanced', 'Balanced'], ['hard', 'Tough'], ['any', 'Any']].map(([k, v]) => `<button data-v="${k}" class="${W.diff === k ? 'on' : ''}">${v}</button>`).join('')}</div>` : ''}
+      <label class="f">Difficulty mix</label>
+      <div class="seg" id="diff">${[['easy', 'Gentle'], ['balanced', 'Balanced'], ['hard', 'Tough'], ['any', 'Any']].map(([k, v]) => `<button data-v="${k}" class="${W.diff === k ? 'on' : ''}">${v}</button>`).join('')}</div>
       <label class="f">Order inside each section</label>
       <div class="seg" id="ord">${[['easy', 'Easy → hard'], ['chapter', 'By chapter'], ['mixed', 'Mixed']].map(([k, v]) => `<button data-v="${k}" class="${W.order === k ? 'on' : ''}">${v}</button>`).join('')}</div>
       <label class="cb" style="margin-top:10px"><input type="checkbox" id="avoid" ${W.avoid ? 'checked' : ''}>Skip questions already used in my saved sheets and DPPs</label>
@@ -575,7 +575,7 @@ function dppToW() {
   W.chapters = D.chapter ? [D.chapter] : [];
   W.concepts = D.chapter ? D.topics.map(c => D.chapter + ':' + c) : [];
   [W.yFrom, W.yTo] = D.track === 'main' ? [2019, 2026] : [2006, 2026];
-  W.diff = D.track === 'main' ? 'any' : D.diff; W.order = 'easy'; W.avoid = D.avoid;   // most JEE Main rows have no difficulty yet (30 Nov)
+  W.diff = D.diff; W.order = 'easy'; W.avoid = D.avoid;   // every JEE Main question has a level since 30 Nov
 }
 /* Free questions per type for the current choice (not used before, when skipping). */
 function dppAvail() {
@@ -667,10 +667,10 @@ function dppShape() {
     <div class="box">
       <label class="f" style="margin-top:0">How many questions?</label>
       <div class="seg" id="dN">${[5, 10, 15, 20].map(k => `<button data-v="${k}" class="${D.n === k ? 'on' : ''}">${k}${k > max ? ' <i class=ix-lock style="margin:0 0 0 .3em"></i>' : ''}</button>`).join('')}</div>
-      ${D.track === 'adv' ? `      <label class="f">Easy to hard</label>
+      <label class="f">Easy to hard</label>
       <div class="seg" id="dDiff">${[['easy', 'Gentle'], ['balanced', 'Balanced'], ['hard', 'Tough']].map(([k, v]) => `<button data-v="${k}" class="${D.diff === k ? 'on' : ''}">${v}</button>`).join('')}</div>
       <div class="dppmix" aria-hidden="true"><i style="flex:${nEasy || .001};background:#7de8f7"></i><i style="flex:${nMod || .001};background:var(--blue)"></i><i style="flex:${nHard || .001};background:var(--gold)"></i></div>
-      <p class="small dim">${nEasy} easy · ${nMod} moderate · ${nHard} difficult · about ${mins} minutes</p>` : `<p class="small dim" style="margin-top:10px">About ${mins} minutes. JEE Main questions are spread over the chapter’s topics; difficulty levels for JEE Main are not tagged yet.</p>`}
+      <p class="small dim">${nEasy} easy · ${nMod} moderate · ${nHard} difficult · about ${mins} minutes</p>
       <label class="f">Where questions come from</label>
       <div class="seg" id="dSrc"><button data-v="pyq" class="${D.src === 'pyq' || !pracOk ? 'on' : ''}">PYQs only</button>${pracOk ? `<button data-v="prac" class="${D.src === 'prac' ? 'on' : ''}">Practice sets</button><button data-v="mix" class="${D.src === 'mix' ? 'on' : ''}">Mix of all</button>` : ''}</div>
       ${pracOk ? '' : `<p class="small dim" style="margin-top:6px">${D.track === 'adv' && !K.pro() ? 'RA Plus, MM Fresh Problems and the test-series style sets come with Teach Pro.' : 'Only PYQs are available for this exam.'}</p>`}
