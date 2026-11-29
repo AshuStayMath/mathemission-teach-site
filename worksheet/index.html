@@ -16,6 +16,17 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/kit/kit.js?v=7"></script>
 <style>
+.ix-zap,.ixo-zap{--ix:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M13 2L3 14h9l-1 8 10-12h-9l1-8z%22/%3E%3C/svg%3E")}
+/* Tomorrow's DPP */
+.dpplast{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:4px 0 14px;padding:14px;border-radius:16px;border:1px solid var(--blue);background:linear-gradient(135deg,rgba(47,123,255,.18),rgba(34,211,238,.06));color:var(--text)}
+.dpplast:hover{border-color:var(--cyan)}
+.dpplast .dppic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--blue);color:#fff}
+.dpplast>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px}
+.dpplast small{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--cyan)}
+.dpplast b{font-size:15px}.dpplast em{font-style:normal;font-size:13px;color:var(--muted)}
+.dppmix{display:flex;gap:2px;height:10px;border-radius:6px;overflow:hidden;margin:10px 0 6px;max-width:420px}
+.dppok{display:flex;gap:10px;align-items:flex-start;margin:10px 0 12px;padding:11px 13px;border-radius:12px;border:1px solid rgba(34,211,238,.45);background:rgba(34,211,238,.08);font-size:14px;line-height:1.45}
+.dppok i{color:var(--cyan);margin-top:2px}
 .cpanel{margin:6px 0 4px 10px;padding:9px 11px 4px;border-left:2px solid var(--cyan);border-radius:0 10px 10px 0;background:rgba(34,211,238,.05)}
 .cptitle{font-size:12.5px;font-weight:700;color:var(--text);margin:2px 0 8px}
 .csec{padding:8px 0 4px;border-top:1px dashed var(--line)}.csec:first-of-type{border-top:0;padding-top:0}
@@ -202,7 +213,7 @@ const FORM_BUCKETS = t => BUCKETS[t].filter(([b]) => b !== 'page');
 const DIFF = { any: null, easy: [.5, .4, .1], balanced: [.3, .5, .2], hard: [.1, .4, .5] };
 const DNAME = ['Easy', 'Moderate', 'Difficult'];
 
-let CH = [], META = [], FULL = {}, SAVED = [], PREFS = {}, MYQ = {};
+let CH = [], META = [], FULL = {}, SAVED = [], PREFS = {}, MYQ = {}, DLOG = [];
 /* Sheet logo (Teach Pro): { mode: 'mm' | 'own' | 'none', img: data URL }. Its own user_kv key so prefs stay small. */
 let LOGO = { mode: 'mm', img: '' };
 const CONC = {};   // concept id -> {topic, name, ord}
@@ -267,6 +278,7 @@ async function loadBank() {
       K.kvGet('teach_worksheets', []),
       K.kvGet('teach_sheet_prefs', {}),
       K.kvGet('teach_sheet_logo', null).then(l => { if (l && l.mode) LOGO = l; }),
+      K.kvGet('teach_dpp_log', []).then(l => { DLOG = Array.isArray(l) ? l : []; }),
       K.myQuestions().then(m => { MYQ = m; }),
       K.sb.from('concept_list').select('id,topic,name,ord').then(r => { (r.data || []).forEach(c => { CONC[c.id] = c; }); })
     ]);
@@ -280,6 +292,7 @@ async function loadBank() {
   if (h.get('set')) { if (await fromSet(h.get('set'))) return; }
   if (h.get('my')) { if (fromMine(h.get('my').split(','))) return; }
   if (h.has('resume')) { if (resumeDraft(h.get('add'))) return; }
+  if (h.has('dpp')) { dppStart(h); return; }
   form();
 })();
 
@@ -356,7 +369,7 @@ function inPool(q) {
   return true;
 }
 const pool = () => META.filter(inPool);
-const usedIds = () => new Set(SAVED.filter(s => s.id !== W.id).flatMap(s => s.items || []));
+const usedIds = () => new Set([...SAVED.filter(s => s.id !== W.id).flatMap(s => s.items || []), ...DLOG.filter(d => d.at !== W.dppAt).flatMap(d => d.items || [])]);
 function total() { const c = W.counts[track()]; return Object.values(c).reduce((a, b) => a + (+b || 0), 0); }
 
 /* Concept chips (25 Nov): each ticked chapter gets its own concept section, right under its unit's chapter row.
@@ -399,6 +412,7 @@ function concPanel(t, g, list) {
 }
 
 function form() {
+  if (W.dpp) { W.dpp = false; W.dppAt = null; history.replaceState(null, '', location.pathname); }
   const t = track(), p = pool(), used = usedIds();
   const avail = Object.fromEntries(FORM_BUCKETS(t).map(([b]) => [b, b === 'para' ? [...paraGroups(p.filter(q => bucketOf(q) === 'para')).values()].filter(qs => !(W.avoid && qs.some(q => used.has(q.id)))).length : p.filter(q => bucketOf(q) === b && !(W.avoid && used.has(q.id))).length]));
   const groups = [];
@@ -435,7 +449,7 @@ function form() {
       <div class="seg" id="diff">${[['easy', 'Gentle'], ['balanced', 'Balanced'], ['hard', 'Tough'], ['any', 'Any']].map(([k, v]) => `<button data-v="${k}" class="${W.diff === k ? 'on' : ''}">${v}</button>`).join('')}</div>` : ''}
       <label class="f">Order inside each section</label>
       <div class="seg" id="ord">${[['easy', 'Easy → hard'], ['chapter', 'By chapter'], ['mixed', 'Mixed']].map(([k, v]) => `<button data-v="${k}" class="${W.order === k ? 'on' : ''}">${v}</button>`).join('')}</div>
-      <label class="cb" style="margin-top:10px"><input type="checkbox" id="avoid" ${W.avoid ? 'checked' : ''}>Skip questions already used in my saved sheets</label>
+      <label class="cb" style="margin-top:10px"><input type="checkbox" id="avoid" ${W.avoid ? 'checked' : ''}>Skip questions already used in my saved sheets and DPPs</label>
     </div>
     <div class="actions"><button class="btn" id="go">Make the worksheet</button>${W.items.length ? '<button class="btn ghost" id="back">Back to my sheet</button>' : ''}</div>
     <div class="box" style="margin-top:14px"><h3>Or build it yourself</h3><p class="small">Start with an empty sheet and add your own questions, newly typed questions or handwritten board pages, in the same print design.</p>
@@ -535,6 +549,167 @@ function defaultTitle() {
   return `${what} · ${track() === 'main' ? 'JEE Main' : 'JEE Advanced'} practice`;
 }
 
+/* ---------------- Tomorrow's DPP (30 Nov 2026, doc 123) ----------------
+ * A quick way into the builder: chapter + today's topics → a graded practice sheet in two taps.
+ * Same bank, same picking (difficulty mix, skip used) and the same print screen as the builder.
+ * Each DPP is logged in user_kv 'teach_dpp_log' so its questions count as used, and for the
+ * Free plan's limit (2 DPPs in any 7 days; unlimited with Teach Pro). */
+const DPP_FREE_WEEK = 2;
+const D = { step: 1, track: 'adv', chapter: 0, topics: [], n: 10, diff: 'balanced', src: 'mix', avoid: true, key: true, sols: false };
+const DPP_SPLIT = { adv: [['sc', .4], ['mc', .3], ['num', .3]], main: [['sc', .8], ['num', .2]] };
+const dppWeek = () => DLOG.filter(d => Date.now() - (d.at || 0) < 7 * 864e5).length;
+const dppLeft = () => (K.pro() ? Infinity : Math.max(0, DPP_FREE_WEEK - dppWeek()));
+function dppLast() { try { return JSON.parse(localStorage.getItem('mm_dpp') || 'null'); } catch (e) { return null; } }
+function dppRemember() { try { localStorage.setItem('mm_dpp', JSON.stringify({ track: D.track, chapter: D.chapter, topics: D.topics, n: D.n, diff: D.diff, src: D.src })); } catch (e) {} }
+function dppSrcs() {
+  const all = srcList().filter(s => s !== 'my');
+  const pyq = all.filter(s => SRC[s].years), prac = all.filter(s => !SRC[s].years);
+  if (D.src === 'pyq' || !prac.length) return pyq.length ? pyq : all;
+  if (D.src === 'prac') return prac;
+  return all;
+}
+/* Point the builder's state at the DPP choice, so pool(), chapConcepts() and build() work unchanged. */
+function dppToW() {
+  if (W.track !== D.track) setTrack(D.track);
+  W.srcs = dppSrcs(); W.mix = true;
+  W.chapters = D.chapter ? [D.chapter] : [];
+  W.concepts = D.chapter ? D.topics.map(c => D.chapter + ':' + c) : [];
+  [W.yFrom, W.yTo] = D.track === 'main' ? [2019, 2026] : [2006, 2026];
+  W.diff = D.track === 'main' ? 'any' : D.diff; W.order = 'easy'; W.avoid = D.avoid;   // most JEE Main rows have no difficulty yet (30 Nov)
+}
+/* Free questions per type for the current choice (not used before, when skipping). */
+function dppAvail() {
+  dppToW();
+  const used = D.avoid ? usedIds() : new Set(), p = pool().filter(q => !used.has(q.id));
+  const out = {}; DPP_SPLIT[D.track].forEach(([b]) => { out[b] = p.filter(q => bucketOf(q) === b).length; });
+  return out;
+}
+/* Share n questions over the types, then move any shortfall to types that have spare questions. */
+function dppCounts(n, avail) {
+  const split = DPP_SPLIT[D.track], c = {};
+  let given = 0; split.forEach(([b, w], i) => { c[b] = i === split.length - 1 ? n - given : Math.round(n * w); given += c[b]; });
+  let spare = 0; split.forEach(([b]) => { if (c[b] > avail[b]) { spare += c[b] - avail[b]; c[b] = avail[b]; } });
+  for (const [b] of split) { if (!spare) break; const room = avail[b] - c[b]; const k = Math.min(room, spare); c[b] += k; spare -= k; }
+  return c;
+}
+
+function dppStart(h) {
+  history.replaceState(null, '', location.pathname + '#dpp');
+  const last = dppLast();
+  if (last) Object.assign(D, { n: last.n || 10, diff: last.diff || 'balanced', src: last.src || 'mix', track: last.track || 'adv' });
+  if (h.get('track') === 'main' || h.get('track') === 'adv') D.track = h.get('track');
+  const want = h.get('chapter'), wantName = (h.get('chname') || '').toLowerCase().trim();
+  const norm = x => String(x || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z]/g, '');
+  const wn = norm(wantName), sameT = CH.filter(c => c.track === D.track);
+  const ch = want ? CH.find(c => String(c.id) === want) : wn ? sameT.find(c => norm(c.name) === wn) || sameT.find(c => norm(c.name).includes(wn) || wn.includes(norm(c.name))) || sameT.find(c => norm(c.name).slice(0, 6) === wn.slice(0, 6)) : null;
+  if (ch) { D.track = ch.track; D.chapter = ch.id; D.topics = []; }
+  D.step = 1; dppTopic();
+}
+
+const dppHead = (step) => `<div class="crumbs"><a href="/worksheet/">Worksheet Builder</a> ›</div>
+  <h1><small>Mathemission Teach · Step ${step} of 2</small>Tomorrow’s DPP</h1>`;
+
+function dppTopic() {
+  dppToW();
+  const t = D.track, last = dppLast();
+  const chs = CH.filter(c => c.track === t).sort((a, b) => (a.grp_order || 0) - (b.grp_order || 0) || a.syllabus_order - b.syllabus_order);
+  const nIn = id => META.filter(q => q.track === t && coversCh(q, id) && W.srcs.includes(srcOf(q))).length;
+  const groups = []; chs.forEach(c => { if (!nIn(c.id)) return; let g = groups.find(g => g[0] === c.grp); if (!g) groups.push(g = [c.grp, []]); g[1].push(c); });
+  const lastCh = last && last.chapter && CH.find(c => c.id === last.chapter);
+  const showLast = lastCh && !(D.chapter === last.chapter && JSON.stringify(D.topics) === JSON.stringify(last.topics || []));
+  let topics = '';
+  if (D.chapter) {
+    const { cnt, mine, other } = chapConcepts(t, D.chapter), extra = other.filter(x => W.ccAll && W.ccAll[D.chapter] || D.topics.includes(x));
+    const chip = x => `<button class="chip ${D.topics.includes(x) ? 'on' : ''}" data-tp="${esc(x)}" aria-pressed="${D.topics.includes(x)}">${D.topics.includes(x) ? '<i class=ix-check></i>' : ''}${esc(CONC[x].name)} <span class="pill2">${cnt[x]}</span></button>`;
+    topics = mine.length || other.length ? `<label class="f">What did you teach today? <span class="pill2">(tap one or more; none = the whole chapter)</span></label>
+      <div class="chips">${mine.map(chip).join('')}${extra.map(chip).join('')}${other.length > extra.length ? `<button class="chip" id="tpMore" style="border-style:dashed">+ ${other.length - extra.length} from other chapters</button>` : ''}</div>`
+      : '<p class="small dim" style="margin-top:10px">This chapter has no topic tags yet, so the DPP covers the whole chapter.</p>';
+  }
+  app.innerHTML = dppHead(1) + `
+    <p class="lead">A graded practice sheet for what you taught today, from verified questions, with the answer key. Ready in under a minute.</p>
+    ${showLast ? `<button class="dpplast" id="dppLast"><span class="dppic"><i class=ix-zap></i></span><span><small>Same as your last DPP</small><b>${esc(lastCh.name)}</b><em>${(last.topics || []).filter(x => CONC[x]).map(x => esc(CONC[x].name)).join(' · ') || 'Whole chapter'}</em></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color:var(--cyan)"><path d="M9 6l6 6-6 6"/></svg></button>` : ''}
+    <div class="box">
+      <label class="f" style="margin-top:0">Exam</label>
+      <div class="seg" id="dTrk"><button data-v="adv" class="${t === 'adv' ? 'on' : ''}">JEE Advanced</button><button data-v="main" class="${t === 'main' ? 'on' : ''}">JEE Main</button></div>
+      <label class="f" for="dCh">Chapter</label>
+      <select class="i" id="dCh"><option value="">Choose a chapter…</option>${groups.map(([g, cs]) => `<optgroup label="${esc(g || '')}">${cs.map(c => `<option value="${c.id}" ${c.id === D.chapter ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</optgroup>`).join('')}</select>
+      ${topics}
+    </div>
+    <div class="actions"><button class="btn" id="dNext" ${D.chapter ? '' : 'disabled'}>Next: shape the sheet</button><a class="btn ghost" href="/worksheet/">Full Worksheet Builder</a></div>`;
+  const $ = s => app.querySelector(s);
+  app.querySelectorAll('#dTrk button').forEach(b => b.onclick = () => { if (b.dataset.v !== D.track) { D.track = b.dataset.v; D.chapter = 0; D.topics = []; dppTopic(); } });
+  $('#dCh').onchange = e => { D.chapter = +e.target.value || 0; D.topics = []; dppTopic(); };
+  app.querySelectorAll('[data-tp]').forEach(b => b.onclick = () => { const x = b.dataset.tp; D.topics = D.topics.includes(x) ? D.topics.filter(y => y !== x) : [...D.topics, x]; dppTopic(); });
+  if ($('#tpMore')) $('#tpMore').onclick = () => { W.ccAll = { ...(W.ccAll || {}), [D.chapter]: true }; dppTopic(); };
+  if ($('#dppLast')) $('#dppLast').onclick = () => { D.track = lastCh.track; D.chapter = lastCh.id; D.topics = (last.topics || []).filter(x => CONC[x]); D.step = 2; dppShape(); };
+  $('#dNext').onclick = () => { if (!D.chapter) return toast('Choose a chapter first.'); D.step = 2; dppShape(); };
+}
+
+function dppShape() {
+  const av = dppAvail(), totalAv = Object.values(av).reduce((a, b) => a + b, 0);
+  const max = K.pro() ? PRO_MAX : FREE_MAX;
+  const mix = DIFF[D.diff], nEasy = Math.round(D.n * mix[0]), nHard = Math.round(D.n * mix[2]), nMod = D.n - nEasy - nHard;
+  const mins = Math.max(10, Math.ceil(D.n * (D.track === 'main' ? 2.4 : 3) / 5) * 5);
+  const pracOk = srcList().some(s => s !== 'my' && !SRC[s].years);
+  const topicTxt = D.topics.filter(x => CONC[x]).map(x => CONC[x].name).join(', ') || 'Whole chapter';
+  const left = dppLeft();
+  app.innerHTML = dppHead(2) + `
+    <p class="lead"><b>${esc(chName(D.chapter))}</b> · ${esc(topicTxt)} · ${D.track === 'main' ? 'JEE Main' : 'JEE Advanced'} <a href="#" id="dBack" style="color:var(--cyan)">Change</a></p>
+    <div class="box">
+      <label class="f" style="margin-top:0">How many questions?</label>
+      <div class="seg" id="dN">${[5, 10, 15, 20].map(k => `<button data-v="${k}" class="${D.n === k ? 'on' : ''}">${k}${k > max ? ' <i class=ix-lock style="margin:0 0 0 .3em"></i>' : ''}</button>`).join('')}</div>
+      ${D.track === 'adv' ? `      <label class="f">Easy to hard</label>
+      <div class="seg" id="dDiff">${[['easy', 'Gentle'], ['balanced', 'Balanced'], ['hard', 'Tough']].map(([k, v]) => `<button data-v="${k}" class="${D.diff === k ? 'on' : ''}">${v}</button>`).join('')}</div>
+      <div class="dppmix" aria-hidden="true"><i style="flex:${nEasy || .001};background:#7de8f7"></i><i style="flex:${nMod || .001};background:var(--blue)"></i><i style="flex:${nHard || .001};background:var(--gold)"></i></div>
+      <p class="small dim">${nEasy} easy · ${nMod} moderate · ${nHard} difficult · about ${mins} minutes</p>` : `<p class="small dim" style="margin-top:10px">About ${mins} minutes. JEE Main questions are spread over the chapter’s topics; difficulty levels for JEE Main are not tagged yet.</p>`}
+      <label class="f">Where questions come from</label>
+      <div class="seg" id="dSrc"><button data-v="pyq" class="${D.src === 'pyq' || !pracOk ? 'on' : ''}">PYQs only</button>${pracOk ? `<button data-v="prac" class="${D.src === 'prac' ? 'on' : ''}">Practice sets</button><button data-v="mix" class="${D.src === 'mix' ? 'on' : ''}">Mix of all</button>` : ''}</div>
+      ${pracOk ? '' : `<p class="small dim" style="margin-top:6px">${D.track === 'adv' && !K.pro() ? 'RA Plus, MM Fresh Problems and the test-series style sets come with Teach Pro.' : 'Only PYQs are available for this exam.'}</p>`}
+      <label class="cb" style="margin-top:12px"><input type="checkbox" id="dAvoid" ${D.avoid ? 'checked' : ''}>Skip questions I have already used (saved sheets and DPPs)</label>
+      <label class="cb"><input type="checkbox" id="dKey" ${D.key ? 'checked' : ''}>Answer key at the end</label>
+      <label class="cb"><input type="checkbox" id="dSols" ${D.sols && K.pro() ? 'checked' : ''} ${K.pro() ? '' : 'disabled'}>Teacher’s copy: solutions booklet${K.pro() ? '' : '<span class="lockt">Pro</span>'}</label>
+      <p class="small ${totalAv < D.n ? '' : 'dim'}" style="margin-top:10px${totalAv < D.n ? ';color:var(--gold)' : ''}">${totalAv < D.n ? `Only ${totalAv} unused question${totalAv === 1 ? '' : 's'} match. Pick more topics, change the source${D.avoid ? ', or allow used questions' : ''}.` : `${totalAv} unused questions match this choice.`}</p>
+    </div>
+    ${K.pro() ? '' : `<p class="small dim">Free plan: ${DPP_FREE_WEEK} DPPs a week, up to ${FREE_MAX} questions each. ${left ? `${left} left this week.` : 'None left this week.'} Teach Pro: unlimited.</p>`}
+    <div class="actions"><button class="btn" id="dGo" ${totalAv ? '' : 'disabled'}><i class=ix-zap></i>Make my DPP</button><button class="btn ghost" id="dBack2">Back</button></div>`;
+  const $ = s => app.querySelector(s);
+  $('#dBack').onclick = e => { e.preventDefault(); dppTopic(); };
+  $('#dBack2').onclick = dppTopic;
+  app.querySelectorAll('#dN button').forEach(b => b.onclick = () => { const k = +b.dataset.v; if (k > max) return toast(`Free plan: up to ${FREE_MAX} questions per sheet. Teach Pro allows ${PRO_MAX} (try it free for 14 days from the Teach home screen).`); D.n = k; dppShape(); });
+  app.querySelectorAll('#dDiff button').forEach(b => b.onclick = () => { D.diff = b.dataset.v; dppShape(); });
+  app.querySelectorAll('#dSrc button').forEach(b => b.onclick = () => { D.src = b.dataset.v; dppShape(); });
+  $('#dAvoid').onchange = e => { D.avoid = e.target.checked; dppShape(); };
+  $('#dKey').onchange = e => { D.key = e.target.checked; };
+  $('#dSols').onchange = e => { D.sols = e.target.checked; };
+  $('#dGo').onclick = dppMake;
+}
+
+async function dppMake() {
+  if (!dppLeft()) return toast(`Free plan: ${DPP_FREE_WEEK} DPPs a week. Your next one opens 7 days after the oldest of this week. Teach Pro makes them unlimited (try it free for 14 days from the Teach home screen).`);
+  const av = dppAvail(), c = dppCounts(D.n, av);
+  Object.keys(W.counts[D.track]).forEach(b => { W.counts[D.track][b] = 0; });
+  Object.assign(W.counts[D.track], c);
+  const topicTxt = D.topics.filter(x => CONC[x]).map(x => CONC[x].name);
+  Object.assign(W, { id: null, items: [], minutes: 0, sets: 1, key: D.key, sols: D.sols && K.pro(), marking: true,
+    title: `DPP · ${chName(D.chapter)}${topicTxt.length ? ' · ' + (topicTxt.length <= 2 ? topicTxt.join(' & ') : topicTxt[0] + ' + ' + (topicTxt.length - 1) + ' more') : ''}` });
+  dppRemember();
+  const at = Date.now();
+  W.dppAt = at; W.dpp = true;
+  build();   // picks the questions (difficulty mix, spread, skip used) and opens the sheet screen
+  if (!W.items.length) { W.dppAt = null; W.dpp = false; return; }
+  DLOG.push({ at, title: W.title, chapter: D.chapter, topics: D.topics, items: W.items.slice(), batch: W.batch || '' });
+  DLOG = DLOG.slice(-300);
+  K.kvSet('teach_dpp_log', DLOG);
+}
+/* Keep the log in step when the teacher swaps or removes questions on the sheet screen. */
+let dppSaveT = 0;
+function dppSync() {
+  const e = W.dppAt && DLOG.find(d => d.at === W.dppAt);
+  if (!e || JSON.stringify(e.items) === JSON.stringify(W.items)) return;
+  e.items = W.items.slice(); e.title = W.title;
+  clearTimeout(dppSaveT); dppSaveT = setTimeout(() => K.kvSet('teach_dpp_log', DLOG), 1500);
+}
+
 /* ---------------- step 2: the sheet ---------------- */
 async function ensureFull(ids) {
   ids.filter(id => /^INK-/.test(id) && !FULL[id]).forEach(id => { FULL[id] = pageItem(id); });
@@ -560,7 +735,7 @@ async function sheet() {
   try { await ensureFull(W.items); } catch (e) { app.innerHTML = `<div class="lock"><h3>Couldn’t load the questions</h3><p>${esc(e.message)}</p></div>`; return; }
   W.items = W.items.filter(id => FULL[id]);
   if (!W.minutes && W.items.length) W.minutes = autoMinutes();
-  saveDraft();
+  saveDraft(); dppSync();
   let n = 0;
   const secs = sections(W.items);
   const proTag = K.pro() ? '' : '<span class="lockt">Pro</span>';
@@ -570,6 +745,7 @@ async function sheet() {
     <div class="statline"><span><b>${W.items.filter(isQ).length}</b> questions</span><span>Max marks <b>${W.marking ? maxMarks(W.items) : '—'}</b></span><span>Time <b>${W.minutes} min</b></span>
       <span>${DNAME.map((d, i) => `${d} <b>${W.items.filter(id => isQ(id) && diffIx(qOf(id)) === i).length}</b>`).join(' · ')}</span></div>
     ${Object.keys(bySrc).length > 1 ? `<div class="statline">${Object.entries(bySrc).map(([s, c]) => `<span>${SRC[s].name} <b>${c}</b></span>`).join('')}</div>` : ''}
+    ${W.dpp ? `<div class="dppok"><i class=ix-check></i><span><b>Your DPP is ready.</b> Every answer key is checked${W.avoid ? ', and none of these questions were in your earlier sheets or DPPs' : ''}. Swap any question below, then preview and print or save it as a PDF to share with your batch.</span></div>` : ''}
     <div class="box">
       <h3>Header and printing</h3>
       <div class="row"><div><label class="f">Institute / school</label><input class="i" id="inst" value="${esc(W.inst)}" placeholder="e.g. Bright Future Academy"></div>
@@ -589,7 +765,7 @@ async function sheet() {
       <p class="small dim" style="margin-top:4px">Sets B and C have the same questions in a different order inside each section, each with its own key.</p>
     </div>
     <div class="actions"><button class="btn" id="pvbtn">Preview &amp; print</button><button class="btn ghost" id="save">${W.id ? 'Save changes' : 'Save this sheet'}</button>
-      <button class="btn ghost" id="again">Choose again</button><button class="btn ghost" id="edit2">Change settings</button></div>
+      <button class="btn ghost" id="again">Choose again</button><button class="btn ghost" id="edit2">Change settings</button>${W.dpp ? '<button class="btn ghost" id="dppNew"><i class=ix-zap></i>New DPP</button>' : ''}</div>
     ${secs.map(s => `<div class="sec-h"><h3>${s.name}</h3><span>${s.ids.length} question${s.ids.length > 1 ? 's' : ''}${W.marking ? (s.b === 'para' ? ' · marks by question type' : ` · +${s.plus}${s.minus ? ' / ' + s.minus : ''}${s.b === 'mc' ? ' (partial marks)' : ''}`) : ''}</span></div>
       ${s.ids.map((id, ix) => { const q = qOf(id); if (q.passage_id) q._pass = (ix === 0 || !qOf(s.ids[ix - 1]) || qOf(s.ids[ix - 1]).passage_id !== q.passage_id) ? (PSG[q.passage_id] || '') : ''; if (q.page) return `<article class="q" data-id="${esc(id)}"><header><span><span class="qn"><i class=ix-penline></i></span>${esc(q.title)}</span><span>Handwritten</span></header><div style="background:#fff;border-radius:8px;padding:6px">${q.svg || '<p class="dim">This board has no ink on this device.</p>'}</div>
         <div class="qtools" style="margin-top:8px"><button data-a="up">↑</button><button data-a="down">↓</button><button data-a="del">Remove</button></div></article>`; n++; return `<article class="q" data-id="${esc(id)}"><header><span><span class="qn">Q${n}</span>${esc(K.srcText(q))}${q.chapter_id ? ' · ' + esc(chName(q.chapter_id)) : ''}${alsoTag(q)}</span><span>${esc(q.difficulty || '')}${K.kind(q) === 'subj' && q.marks ? ' · ' + q.marks + ' marks' : ''}</span></header>
@@ -611,6 +787,7 @@ async function sheet() {
   app.querySelectorAll('input').forEach(i => i.addEventListener('change', keep));
   $('#edit').onclick = $('#edit2').onclick = e => { e.preventDefault(); keep(); form(); };
   $('#again').onclick = () => { keep(); build(); };
+  if ($('#dppNew')) $('#dppNew').onclick = () => { keep(); W.dpp = false; W.dppAt = null; dppStart(new URLSearchParams()); };
   app.querySelectorAll('#sets button').forEach(b => b.onclick = () => {
     if (+b.dataset.v > 1 && !K.pro()) return toast('Sets A, B, C come with Teach Pro. Try it free for 14 days from the Teach home screen.');
     keep(); W.sets = +b.dataset.v; app.querySelectorAll('#sets button').forEach(x => x.classList.toggle('on', x === b));

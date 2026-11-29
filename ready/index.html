@@ -433,7 +433,7 @@ async function lecture(ch, l) {
   const over = l.total_min > 135 ? `<p class="warn">About ${l.total_min} min of material, a little more than 2 hours. Speed up, or carry the rest into the next class.</p>` : '';
   app.innerHTML = head + `
     <div class="meta dim">2 hours · ${d.items.length} E-questions · ${(l.formulas || []).length} formula boxes</div>${over}
-    <div class="actions"><button class="btn" id="use">Use this lecture</button><button class="btn ghost" id="pr">Print hints sheet</button></div>
+    <div class="actions"><button class="btn" id="use">Use this lecture</button><button class="btn ghost" id="pr">Print hints sheet</button><a class="btn ghost" href="/worksheet/#dpp&amp;track=adv&amp;chname=${encodeURIComponent(ch.name)}">Make tomorrow’s DPP from this lecture</a></div>
     <div class="grid two">
       <div class="box"><h3>Topics</h3><ul class="small">${(l.topics || []).map(t => `<li>${mathy(t)}</li>`).join('')}</ul></div>
       <div class="box"><h3>Concept cards</h3><ul class="small">${(l.concepts || []).map(t => `<li>${t}</li>`).join('') || '<li>—</li>'}</ul></div>
