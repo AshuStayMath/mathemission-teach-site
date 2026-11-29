@@ -690,7 +690,8 @@ async function dppMake() {
   Object.keys(W.counts[D.track]).forEach(b => { W.counts[D.track][b] = 0; });
   Object.assign(W.counts[D.track], c);
   const topicTxt = D.topics.filter(x => CONC[x]).map(x => CONC[x].name);
-  Object.assign(W, { id: null, items: [], minutes: 0, sets: 1, key: D.key, sols: D.sols && K.pro(), marking: true,
+  const tmr = new Date(Date.now() + 864e5), ymd = `${tmr.getFullYear()}-${String(tmr.getMonth() + 1).padStart(2, '0')}-${String(tmr.getDate()).padStart(2, '0')}`;   // tomorrow, local date
+  Object.assign(W, { id: null, items: [], minutes: 0, sets: 1, key: D.key, sols: D.sols && K.pro(), marking: true, date: ymd,
     title: `DPP · ${chName(D.chapter)}${topicTxt.length ? ' · ' + (topicTxt.length <= 2 ? topicTxt.join(' & ') : topicTxt[0] + ' + ' + (topicTxt.length - 1) + ' more') : ''}` });
   dppRemember();
   const at = Date.now();
