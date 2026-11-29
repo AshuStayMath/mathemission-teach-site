@@ -593,8 +593,9 @@ function dppCounts(n, avail) {
   return c;
 }
 
-function dppStart(h) {
+async function dppStart(h) {
   history.replaceState(null, '', location.pathname + '#dpp');
+  D.fromLec = '';
   const last = dppLast();
   if (last) Object.assign(D, { n: last.n || 10, diff: last.diff || 'balanced', src: last.src || 'mix', track: last.track || 'adv' });
   if (h.get('track') === 'main' || h.get('track') === 'adv') D.track = h.get('track');
@@ -603,6 +604,14 @@ function dppStart(h) {
   const wn = norm(wantName), sameT = CH.filter(c => c.track === D.track);
   const ch = want ? CH.find(c => String(c.id) === want) : wn ? sameT.find(c => norm(c.name) === wn) || sameT.find(c => norm(c.name).includes(wn) || wn.includes(norm(c.name))) || sameT.find(c => norm(c.name).slice(0, 6) === wn.slice(0, 6)) : null;
   if (ch) { D.track = ch.track; D.chapter = ch.id; D.topics = []; }
+  /* From a Ready Lecture (doc 129): its chapter and topics, from a checked map (lecture id → concept tags). */
+  if (h.get('lecture')) {
+    try {
+      const map = await (await fetch('/worksheet/lecture-topics.json', { cache: 'no-cache' })).json(), m = map[h.get('lecture')];
+      const lc = m && CH.find(c => c.track === 'adv' && c.name === m.ch);
+      if (lc) { D.track = 'adv'; D.chapter = lc.id; D.topics = (m.c || []).filter(x => CONC[x]); D.fromLec = h.get('ltitle') || 'your lecture'; }
+    } catch (e) {}
+  }
   D.step = 1; dppTopic();
 }
 
@@ -621,7 +630,7 @@ function dppTopic() {
   if (D.chapter) {
     const { cnt, mine, other } = chapConcepts(t, D.chapter), extra = other.filter(x => W.ccAll && W.ccAll[D.chapter] || D.topics.includes(x));
     const chip = x => `<button class="chip ${D.topics.includes(x) ? 'on' : ''}" data-tp="${esc(x)}" aria-pressed="${D.topics.includes(x)}">${D.topics.includes(x) ? '<i class=ix-check></i>' : ''}${esc(CONC[x].name)} <span class="pill2">${cnt[x]}</span></button>`;
-    topics = mine.length || other.length ? `<label class="f">What did you teach today? <span class="pill2">(tap one or more; none = the whole chapter)</span></label>
+    topics = mine.length || other.length ? `${D.fromLec ? `<p class="small" style="margin:12px 0 0;color:var(--cyan)">Topics picked from <b>${esc(D.fromLec)}</b>. Tap to change them if you covered less or more.</p>` : ''}<label class="f">What did you teach today? <span class="pill2">(tap one or more; none = the whole chapter)</span></label>
       <div class="chips">${mine.map(chip).join('')}${extra.map(chip).join('')}${other.length > extra.length ? `<button class="chip" id="tpMore" style="border-style:dashed">+ ${other.length - extra.length} from other chapters</button>` : ''}</div>`
       : '<p class="small dim" style="margin-top:10px">This chapter has no topic tags yet, so the DPP covers the whole chapter.</p>';
   }
@@ -638,7 +647,7 @@ function dppTopic() {
     <div class="actions"><button class="btn" id="dNext" ${D.chapter ? '' : 'disabled'}>Next: shape the sheet</button><a class="btn ghost" href="/worksheet/">Full Worksheet Builder</a></div>`;
   const $ = s => app.querySelector(s);
   app.querySelectorAll('#dTrk button').forEach(b => b.onclick = () => { if (b.dataset.v !== D.track) { D.track = b.dataset.v; D.chapter = 0; D.topics = []; dppTopic(); } });
-  $('#dCh').onchange = e => { D.chapter = +e.target.value || 0; D.topics = []; dppTopic(); };
+  $('#dCh').onchange = e => { D.chapter = +e.target.value || 0; D.topics = []; D.fromLec = ''; dppTopic(); };
   app.querySelectorAll('[data-tp]').forEach(b => b.onclick = () => { const x = b.dataset.tp; D.topics = D.topics.includes(x) ? D.topics.filter(y => y !== x) : [...D.topics, x]; dppTopic(); });
   if ($('#tpMore')) $('#tpMore').onclick = () => { W.ccAll = { ...(W.ccAll || {}), [D.chapter]: true }; dppTopic(); };
   if ($('#dppLast')) $('#dppLast').onclick = () => { D.track = lastCh.track; D.chapter = lastCh.id; D.topics = (last.topics || []).filter(x => CONC[x]); D.step = 2; dppShape(); };
