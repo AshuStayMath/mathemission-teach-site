@@ -223,10 +223,10 @@ function inkPaperSvg(noteId) {
 const loaded = {};
 const loadScript = src => loaded[src] || (loaded[src] = new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { delete loaded[src]; bad(new Error('Could not load ' + src)); }; document.head.appendChild(s); }));
 async function pdf(o) {
-  try { await loadScript('/kit/pdf.js?v=1'); } catch (e) { toast('Couldn’t prepare the PDF. Check your connection.'); return false; }
+  try { await loadScript('/kit/pdf.js?v=2'); } catch (e) { toast('Couldn’t prepare the PDF. Check your connection.'); return false; }
   return window.MMPDF.make(Object.assign({ sb, user: S.user, pro: pro(), toast }, o));
 }
-async function pdfLeft() { try { await loadScript('/kit/pdf.js?v=1'); return window.MMPDF.left({ sb, user: S.user, pro: pro() }); } catch (e) { return null; } }
+async function pdfLeft() { try { await loadScript('/kit/pdf.js?v=2'); return window.MMPDF.left({ sb, user: S.user, pro: pro() }); } catch (e) { return null; } }
 async function xlsx(filename, sheets) { await loadScript('/kit/xlsx.js?v=1'); window.MMXLSX.download(filename, sheets); }
 
 window.MMK = { sb, S, pro, esc, pdf, pdfLeft, xlsx, toast, typeset, chrome, boot, fetchAll, fetchIn, chapters, kvGet, kvSet,
