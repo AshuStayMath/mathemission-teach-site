@@ -1,4 +1,4 @@
-import{b as e,l as t,t as n}from"./weeknote-DUGlB6wF.js";import{i as r,n as i,r as a}from"./auth-CzV-S6U4.js";var o=e=>String(e??``).replace(/[&<>"]/g,e=>({"&":`&amp;`,"<":`&lt;`,">":`&gt;`,'"':`&quot;`})[e]),s=`
+import{b as e,l as t,t as n}from"./weeknote-BlT4ZxzR.js";import{i as r,n as i,r as a}from"./auth-C3onPKJz.js";var o=e=>String(e??``).replace(/[&<>"]/g,e=>({"&":`&amp;`,"<":`&lt;`,">":`&gt;`,'"':`&quot;`})[e]),s=`
 .fp{max-width:880px;margin:0 auto;padding:20px 16px 60px}
 .fp h2{font-size:20px;margin-bottom:4px} .fp .fpsub{color:var(--muted);font-size:13px;margin-bottom:16px;line-height:1.5}
 .fpm{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
