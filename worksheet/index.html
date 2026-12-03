@@ -268,7 +268,22 @@ async function loadBank() {
   return rows;
 }
 
+/* 3 Dec 2026 (AK: "you may limit some features for desktops only"): on a phone the Worksheet Builder asks for a laptop or a
+ * tablet; Tomorrow's DPP (#dpp) stays on phones. "Open anyway" is remembered for this visit. */
+const isPhone = () => { try { return Math.min(screen.width, screen.height) < 600 && matchMedia('(pointer:coarse)').matches; } catch (e) { return false; } };
+function phoneGate() {
+  if (!isPhone() || new URLSearchParams(location.hash.slice(1)).has('dpp')) return Promise.resolve();
+  try { if (sessionStorage.getItem('mt_ws_phone_ok')) return Promise.resolve(); } catch (e) {}
+  return new Promise(ok => {
+    app.innerHTML = `<div class="box" style="margin-top:24px;text-align:center"><h3>The Worksheet Builder is for a laptop or a tablet</h3>
+      <p class="small">Choosing chapters and laying out a print-ready sheet needs a bigger screen. On your phone, Tomorrow's DPP makes a graded practice sheet in under a minute.</p>
+      <div class="actions" style="justify-content:center"><a class="btn" href="#dpp" id="pgDpp"><i class=ix-zap></i>Tomorrow's DPP</a><a class="btn ghost" href="/">Back to Teach</a><button class="btn ghost" id="pgAny">Open anyway</button></div></div>`;
+    app.querySelector('#pgDpp').onclick = e => { e.preventDefault(); history.replaceState(null, '', location.pathname + '#dpp'); ok(); };
+    app.querySelector('#pgAny').onclick = () => { try { sessionStorage.setItem('mt_ws_phone_ok', '1'); } catch (e) {} ok(); };
+  });
+}
 (async () => {
+  await phoneGate();
   if (!await K.boot(app, INTRO)) return;
   app.innerHTML = INTRO + '<div class="spin" id="ld">Loading the question bank…</div>';
   try {

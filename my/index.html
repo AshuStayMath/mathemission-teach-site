@@ -17,6 +17,9 @@
 .tabs2{display:flex;gap:6px;margin:6px 0 14px}
 .tabs2 a,.tabs2 span{padding:7px 12px;border-radius:9px;border:1px solid var(--line);font-size:13.5px;text-decoration:none;color:var(--muted);background:var(--panel2)}
 .tabs2 span{color:var(--text);border-color:#3a5aa8;background:#1a2a5a}
+.tabs2 button{padding:7px 12px;border-radius:9px;border:1px solid var(--line);font:inherit;font-size:13.5px;color:var(--muted);background:var(--panel2);cursor:pointer}.tabs2 button.on{color:var(--text);border-color:#3a5aa8;background:#1a2a5a}.tabs2 em{font-style:normal;font-size:11px;margin-left:6px;opacity:.8}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:6px}
+.setc{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 14px;display:flex;flex-direction:column;gap:8px}.setc b{font-size:15px}.setc .small{margin:0}.setc .row2{display:flex;gap:6px;flex-wrap:wrap}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .tools .i{width:auto;flex:1;min-width:140px}
 .myq{position:relative}
@@ -66,9 +69,29 @@ const TYPES = [['sc', 'Single correct'], ['mc', 'Multiple correct'], ['num', 'Nu
 const SNIPS = [['$x$', '$', '$'], ['\\frac{a}{b}', '\\frac{', '}{}'], ['\\sqrt{x}', '\\sqrt{', '}'], ['x^{n}', '^{', '}'], ['x_{n}', '_{', '}'],
   ['\\int_a^b', '\\int_{', '}^{} '], ['\\sum', '\\sum_{r=1}^{n} ', ''], ['\\lim', '\\lim_{x\\to ', '} '], ['\\vec{a}', '\\vec{', '}'],
   ['matrix', '\\begin{bmatrix} ', ' \\\\  \\end{bmatrix}'], ['\\theta', '\\theta', ''], ['\\pi', '\\pi', ''], ['\\le', '\\le ', ''], ['\\ne', '\\ne ', ''], ['\\in', '\\in ', ''], ['\\mathbb{R}', '\\mathbb{R}', '']];
+/* 3 Dec 2026 (AK: "My Questions should be a page"): one page with two tabs, Written by me (New question + every question
+ * you wrote) and Saved sets (the sets you collect in the PYQ Bank; they live in Teach's mt_sets on this device and in your account). */
+let TAB = location.hash === '#sets' ? 'sets' : 'mine';
+const SETS = () => { try { return Object.entries(JSON.parse(localStorage.getItem('mt_sets') || '{}') || {}).filter(([, s]) => s && !s.deleted).map(([id, s]) => ({ id, ...s })).sort((a, b) => (b.updated || 0) - (a.updated || 0)); } catch (e) { return []; } };
+const tabsHtml = () => `<div class="tabs2" role="tablist"><button data-tab="mine" role="tab" class="${TAB === 'mine' ? 'on' : ''}">Written by me</button><button data-tab="sets" role="tab" class="${TAB === 'sets' ? 'on' : ''}">Saved sets<em>${SETS().length || ''}</em></button></div>`;
 const INTRO = `<h1><small>Mathemission Teach</small>My Questions</h1>
-  <p class="lead">Questions you write yourself, in LaTeX with a live preview. Use them in worksheets on their own or mixed with PYQs and test-series questions.</p>
-  <div class="tabs2"><a href="/?go=sets">Saved sets</a><span>Written by me</span></div>`;
+  <p class="lead">Write a new question, or find one you wrote before. In LaTeX with a live preview; use them in worksheets on their own or mixed with PYQs and test-series questions.</p>`;
+/* in Teach's laptop workspace this page sits in a tab: open a set there; otherwise go to Teach */
+const inTeach = () => { try { return window.parent !== window && window.parent.__mmOpenSet ? window.parent : null; } catch (e) { return null; } };
+function openSetInTeach(id) { const p = inTeach(); if (p) p.__mmOpenSet(id); else location.href = '/?go=set&id=' + encodeURIComponent(id); }
+function openBankInTeach() { const p = inTeach(); if (p && p.__mmShow) { try { p.document.querySelector('.wsrib [data-go-ws="bank"]').click(); return; } catch (e) {} } location.href = '/?go=bank'; }
+function drawSets() {
+  const sets = SETS();
+  app.innerHTML = INTRO + tabsHtml() + (sets.length ? `<p class="small dim">Sets of questions you collect in the PYQ Bank with <b>Add to set</b>. Open one to teach from it, put it on a board, or print it.</p>
+    <div class="setgrid">${sets.map(s => `<div class="setc"><b>${esc(s.name || 'Set')}</b><p class="small dim">${(s.ids || []).length} question${(s.ids || []).length === 1 ? '' : 's'}${s.updated ? ' · ' + new Date(s.updated).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : ''}</p>
+      <div class="row2"><button class="btn" data-open="${esc(s.id)}">Open</button>${(s.ids || []).length ? `<a class="btn ghost" href="/worksheet/#set=${encodeURIComponent(s.id)}"><i class=ix-printer></i>Worksheet</a>` : ''}</div></div>`).join('')}</div>`
+    : `<div class="box"><h3>No saved sets yet</h3><p class="small">In the PYQ Bank, open a question and tap <b><i class=ix-plus></i>Add to set</b>. Sets are ready for a class, a board or a worksheet.</p><button class="btn" id="toBank">Open the PYQ Bank</button></div>`);
+  wireTabs();
+  app.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openSetInTeach(b.dataset.open));
+  const tb = app.querySelector('#toBank'); if (tb) tb.onclick = openBankInTeach;
+}
+function wireTabs() { app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { if (TAB === b.dataset.tab) return; TAB = b.dataset.tab; history.replaceState(null, '', location.pathname + location.search + (TAB === 'sets' ? '#sets' : '')); draw(); }); }
+window.addEventListener('storage', e => { if (e.key === 'mt_sets' && TAB === 'sets') draw(); });
 
 let CH = [], ALL = {}, F = { track: '', chap: '', type: '', q: '' }, SEL = new Set(), EDIT = null;
 const list = () => Object.values(ALL).filter(r => !r.deleted).sort((a, b) => (b.updated || 0) - (a.updated || 0));
@@ -94,8 +117,9 @@ function matches(r) {
 }
 
 function draw() {
+  if (TAB === 'sets') return drawSets();
   const rows = list(), shown = rows.filter(matches);
-  app.innerHTML = INTRO + `
+  app.innerHTML = INTRO + tabsHtml() + `
     <div class="actions" style="margin-top:0"><button class="btn" id="new"><i class=ix-plus></i>New question</button>
       <a class="btn ghost" href="/worksheet/templates/mathemission-worksheet.tex" download><i class=ix-download></i>LaTeX worksheet template</a>${rows.length ? '<button class="btn ghost" id="tex" title="Your questions as one .tex file (the ticked ones, or all that match the filters)"><i class=ix-download></i>Export as .tex</button>' : ''}</div>
     <div id="edslot"></div>
@@ -108,6 +132,7 @@ function draw() {
     <div id="list">${shown.map(card).join('') || (rows.length ? '<p class="dim">No question matches.</p>' : `<div class="box"><h3>Start your own question bank</h3><p class="small">Tap <b><i class=ix-plus></i>New question</b>. Type the question with LaTeX maths between dollar signs, for example <code>$\\frac{1}{2}$</code>, and see it rendered as you type.</p></div>`)}</div>
     <div class="selbar ${SEL.size ? '' : 'hidden'}" id="selbar"><button class="btn" id="mk"><i class=ix-printer></i>Make a worksheet (${SEL.size})</button><button class="btn ghost" id="texSel"><i class=ix-download></i>.tex</button><button class="btn ghost" id="clr">Clear</button></div>`;
   const $ = s => app.querySelector(s);
+  wireTabs();
   $('#new').onclick = () => openEditor(null);
   if ($('#fTrack')) {
     $('#fTrack').onchange = e => { F.track = e.target.value; F.chap = ''; draw(); };
