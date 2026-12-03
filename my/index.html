@@ -120,8 +120,7 @@ function draw() {
   if (TAB === 'sets') return drawSets();
   const rows = list(), shown = rows.filter(matches);
   app.innerHTML = INTRO + tabsHtml() + `
-    <div class="actions" style="margin-top:0"><button class="btn" id="new"><i class=ix-plus></i>New question</button>
-      <a class="btn ghost" href="/worksheet/templates/mathemission-worksheet.tex" download><i class=ix-download></i>LaTeX worksheet template</a>${rows.length ? '<button class="btn ghost" id="tex" title="Your questions as one .tex file (the ticked ones, or all that match the filters)"><i class=ix-download></i>Export as .tex</button>' : ''}</div>
+    <div class="actions" style="margin-top:0"><button class="btn" id="new"><i class=ix-plus></i>New question</button>${rows.length ? '<button class="btn ghost" id="tex" title="Your questions as one .tex file (the ticked ones, or all that match the filters)"><i class=ix-download></i>Export as .tex</button>' : ''}</div>
     <div id="edslot"></div>
     ${rows.length ? `<div class="tools">
       <select class="i" id="fTrack"><option value="">Both exams</option><option value="adv" ${F.track === 'adv' ? 'selected' : ''}>JEE Advanced</option><option value="main" ${F.track === 'main' ? 'selected' : ''}>JEE Main</option></select>

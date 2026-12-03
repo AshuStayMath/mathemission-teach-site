@@ -468,7 +468,7 @@ function form() {
     </div>
     <div class="actions"><button class="btn" id="go">Make the worksheet</button>${W.items.length ? '<button class="btn ghost" id="back">Back to my sheet</button>' : ''}</div>
     <div class="box" style="margin-top:14px"><h3>Or build it yourself</h3><p class="small">Start with an empty sheet and add your own questions, newly typed questions or handwritten board pages, in the same print design.</p>
-      <div class="actions" style="margin-top:8px"><button class="btn ghost" id="blank">✎ Start a blank worksheet</button><a class="btn ghost" href="/worksheet/templates/mathemission-worksheet.tex" download><i class=ix-download></i>LaTeX template</a></div></div>`;
+      <div class="actions" style="margin-top:8px"><button class="btn ghost" id="blank">✎ Start a blank worksheet</button><button class="btn ghost" id="texTpl" aria-expanded="false"><i class=ix-download></i>LaTeX template</button></div><div id="texTplBox" class="box hidden" style="margin-top:10px"></div></div>`;
 
   W.concepts = W.concepts.filter(x => /^\d+:/.test(x) && W.chapters.includes(+x.split(':')[0]));
   const $ = s => app.querySelector(s);
@@ -505,6 +505,17 @@ function form() {
     build();
   };
   if ($('#back')) $('#back').onclick = sheet;
+  /* LaTeX template (3 Dec 2026, AK: "This is not opening?? or any other purpose"): a plain download saved the .tex silently,
+   * so the button now says what it is and offers Overleaf, the .tex, the logo and a sample PDF. */
+  $('#texTpl').onclick = () => {
+    const box = $('#texTplBox'), T = '/worksheet/templates/', open = box.classList.toggle('hidden') === false;
+    $('#texTpl').setAttribute('aria-expanded', open);
+    if (!open) return;
+    const full = location.origin + T + 'mathemission-worksheet.tex';
+    box.innerHTML = `<h3>LaTeX worksheet template</h3><p class="small">A blank worksheet in the Mathemission style, for writing your own sheet by hand in LaTeX (Overleaf, MiKTeX or TeX Live): your name and batch on top, sections for single, multiple, numerical, matching, paragraph and subjective questions, and an answer key. Here in the Worksheet Builder you only pick questions; the template is for sheets you type yourself.</p>
+      <div class="actions" style="margin-top:6px"><a class="btn" href="https://www.overleaf.com/docs?snip_uri=${encodeURIComponent(full)}&engine=pdflatex" target="_blank" rel="noopener">Open in Overleaf</a><a class="btn ghost" href="${T}mathemission-worksheet.tex" download="mathemission-worksheet.tex"><i class=ix-download></i>.tex file</a><a class="btn ghost" href="${T}mathemission-logo.png" download="mathemission-logo.png">Logo</a><a class="btn ghost" href="${T}mathemission-worksheet-sample.pdf" target="_blank" rel="noopener">See a sample (PDF)</a></div>
+      <p class="small dim" style="margin:6px 0 0">The .tex and logo go to your Downloads folder.</p>`;
+  };
   $('#blank').onclick = () => { W.items = []; W.id = null; W.title = 'My worksheet'; W.minutes = 0; sheet(); };
   wireSaved();
 }
