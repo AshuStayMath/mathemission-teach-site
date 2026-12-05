@@ -39,6 +39,26 @@ const mmAuthStore = { // same storage rule as src/auth.js ("Keep me signed in on
   removeItem: k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (e) {} },
 };
 const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { storage: mmAuthStore } });   // default storage key: shares the Teach sign-in on this site
+/* A bare "<" inside maths ($x_1<x_2$) is read by the browser as an HTML tag and hides the rest of the question
+   (5 Dec 2026). Same rule as src/lt.js: inside maths it becomes &lt;; MathJax still sees "<". Every row read from a
+   content table goes through it, so no page can show a question cut off. Migration 73 fixed the stored rows too. */
+const MATHSEG = /(\$\$[\s\S]*?\$\$|\$[^$]*\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\])/;
+const REALTAG = /^<\/?(?:br|b|i|u|sup|sub|span|div|p|em|strong|table|tbody|tr|td|th|img|hr|ol|ul|li|small)\b[^<>]*>/i;
+const ltSafe = m => m.indexOf('<') < 0 ? m : m.replace(/</g, (c, at) => (REALTAG.test(m.slice(at)) ? c : '&lt;'));
+const fixLt = s => typeof s !== 'string' || s.indexOf('<') < 0 ? s : s.split(MATHSEG).map((p, i) => (i % 2 ? ltSafe(p) : p)).join('');
+const fixLtAll = v => typeof v === 'string' ? fixLt(v) : Array.isArray(v) ? v.map(fixLtAll)
+  : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'tex' || k === 'src' || k.endsWith('_tex') ? x : fixLtAll(x)])) : v;
+const CONTENT_T = new Set(['questions', 'solutions', 'passages', 'weekly_originals', 'daily_originals', 'ready_items', 'ready_pyqs']);
+{
+  const rawFrom = sb.from.bind(sb);
+  sb.from = t => {
+    const b = rawFrom(t); if (!CONTENT_T.has(t)) return b;
+    const sel = b.select.bind(b);
+    b.select = (...a) => { const fb = sel(...a), th = fb.then.bind(fb);
+      fb.then = (ok, ko) => th(r => { if (r && r.data) r.data = fixLtAll(r.data); return r; }).then(ok, ko); return fb; };
+    return b;
+  };
+}
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const toast = msg => { const t = document.getElementById('toast'); if (!t) return; t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add('hidden'), 2400); };
@@ -156,13 +176,13 @@ function srcText(q) {
 }
 /* The question body: stem + options (or the matching grid). */
 function body(q) {
-  let h = q._pass ? `<div class="box small"><h3>Paragraph</h3>${q._pass}</div>` : '';
-  h += `<div class="stem">${q.stem_html || ''}</div>`;
+  let h = q._pass ? `<div class="box small"><h3>Paragraph</h3>${fixLt(q._pass)}</div>` : '';
+  h += `<div class="stem">${fixLt(q.stem_html || '')}</div>`;
   const k = kind(q);
   if (k === 'grid' && q.options && q.options.rows) {
     h += `<div class="tw"><table><tr><th></th>${q.options.cols.map(c => `<th>${c}</th>`).join('')}</tr>${q.options.rows.map(r => `<tr><th>${r}</th>${q.options.cols.map(() => '<td></td>').join('')}</tr>`).join('')}</table></div>`;
   } else if (Array.isArray(q.options) && q.options.length) {
-    h += `<ol class="opts" style="list-style:none;padding-left:4px">${q.options.map((o, j) => `<li>(${optLabel(q, j)}) ${typeof o === 'string' ? o : (o.html || '')}</li>`).join('')}</ol>`;
+    h += `<ol class="opts" style="list-style:none;padding-left:4px">${q.options.map((o, j) => `<li>(${optLabel(q, j)}) ${fixLt(typeof o === 'string' ? o : (o.html || ''))}</li>`).join('')}</ol>`;
   }
   return h;
 }
@@ -229,6 +249,6 @@ async function pdf(o) {
 async function pdfLeft() { try { await loadScript('/kit/pdf.js?v=2'); return window.MMPDF.left({ sb, user: S.user, pro: pro() }); } catch (e) { return null; } }
 async function xlsx(filename, sheets) { await loadScript('/kit/xlsx.js?v=1'); window.MMXLSX.download(filename, sheets); }
 
-window.MMK = { sb, S, pro, esc, pdf, pdfLeft, xlsx, toast, typeset, chrome, boot, fetchAll, fetchIn, chapters, kvGet, kvSet,
+window.MMK = { sb, S, pro, esc, fixLt, fixLtAll, pdf, pdfLeft, xlsx, toast, typeset, chrome, boot, fetchAll, fetchIn, chapters, kvGet, kvSet,
   LET, kind, isRA, isSC, keyText, texToHtml, boards, inkPaperSvg, myQuestions, saveMyQuestions, myToQ, typeName, srcText, body, optLabel, hash, rng, shuffle };
 })();
