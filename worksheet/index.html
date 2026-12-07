@@ -479,7 +479,7 @@ function form() {
     else W.srcs = [...W.srcs, s].sort((a, b) => ADV_SRCS.indexOf(a) - ADV_SRCS.indexOf(b));
     form();
   });
-  if ($('#instLock')) $('#instLock').onclick = () => toast('Test-series style questions (FIITJEE Style, Narayana Style, Sri Chaitanya Style) come with Teach Pro. Try it free for 14 days from the Teach home screen.');
+  if ($('#instLock')) $('#instLock').onclick = () => toast('Test-series style questions (FIITJEE Style, Narayana Style, Sri Chaitanya Style) come with Teach Pro. Try it free for 15 days from the Teach home screen.');
   if ($('#mix')) $('#mix').onchange = e => { W.mix = e.target.checked; };
   app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const id = +b.dataset.c; if (W.ccDone) W.ccDone[unitOf(id)] = false; W.chapters = W.chapters.includes(id) ? W.chapters.filter(x => x !== id) : [...W.chapters, id]; form(); });
   app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
@@ -501,7 +501,7 @@ function form() {
   $('#avoid').onchange = e => { W.avoid = e.target.checked; form(); };
   $('#go').onclick = () => {
     if (!total()) return toast('Choose at least one question.');
-    if (total() > max) return toast(K.pro() ? `Up to ${PRO_MAX} questions per sheet.` : `Free plan: up to ${FREE_MAX} questions per sheet. Teach Pro allows ${PRO_MAX} (try it free for 14 days from the Teach home screen).`);
+    if (total() > max) return toast(K.pro() ? `Up to ${PRO_MAX} questions per sheet.` : `Free plan: up to ${FREE_MAX} questions per sheet. Teach Pro allows ${PRO_MAX} (try it free for 15 days from the Teach home screen).`);
     build();
   };
   if ($('#back')) $('#back').onclick = sheet;
@@ -710,7 +710,7 @@ function dppShape() {
   const $ = s => app.querySelector(s);
   $('#dBack').onclick = e => { e.preventDefault(); dppTopic(); };
   $('#dBack2').onclick = dppTopic;
-  app.querySelectorAll('#dN button').forEach(b => b.onclick = () => { const k = +b.dataset.v; if (k > max) return toast(`Free plan: up to ${FREE_MAX} questions per sheet. Teach Pro allows ${PRO_MAX} (try it free for 14 days from the Teach home screen).`); D.n = k; dppShape(); });
+  app.querySelectorAll('#dN button').forEach(b => b.onclick = () => { const k = +b.dataset.v; if (k > max) return toast(`Free plan: up to ${FREE_MAX} questions per sheet. Teach Pro allows ${PRO_MAX} (try it free for 15 days from the Teach home screen).`); D.n = k; dppShape(); });
   app.querySelectorAll('#dDiff button').forEach(b => b.onclick = () => { D.diff = b.dataset.v; dppShape(); });
   app.querySelectorAll('#dSrc button').forEach(b => b.onclick = () => { D.src = b.dataset.v; dppShape(); });
   $('#dAvoid').onchange = e => { D.avoid = e.target.checked; dppShape(); };
@@ -720,7 +720,7 @@ function dppShape() {
 }
 
 async function dppMake() {
-  if (!dppLeft()) return toast(`Free plan: ${DPP_FREE_WEEK} DPPs a week. Your next one opens 7 days after the oldest of this week. Teach Pro makes them unlimited (try it free for 14 days from the Teach home screen).`);
+  if (!dppLeft()) return toast(`Free plan: ${DPP_FREE_WEEK} DPPs a week. Your next one opens 7 days after the oldest of this week. Teach Pro makes them unlimited (try it free for 15 days from the Teach home screen).`);
   const av = dppAvail(), c = dppCounts(D.n, av);
   Object.keys(W.counts[D.track]).forEach(b => { W.counts[D.track][b] = 0; });
   Object.assign(W.counts[D.track], c);
@@ -825,7 +825,7 @@ async function sheet() {
   $('#again').onclick = () => { keep(); build(); };
   if ($('#dppNew')) $('#dppNew').onclick = () => { keep(); W.dpp = false; W.dppAt = null; dppStart(new URLSearchParams()); };
   app.querySelectorAll('#sets button').forEach(b => b.onclick = () => {
-    if (+b.dataset.v > 1 && !K.pro()) return toast('Sets A, B, C come with Teach Pro. Try it free for 14 days from the Teach home screen.');
+    if (+b.dataset.v > 1 && !K.pro()) return toast('Sets A, B, C come with Teach Pro. Try it free for 15 days from the Teach home screen.');
     keep(); W.sets = +b.dataset.v; app.querySelectorAll('#sets button').forEach(x => x.classList.toggle('on', x === b));
   });
   app.querySelectorAll('.q [data-a]').forEach(b => b.onclick = () => { keep(); act(b.closest('.q').dataset.id, b.dataset.a); });
@@ -856,7 +856,7 @@ function logoBox() {
 function wireLogo(root) {
   root.querySelectorAll('#logoSeg button').forEach(b => b.onclick = async () => {
     const v = b.dataset.v;
-    if (v !== 'mm' && !K.pro()) return toast('Your own logo (or no logo) comes with Teach Pro. Try it free for 14 days from the Teach home screen.');
+    if (v !== 'mm' && !K.pro()) return toast('Your own logo (or no logo) comes with Teach Pro. Try it free for 15 days from the Teach home screen.');
     LOGO.mode = v; root.querySelectorAll('#logoSeg button').forEach(x => x.classList.toggle('on', x === b));
     const own = root.querySelector('#logoOwn'); own.style.display = v === 'own' ? 'flex' : 'none';
     if (v === 'own' && !LOGO.img) return root.querySelector('#logoFile').click();

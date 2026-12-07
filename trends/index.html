@@ -242,7 +242,7 @@ async function downloadPdf() {
   showLeft();
 }
 async function downloadXls() {
-  if (!K.pro()) return toast('Excel download comes with Teach Pro. Try it free for 14 days from the Teach home screen.');
+  if (!K.pro()) return toast('Excel download comes with Teach Pro. Try it free for 15 days from the Teach home screen.');
   if (!LAST) return;
   const { st, rows, top, rising, cooling, quiet, max } = LAST, { yrs, val, cell, perYear, papers } = st;
   const yl = y => (V.t === 'adv' ? String(y) : "'" + String(y).slice(2));
