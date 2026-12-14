@@ -65,8 +65,31 @@ const app = document.getElementById('app');
 K.chrome('My Questions');
 const FREE_MAX = 20;
 const RET = new URLSearchParams(location.search).get('ret') === 'ws';   // came from the Worksheet Builder
+/* options written as in AK's LaTeX (14 Dec 2026): \choice{A}{B}{C}{D} (laid out to fit), \fourch (one row), \twoch (2 by 2),
+   \onech (one per line), optionally followed by \Key{(A)} / \Key{(A),(C)} / \Ans{(B)}. Same rules as notes.js takeChoices */
+function grabChoice(s) {
+  const re = /\\(choice|fourch|twoch|onech)\s*\{/g; let m;
+  while ((m = re.exec(s))) {
+    const opts = []; let k = m.index + m[0].length - 1;
+    for (let n = 0; n < 4; n++) {
+      while (k < s.length && /\s/.test(s[k])) k++;
+      if (s[k] !== '{') break;
+      let d = 0, j = k;
+      for (; j < s.length; j++) { if (s[j] === '\\') { j++; continue; } if (s[j] === '{') d++; else if (s[j] === '}' && --d === 0) break; }
+      if (j >= s.length) break;
+      opts.push(s.slice(k + 1, j).trim()); k = j + 1;
+    }
+    if (opts.length !== 4) continue;
+    let key = null; const km = /^\s*\\(?:Key|Ans)\s*\{([^{}]*)\}/.exec(s.slice(k));
+    if (km) { key = [...km[1].toUpperCase().matchAll(/[ABCD]/g)].map(x => 'ABCD'.indexOf(x[0])); k += km[0].length; }
+    const lay = { fourch: 'row', twoch: 'two', onech: 'one' }[m[1]] || '';
+    return { opts, lay, key, text: (s.slice(0, m.index).replace(/\s+$/, '') + (s.slice(k).trim() ? '\n' + s.slice(k).replace(/^\s+/, '') : '')) };
+  }
+  return null;
+}
+const autoLay = opts => { const n = Math.max(...opts.map(o => o.trim().length)); return n <= 14 ? 'row' : n <= 34 ? 'two' : 'one'; };
 const TYPES = [['sc', 'Single correct'], ['mc', 'Multiple correct'], ['num', 'Numerical'], ['match', 'Matching'], ['subj', 'Subjective']];
-const SNIPS = [['$x$', '$', '$'], ['\\frac{a}{b}', '\\frac{', '}{}'], ['\\sqrt{x}', '\\sqrt{', '}'], ['x^{n}', '^{', '}'], ['x_{n}', '_{', '}'],
+const SNIPS = [['\\choice', '\\choice{', '}{}{}{}'], ['$x$', '$', '$'], ['\\frac{a}{b}', '\\frac{', '}{}'], ['\\sqrt{x}', '\\sqrt{', '}'], ['x^{n}', '^{', '}'], ['x_{n}', '_{', '}'],
   ['\\int_a^b', '\\int_{', '}^{} '], ['\\sum', '\\sum_{r=1}^{n} ', ''], ['\\lim', '\\lim_{x\\to ', '} '], ['\\vec{a}', '\\vec{', '}'],
   ['matrix', '\\begin{bmatrix} ', ' \\\\  \\end{bmatrix}'], ['\\theta', '\\theta', ''], ['\\pi', '\\pi', ''], ['\\le', '\\le ', ''], ['\\ne', '\\ne ', ''], ['\\in', '\\in ', ''], ['\\mathbb{R}', '\\mathbb{R}', '']];
 /* 3 Dec 2026 (AK: "My Questions should be a page"): one page with two tabs, Written by me (New question + every question
@@ -263,9 +286,12 @@ function openEditor(id) {
   const drawOpts = () => {
     const t = r.type;
     if (['sc', 'mc', 'match'].includes(t)) {
-      $('#eOpts').innerHTML = `<label class="f">Options <span class="pill2">(tap the letter to mark ${t === 'mc' ? 'every correct option' : 'the correct one'})</span></label>` +
+      const LAYS = [['', 'Auto'], ['row', 'One row'], ['two', '2 × 2'], ['one', 'One per line']];
+      $('#eOpts').innerHTML = `<label class="f">Options <span class="pill2">(tap the letter to mark ${t === 'mc' ? 'every correct option' : 'the correct one'}; or write <code>\\choice{…}{…}{…}{…}</code> in the question)</span></label>` +
         r.options.map((o, j) => `<div class="optrow"><button type="button" class="ok ${t === 'mc' ? ((r.ans || []).includes?.(j) ? 'on' : '') : (r.ans === j ? 'on' : '')}" data-ok="${j}">${K.LET[j]}</button><div><input class="i" data-o="${j}" value="${esc(o)}" placeholder="Option ${K.LET[j]}"><div class="pv" data-po="${j}"></div></div></div>`).join('') +
-        (t === 'match' ? '<p class="small dim">Matching: write List-I and List-II in the question; each option is a matching such as <code>P→2; Q→3; R→1; S→4</code>.</p>' : '');
+        (t === 'match' ? '<p class="small dim">Matching: write List-I and List-II in the question; each option is a matching such as <code>P→2; Q→3; R→1; S→4</code>.</p>' : '') +
+        `<label class="f">Layout on the board <span class="pill2">(Auto: ${({ row: 'one row', two: '2 × 2', one: 'one per line' })[autoLay(r.options)]} for these options)</span></label><div class="seg" id="eLay">${LAYS.map(([k, n]) => `<button type="button" data-lay="${k}" class="${(r.olay || '') === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+      slot.querySelectorAll('[data-lay]').forEach(b => b.onclick = () => { r.olay = b.dataset.lay; drawOpts(); });
       $('#eAns').innerHTML = '';
       slot.querySelectorAll('[data-o]').forEach(inp => { const out = slot.querySelector(`[data-po="${inp.dataset.o}"]`); inp.oninput = () => { r.options[+inp.dataset.o] = inp.value; }; live(inp, out); });
       slot.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => {
@@ -309,6 +335,20 @@ function openEditor(id) {
     ta.focus(); const c = a + pre.length + (z - a); ta.setSelectionRange(c, c); ta.dispatchEvent(new Event('input'));
   });
   live($('#eStem'), $('#pStem')); live($('#eSol'), $('#pSol'));
+  /* \choice in the question: taken out into the four boxes when pasted, or after a pause in typing (so a half-typed option isn't cut) */
+  let chT = 0;
+  const takeChoice = () => {
+    const ta = $('#eStem'), g = grabChoice(ta.value); if (!g || g.opts.some(o => !o)) return;   // wait until all four are written
+    ta.value = g.text; r.options = g.opts; r.olay = g.lay;
+    if (!['sc', 'mc', 'match'].includes(r.type)) r.type = g.key && g.key.length > 1 ? 'mc' : 'sc';
+    if (g.key && g.key.length) r.ans = r.type === 'mc' ? g.key : g.key[0];
+    if (r.type === 'mc' && !Array.isArray(r.ans)) r.ans = [];
+    slot.querySelectorAll('#eType button').forEach(x => x.classList.toggle('on', x.dataset.v === r.type));
+    drawOpts(); preview(ta, $('#pStem'));
+    toast(g.key && g.key.length ? 'Options and answer filled in from your LaTeX.' : 'Options filled in from your LaTeX. Tap the letter of the correct one.');
+  };
+  $('#eStem').addEventListener('input', e => { clearTimeout(chT); chT = setTimeout(takeChoice, e.inputType === 'insertFromPaste' ? 0 : 1600); });
+  $('#eStem').addEventListener('blur', () => { clearTimeout(chT); takeChoice(); });
   drawOpts();
   const collect = () => {
     r.stem = $('#eStem').value.trim(); r.solution = $('#eSol').value.trim(); r.chapter_id = +$('#eChap').value || null; r.also = (r.also || []).filter(a => a !== r.chapter_id).slice(0, 3); r.difficulty = $('#eDiff').value;
