@@ -80,22 +80,37 @@ function chrome(sub) {
 }
 
 /* Signed-in teacher, plan and admin flag. Returns false (and shows a sign-in box) when signed out. */
-async function boot(app, intro) {
+async function boot(app, intro, opts = {}) {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) {
-    app.innerHTML = `${intro}<div class="lock"><h3>Sign in first</h3><p>Open Mathemission Teach, sign in, then come back here.</p><a class="btn" href="/">Open Teach</a></div>`;
+    /* opts.guest (Worksheet Builder, My Questions; 20 Dec 2026): start at once as a guest, no sign-up (Supabase anonymous user,
+     * as the Teach free trial does). 3 worksheets free (migration 79); adding an email later keeps everything. */
+    app.innerHTML = opts.guest
+      ? `${intro}<div class="lock"><h3>Make a worksheet in your name</h3><p>Type your questions, paste screenshots, or pick from thousands of JEE questions. Print it, or save it as a PDF, with an answer key.</p>
+         <p class="small dim">Your first 3 worksheets are free, with everything open. No sign-up, no card.</p>
+         <div class="actions" style="justify-content:center"><button class="btn" id="kGuest">Start now</button><a class="btn ghost" href="/">I have an account: sign in</a></div></div>`
+      : `${intro}<div class="lock"><h3>Sign in first</h3><p>Open Mathemission Teach, sign in, then come back here.</p><a class="btn" href="/">Open Teach</a></div>`;
+    const g = app.querySelector('#kGuest');
+    if (g) g.onclick = async () => {
+      g.disabled = true; g.textContent = 'Starting…';
+      const { error } = await sb.auth.signInAnonymously();
+      if (error) { g.disabled = false; g.textContent = 'Start now'; toast('Couldn’t start: ' + error.message + ' Try signing in from Teach instead.'); return; }
+      location.reload();
+    };
     return false;
   }
   S.user = session.user;
-  const [plan, admin] = await Promise.all([
+  const [plan, admin, tier] = await Promise.all([
     sb.rpc('my_teach_plan').then(r => r.data, () => null),
+    sb.rpc('my_teach_tier').then(r => r.data, () => null),
     sb.rpc('is_admin').then(r => r.data === true, () => false)
   ]);
   S.plan = plan === 'pro' ? 'pro' : 'free';
   S.admin = !!admin;
+  S.tier = tier || null;   // 'class' = Pro Class (migration 80): own-question tools open, JEE content stays closed (plan 'free')
   const pl = document.getElementById('plan');
-  pl.textContent = S.admin ? 'Admin' : (S.plan === 'pro' ? 'Teach Pro' : 'Free plan');
-  pl.className = 'plan' + (pro() ? ' pro' : '');
+  pl.textContent = S.admin ? 'Admin' : (S.plan === 'pro' ? 'Teach Pro' : S.tier === 'class' ? 'Pro Class' : 'Free plan');
+  pl.className = 'plan' + (pro() || S.tier === 'class' ? ' pro' : '');
   return true;
 }
 
@@ -197,6 +212,36 @@ const MYQ_KEY = 'teach_my_questions';
 function texToHtml(t) {
   return String(t || '').trim().split(/\n\s*\n/).map(p => '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>').join('');
 }
+/* Picture questions (20 Dec 2026, "From screenshot" in the Worksheet Builder): a My Question with img:true keeps its picture
+ * in its own user_kv row teach_qimg_<id> = { d: dataURL }, so teach_my_questions stays small. Loaded on demand into QIMG. */
+const QIMG = {};
+const qimgKey = id => 'teach_qimg_' + id;
+async function loadQimgs(ids) {
+  ids = [...new Set(ids)].filter(id => id && !(id in QIMG));
+  if (!ids.length || !S.user) return;
+  for (let i = 0; i < ids.length; i += 40) {
+    const part = ids.slice(i, i + 40);
+    try {
+      const { data } = await sb.from('user_kv').select('key,value').eq('user_id', S.user.id).in('key', part.map(qimgKey));
+      (data || []).forEach(r => { QIMG[r.key.slice(11)] = r.value && r.value.d; });
+    } catch (e) {}
+  }
+}
+async function saveQimg(id, d) {
+  QIMG[id] = d;
+  const { error } = await sb.from('user_kv').upsert({ user_id: S.user.id, key: qimgKey(id), value: { d }, updated_at: new Date().toISOString() }, { onConflict: 'user_id,key' });
+  return !error;
+}
+const qimgHtml = r => (r.img ? `<div class="qimg" data-qimg="${esc(r.id)}">${QIMG[r.id] ? `<img src="${QIMG[r.id]}" alt="">` : '<span class="qimgwait">Picture loading…</span>'}</div>` : '');
+async function fillQimgs(root) {
+  const els = [...root.querySelectorAll('[data-qimg]')].filter(e => !e.querySelector('img'));
+  if (!els.length) return;
+  await loadQimgs(els.map(e => e.dataset.qimg));
+  els.forEach(e => { const d = QIMG[e.dataset.qimg]; e.innerHTML = d ? `<img src="${d}" alt="">` : '<span class="qimgwait">Picture not found</span>'; });
+}
+/* 3 free worksheets, then a plan (migration 79). Both return null when the functions are missing (not run yet) or offline. */
+async function sheetUses() { try { const { data, error } = await sb.rpc('my_sheet_uses'); return error ? null : data; } catch (e) { return null; } }
+async function useSheet(key) { try { const { data, error } = await sb.rpc('use_sheet', { p_sheet: key }); return error ? null : data; } catch (e) { return null; } }
 async function myQuestions() { const all = await kvGet(MYQ_KEY, {}); return all && typeof all === 'object' ? all : {}; }
 async function saveMyQuestions(all) { return kvSet(MYQ_KEY, all); }
 /* One of my questions in the same shape as a bank question, so body()/keyText() and the worksheet can use it. */
@@ -207,7 +252,7 @@ function myToQ(r) {
   return {
     id: 'MY-' + r.id, my: true, track: r.track || 'adv', chapter_id: r.chapter_id || null, also: (r.also || []).map(Number).filter(a => a && a !== +r.chapter_id), year: null, paper: null,
     qtype: { sc: 'SC', mc: 'MC', num: 'NUM', match: 'MATCH', subj: 'SUBJ' }[r.type] || 'SC', passage_id: null,
-    stem_html: texToHtml(r.stem), options: ['sc', 'mc', 'match'].includes(r.type) ? (r.options || []).map(o => esc(o).replace(/\n/g, '<br>')) : null,
+    stem_html: texToHtml(r.stem) + qimgHtml(r), options: ['sc', 'mc', 'match'].includes(r.type) && (r.options || []).some(o => String(o || '').trim()) ? (r.options || []).map(o => esc(o).replace(/\n/g, '<br>')) : null,
     answer_key: { kind, ans, keytxt: kind === 'num' ? String(r.ans) : kind === 'subj' ? (r.ans || '') : undefined },
     difficulty: r.difficulty || null, marks: r.marks || null, sol_html: r.solution ? texToHtml(r.solution) : '', source_ref: 'My question',
   };
@@ -249,6 +294,6 @@ async function pdf(o) {
 async function pdfLeft() { try { await loadScript('/kit/pdf.js?v=2'); return window.MMPDF.left({ sb, user: S.user, pro: pro() }); } catch (e) { return null; } }
 async function xlsx(filename, sheets) { await loadScript('/kit/xlsx.js?v=1'); window.MMXLSX.download(filename, sheets); }
 
-window.MMK = { sb, S, pro, esc, fixLt, fixLtAll, pdf, pdfLeft, xlsx, toast, typeset, chrome, boot, fetchAll, fetchIn, chapters, kvGet, kvSet,
-  LET, kind, isRA, isSC, keyText, texToHtml, boards, inkPaperSvg, myQuestions, saveMyQuestions, myToQ, typeName, srcText, body, optLabel, hash, rng, shuffle };
+window.MMK = { sb, SB_URL, SB_KEY, S, pro, esc, fixLt, fixLtAll, pdf, pdfLeft, xlsx, toast, typeset, chrome, boot, fetchAll, fetchIn, chapters, kvGet, kvSet,
+  LET, kind, isRA, isSC, keyText, texToHtml, boards, inkPaperSvg, myQuestions, saveMyQuestions, myToQ, loadQimgs, saveQimg, fillQimgs, qimgHtml, sheetUses, useSheet, typeName, srcText, body, optLabel, hash, rng, shuffle };
 })();

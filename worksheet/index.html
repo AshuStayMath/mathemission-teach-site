@@ -12,9 +12,9 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/kit/kit.css?v=6">
+<link rel="stylesheet" href="/kit/kit.css?v=7">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/kit/kit.js?v=7"></script>
+<script src="/kit/kit.js?v=8"></script>
 <style>
 .ix-zap,.ixo-zap{--ix:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M13 2L3 14h9l-1 8 10-12h-9l1-8z%22/%3E%3C/svg%3E")}
 /* Tomorrow's DPP */
@@ -214,6 +214,32 @@ const DIFF = { any: null, easy: [.5, .4, .1], balanced: [.3, .5, .2], hard: [.1,
 const DNAME = ['Easy', 'Moderate', 'Difficult'];
 
 let CH = [], META = [], FULL = {}, SAVED = [], PREFS = {}, MYQ = {}, DLOG = [];
+/* 3 free sheets, then a plan (20 Dec 2026, migration 79): a free teacher has every sheet feature while free sheets are left.
+ * USES = { free, used, left, pro } from my_sheet_uses(), or null before migration 79 (then the old free limits stay). */
+let USES = null;
+const PRO = () => K.pro() || !!(USES && (USES.pro || USES.left > 0));   // USES.pro: Pro Class too (migration 80)
+/* On Print: count this sheet (once; reprinting the same sheet is free). Its key is the saved sheet's id, or a draft id that
+ * becomes the saved id. Returns false, with a message, when no free sheets are left. */
+async function sheetGate() {
+  if (K.pro()) { try { localStorage.setItem('mt_did_sheet', '1'); } catch (e) {} return true; }
+  W.skey = W.id || W.skey || ('ws' + Date.now().toString(36)); saveDraft();
+  const r = await K.useSheet(W.skey);
+  if (!r) return true;   // migration 79 not run yet, or offline: let them print
+  if (r.ok) { USES = Object.assign({}, USES || {}, { used: r.used, left: r.left }); try { localStorage.setItem('mt_did_sheet', '1'); } catch (e) {} return true; }
+  const msg = r.why === 'guest_ip' ? 'Many free sheets have been made from this internet connection this week. Add your email in Teach (free) to keep going.'
+    : r.why === 'signin' ? 'Sign in to print your sheet.'
+    : 'You have used your 3 free worksheets. Choose a Teach plan to keep printing: every plan, and the free trial, has unlimited worksheets.';
+  document.querySelector('.pick-sheet')?.remove();
+  const el = document.createElement('div'); el.className = 'pick-sheet';
+  el.style.cssText = 'position:fixed;inset:0;z-index:90;background:#000a;display:grid;place-items:center;padding:14px';
+  el.innerHTML = `<div class="box" style="max-width:520px;margin:0"><h3>${r.why === 'limit' ? 'Your 3 free worksheets are used' : 'One more step'}</h3><p>${msg}</p>
+    <p class="small dim">Your sheet is kept. Reprinting a sheet you already printed stays free.</p>
+    <div class="actions"><a class="btn" href="/?go=pro" target="_top">${r.why === 'limit' ? 'See the plans' : 'Open Teach'}</a><button class="btn ghost" data-x>Close</button></div></div>`;
+  el.onclick = e => { if (e.target === el || e.target.closest('[data-x]')) el.remove(); };
+  document.body.appendChild(el);
+  return false;
+}
+const usesLine = () => (K.pro() || !USES || USES.pro ? '' : `<div class="statline"><span>${USES.left ? `<b>${USES.left}</b> of 3 free worksheets left, with everything open. A sheet counts when you first print it.` : 'Your 3 free worksheets are used: you can still build and preview; printing needs a Teach plan.'}</span></div>`);
 /* Sheet logo (Teach Pro): { mode: 'mm' | 'own' | 'none', img: data URL }. Its own user_kv key so prefs stay small. */
 let LOGO = { mode: 'mm', img: '' };
 const CONC = {};   // concept id -> {topic, name, ord}
@@ -284,7 +310,7 @@ function phoneGate() {
 }
 (async () => {
   await phoneGate();
-  if (!await K.boot(app, INTRO)) return;
+  if (!await K.boot(app, INTRO, { guest: true })) return;
   app.innerHTML = INTRO + '<div class="spin" id="ld">Loading the question bank…</div>';
   try {
     [CH, META, SAVED, PREFS] = await Promise.all([
@@ -295,11 +321,12 @@ function phoneGate() {
       K.kvGet('teach_sheet_logo', null).then(l => { if (l && l.mode) LOGO = l; }),
       K.kvGet('teach_dpp_log', []).then(l => { DLOG = Array.isArray(l) ? l : []; }),
       K.myQuestions().then(m => { MYQ = m; }),
+      K.sheetUses().then(u => { USES = u; }),
       K.sb.from('concept_list').select('id,topic,name,ord').then(r => { (r.data || []).forEach(c => { CONC[c.id] = c; }); })
     ]);
   } catch (e) { app.innerHTML = INTRO + `<div class="lock"><h3>Couldn’t load the question bank</h3><p>${esc(e.message)}</p></div>`; return; }
   META = META.filter(q => q.answer_key);   // paragraph questions come as whole sets (bucket 'para')
-  Object.values(MYQ).filter(r => r && !r.deleted && r.stem).forEach(r => { const q = K.myToQ(r); META.push(q); FULL[q.id] = q; });
+  Object.values(MYQ).filter(r => r && !r.deleted && (r.stem || r.img)).forEach(r => { const q = K.myToQ(r); META.push(q); FULL[q.id] = q; });
   W.inst = PREFS.inst || ''; W.teacher = PREFS.teacher || ''; W.batch = PREFS.batch || '';
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get('track') === 'main') setTrack('main');
@@ -308,6 +335,7 @@ function phoneGate() {
   if (h.get('my')) { if (fromMine(h.get('my').split(','))) return; }
   if (h.has('resume')) { if (resumeDraft(h.get('add'))) return; }
   if (h.has('dpp')) { dppStart(h); return; }
+  if (h.has('blank')) { history.replaceState(null, '', location.pathname); W.items = []; W.id = W.skey = null; W.title = 'My worksheet'; W.minutes = 0; sheet(); return; }   // Quick Sheet (/sheet/)
   form();
 })();
 
@@ -316,7 +344,7 @@ function fromMine(ids) {
   const items = ids.map(x => 'MY-' + x).filter(x => FULL[x]);
   if (!items.length) { toast('Those questions were not found.'); return false; }
   W.track = items.filter(x => FULL[x].track === 'main').length > items.length / 2 ? 'main' : 'adv';
-  W.srcs = ['my']; W.items = items.slice(0, K.pro() ? PRO_MAX : FREE_MAX); W.title = W.title || 'My worksheet'; W.id = null; W.minutes = 0;
+  W.srcs = ['my']; W.items = items.slice(0, PRO() ? PRO_MAX : FREE_MAX); W.title = W.title || 'My worksheet'; W.id = W.skey = null; W.minutes = 0;
   history.replaceState(null, '', location.pathname);
   sheet();
   return true;
@@ -352,9 +380,9 @@ async function fromSet(id) {
   const nMain = ids.filter(x => FULL[x].track === 'main').length;
   W.track = nMain > ids.length / 2 ? 'main' : 'adv';
   W.srcs = [...new Set(ids.map(x => srcOf(FULL[x])))];
-  const max = K.pro() ? PRO_MAX : FREE_MAX;
-  if (ids.length > max) { toast(`Using the first ${max} questions of the set (${K.pro() ? 'the most per sheet' : 'Free plan limit'}).`); ids = ids.slice(0, max); }
-  W.items = ids; W.title = set.name; W.id = null; W.minutes = 0;
+  const max = PRO() ? PRO_MAX : FREE_MAX;
+  if (ids.length > max) { toast(`Using the first ${max} questions of the set (${PRO() ? 'the most per sheet' : 'Free plan limit'}).`); ids = ids.slice(0, max); }
+  W.items = ids; W.title = set.name; W.id = W.skey = null; W.minutes = 0;
   history.replaceState(null, '', location.pathname);
   sheet();
   return true;
@@ -437,7 +465,7 @@ function form() {
   const nSrc = s => META.filter(q => q.track === t && srcOf(q) === s && (!W.chapters.length || inChaps(q, W.chapters))).length;
   const yrs = t === 'main' ? [2019, 2026] : [2006, 2026];
   const showYears = W.srcs.some(s => SRC[s].years);
-  const max = K.pro() ? PRO_MAX : FREE_MAX;
+  const max = PRO() ? PRO_MAX : FREE_MAX;
   const lockedInst = t === 'adv' && !K.pro();
   app.innerHTML = INTRO + `
     ${savedBox()}
@@ -459,7 +487,7 @@ function form() {
         <div><label class="f">to year</label><input class="i" type="number" id="yt" min="${yrs[0]}" max="${yrs[1]}" value="${W.yTo}"></div></div>` : ''}
       <label class="f">How many of each type <span class="pill2">(available in brackets)</span></label>
       <div class="row3">${FORM_BUCKETS(t).filter(([b]) => b !== 'subj' || avail.subj || W.counts[t].subj).map(([b, name]) => `<div><label class="f" style="margin-top:0">${name} <span class="pill2">(${avail[b]})</span></label><input class="i" type="number" min="0" max="${max}" data-n="${b}" value="${W.counts[t][b] || 0}"></div>`).join('')}</div>
-      <p class="small dim" style="margin-top:6px">Total ${total()} · up to ${max} questions per sheet${K.pro() ? '' : ' on the Free plan (90 with Teach Pro)'}.</p>
+      <p class="small dim" style="margin-top:6px">Total ${total()} · up to ${max} questions per sheet${PRO() ? '' : ' on the Free plan (90 with Teach Pro)'}.</p>
       <label class="f">Difficulty mix</label>
       <div class="seg" id="diff">${[['easy', 'Gentle'], ['balanced', 'Balanced'], ['hard', 'Tough'], ['any', 'Any']].map(([k, v]) => `<button data-v="${k}" class="${W.diff === k ? 'on' : ''}">${v}</button>`).join('')}</div>
       <label class="f">Order inside each section</label>
@@ -501,7 +529,7 @@ function form() {
   $('#avoid').onchange = e => { W.avoid = e.target.checked; form(); };
   $('#go').onclick = () => {
     if (!total()) return toast('Choose at least one question.');
-    if (total() > max) return toast(K.pro() ? `Up to ${PRO_MAX} questions per sheet.` : `Free plan: up to ${FREE_MAX} questions per sheet. Teach Pro allows ${PRO_MAX} (try it free for 15 days from the Teach home screen).`);
+    if (total() > max) return toast(PRO() ? `Up to ${PRO_MAX} questions per sheet.` : `Free plan: up to ${FREE_MAX} questions per sheet. Teach Pro allows ${PRO_MAX} (try it free for 15 days from the Teach home screen).`);
     build();
   };
   if ($('#back')) $('#back').onclick = sheet;
@@ -516,7 +544,7 @@ function form() {
       <div class="actions" style="margin-top:6px"><a class="btn" href="https://www.overleaf.com/docs?snip_uri=${encodeURIComponent(full)}&engine=pdflatex" target="_blank" rel="noopener">Open in Overleaf</a><a class="btn ghost" href="${T}mathemission-worksheet.tex" download="mathemission-worksheet.tex"><i class=ix-download></i>.tex file</a><a class="btn ghost" href="${T}mathemission-logo.png" download="mathemission-logo.png">Logo</a><a class="btn ghost" href="${T}mathemission-worksheet-sample.pdf" target="_blank" rel="noopener">See a sample (PDF)</a></div>
       <p class="small dim" style="margin:6px 0 0">The .tex and logo go to your Downloads folder.</p>`;
   };
-  $('#blank').onclick = () => { W.items = []; W.id = null; W.title = 'My worksheet'; W.minutes = 0; sheet(); };
+  $('#blank').onclick = () => { W.items = []; W.id = W.skey = null; W.title = 'My worksheet'; W.minutes = 0; sheet(); };
   wireSaved();
 }
 
@@ -584,7 +612,7 @@ const DPP_FREE_WEEK = 2;
 const D = { step: 1, track: 'adv', chapter: 0, topics: [], n: 10, diff: 'balanced', src: 'mix', avoid: true, key: true, sols: false };
 const DPP_SPLIT = { adv: [['sc', .4], ['mc', .3], ['num', .3]], main: [['sc', .8], ['num', .2]] };
 const dppWeek = () => DLOG.filter(d => Date.now() - (d.at || 0) < 7 * 864e5).length;
-const dppLeft = () => (K.pro() ? Infinity : Math.max(0, DPP_FREE_WEEK - dppWeek()));
+const dppLeft = () => (PRO() ? Infinity : Math.max(0, DPP_FREE_WEEK - dppWeek()));
 function dppLast() { try { return JSON.parse(localStorage.getItem('mm_dpp') || 'null'); } catch (e) { return null; } }
 function dppRemember() { try { localStorage.setItem('mm_dpp', JSON.stringify({ track: D.track, chapter: D.chapter, topics: D.topics, n: D.n, diff: D.diff, src: D.src })); } catch (e) {} }
 function dppSrcs() {
@@ -682,7 +710,7 @@ function dppTopic() {
 
 function dppShape() {
   const av = dppAvail(), totalAv = Object.values(av).reduce((a, b) => a + b, 0);
-  const max = K.pro() ? PRO_MAX : FREE_MAX;
+  const max = PRO() ? PRO_MAX : FREE_MAX;
   const mix = DIFF[D.diff], nEasy = Math.round(D.n * mix[0]), nHard = Math.round(D.n * mix[2]), nMod = D.n - nEasy - nHard;
   const mins = Math.max(10, Math.ceil(D.n * (D.track === 'main' ? 2.4 : 3) / 5) * 5);
   const pracOk = srcList().some(s => s !== 'my' && !SRC[s].years);
@@ -705,7 +733,7 @@ function dppShape() {
       <label class="cb"><input type="checkbox" id="dSols" ${D.sols && K.pro() ? 'checked' : ''} ${K.pro() ? '' : 'disabled'}>Teacher’s copy: solutions booklet${K.pro() ? '' : '<span class="lockt">Pro</span>'}</label>
       <p class="small ${totalAv < D.n ? '' : 'dim'}" style="margin-top:10px${totalAv < D.n ? ';color:var(--gold)' : ''}">${totalAv < D.n ? `Only ${totalAv} unused question${totalAv === 1 ? '' : 's'} match. Pick more topics, change the source${D.avoid ? ', or allow used questions' : ''}.` : `${totalAv} unused questions match this choice.`}</p>
     </div>
-    ${K.pro() ? '' : `<p class="small dim">Free plan: ${DPP_FREE_WEEK} DPPs a week, up to ${FREE_MAX} questions each. ${left ? `${left} left this week.` : 'None left this week.'} Teach Pro: unlimited.</p>`}
+    ${PRO() ? '' : `<p class="small dim">Free plan: ${DPP_FREE_WEEK} DPPs a week, up to ${FREE_MAX} questions each. ${left ? `${left} left this week.` : 'None left this week.'} Teach Pro: unlimited.</p>`}
     <div class="actions"><button class="btn" id="dGo" ${totalAv ? '' : 'disabled'}><i class=ix-zap></i>Make my DPP</button><button class="btn ghost" id="dBack2">Back</button></div>`;
   const $ = s => app.querySelector(s);
   $('#dBack').onclick = e => { e.preventDefault(); dppTopic(); };
@@ -726,7 +754,7 @@ async function dppMake() {
   Object.assign(W.counts[D.track], c);
   const topicTxt = D.topics.filter(x => CONC[x]).map(x => CONC[x].name);
   const tmr = new Date(Date.now() + 864e5), ymd = `${tmr.getFullYear()}-${String(tmr.getMonth() + 1).padStart(2, '0')}-${String(tmr.getDate()).padStart(2, '0')}`;   // tomorrow, local date
-  Object.assign(W, { id: null, items: [], minutes: 0, sets: 1, key: D.key, sols: D.sols && K.pro(), marking: true, date: ymd,
+  Object.assign(W, { id: null, skey: null, items: [], minutes: 0, sets: 1, key: D.key, sols: D.sols && K.pro(), marking: true, date: ymd,
     title: `DPP · ${chName(D.chapter)}${topicTxt.length ? ' · ' + (topicTxt.length <= 2 ? topicTxt.join(' & ') : topicTxt[0] + ' + ' + (topicTxt.length - 1) + ' more') : ''}` });
   dppRemember();
   const at = Date.now();
@@ -749,6 +777,8 @@ function dppSync() {
 /* ---------------- step 2: the sheet ---------------- */
 async function ensureFull(ids) {
   ids.filter(id => /^INK-/.test(id) && !FULL[id]).forEach(id => { FULL[id] = pageItem(id); });
+  const pics = ids.filter(id => /^MY-/.test(id) && MYQ[id.slice(3)] && MYQ[id.slice(3)].img).map(id => id.slice(3));   // picture questions: load their pictures first
+  if (pics.length) { await K.loadQimgs(pics); pics.forEach(id => { const q = K.myToQ(MYQ[id]); FULL[q.id] = q; const m = META.findIndex(x => x.id === q.id); if (m >= 0) META[m] = q; }); }
   const need = ids.filter(id => !FULL[id] && !/^(MY|INK)-/.test(id));
   if (!need.length) return;
   const rows = await K.fetchIn('questions', 'id,track,chapter_id,year,paper,qtype,passage_id,stem_html,options,answer_key,difficulty,source_ref', 'id', need);
@@ -778,7 +808,7 @@ async function sheet() {
   const bySrc = {}; W.items.forEach(id => { const s = srcOf(qOf(id)); if (SRC[s]) bySrc[s] = (bySrc[s] || 0) + 1; });
   app.innerHTML = `<div class="crumbs"><a href="#" id="edit">Worksheet Builder</a> ›</div>
     <h1><small>${esc(srcNames())}</small><input class="i" id="title" value="${esc(W.title)}" style="font-size:20px;font-weight:700"></h1>
-    <div class="statline"><span><b>${W.items.filter(isQ).length}</b> questions</span><span>Max marks <b>${W.marking ? maxMarks(W.items) : '—'}</b></span><span>Time <b>${W.minutes} min</b></span>
+    ${usesLine()}<div class="statline"><span><b>${W.items.filter(isQ).length}</b> questions</span><span>Max marks <b>${W.marking ? maxMarks(W.items) : '—'}</b></span><span>Time <b>${W.minutes} min</b></span>
       <span>${DNAME.map((d, i) => `${d} <b>${W.items.filter(id => isQ(id) && diffIx(qOf(id)) === i).length}</b>`).join(' · ')}</span></div>
     ${Object.keys(bySrc).length > 1 ? `<div class="statline">${Object.entries(bySrc).map(([s, c]) => `<span>${SRC[s].name} <b>${c}</b></span>`).join('')}</div>` : ''}
     ${W.dpp ? `<div class="dppok"><i class=ix-check></i><span><b>Your DPP is ready.</b> Every answer key is checked${W.avoid ? ', and none of these questions were in your earlier sheets or DPPs' : ''}. Swap any question below, then preview and print or save it as a PDF to share with your batch.</span></div>` : ''}
@@ -797,7 +827,7 @@ async function sheet() {
       <label class="cb"><input type="checkbox" id="showSrc" ${W.showSrc ? 'checked' : ''}>Print the source under each question (e.g. JEE Advanced 2019, Paper 1)</label>
       <label class="cb"><input type="checkbox" id="sols" ${W.sols && K.pro() ? 'checked' : ''} ${K.pro() ? '' : 'disabled'}>Add a solutions booklet (key idea + full solution, where written)${proTag}</label>
       <label class="f">Versions</label>
-      <div class="seg" id="sets">${[1, 2, 3].map(k => `<button data-v="${k}" class="${W.sets === k ? 'on' : ''}">${k === 1 ? 'One version' : k === 2 ? 'Sets A, B' : 'Sets A, B, C'}${k > 1 && !K.pro() ? ' <i class=ix-lock style="margin:0 0 0 .3em"></i>' : ''}</button>`).join('')}</div>
+      <div class="seg" id="sets">${[1, 2, 3].map(k => `<button data-v="${k}" class="${W.sets === k ? 'on' : ''}">${k === 1 ? 'One version' : k === 2 ? 'Sets A, B' : 'Sets A, B, C'}${k > 1 && !PRO() ? ' <i class=ix-lock style="margin:0 0 0 .3em"></i>' : ''}</button>`).join('')}</div>
       <p class="small dim" style="margin-top:4px">Sets B and C have the same questions in a different order inside each section, each with its own key.</p>
     </div>
     <div class="actions"><button class="btn" id="pvbtn">Preview &amp; print</button><button class="btn ghost" id="save">${W.id ? 'Save changes' : 'Save this sheet'}</button>
@@ -811,7 +841,7 @@ async function sheet() {
     ${W.items.length ? '' : '<div class="box"><h3>Your blank worksheet</h3><p class="small">Add questions with the buttons below. They print in the Mathemission design, with sections, marks and an answer key.</p></div>'}
     <div class="box"><h3>Add to this sheet</h3><div class="actions" style="margin-top:6px">
       <button class="btn ghost" id="addMy"><i class=ix-plus></i>From My Questions</button><button class="btn ghost" id="addNew">✎ Write a new question</button>
-      <button class="btn ghost" id="addInk"><i class=ix-penline></i>Handwritten page</button><button class="btn ghost" id="more"><i class=ix-plus></i>One more from the bank</button></div></div>`;
+      <button class="btn ghost" id="addShot"><i class=ix-image></i>From screenshot</button><button class="btn ghost" id="addInk"><i class=ix-penline></i>Handwritten page</button><button class="btn ghost" id="more"><i class=ix-plus></i>One more from the bank</button></div></div>`;
   typeset(app);
   const $ = s => app.querySelector(s);
   const keep = () => {
@@ -825,7 +855,7 @@ async function sheet() {
   $('#again').onclick = () => { keep(); build(); };
   if ($('#dppNew')) $('#dppNew').onclick = () => { keep(); W.dpp = false; W.dppAt = null; dppStart(new URLSearchParams()); };
   app.querySelectorAll('#sets button').forEach(b => b.onclick = () => {
-    if (+b.dataset.v > 1 && !K.pro()) return toast('Sets A, B, C come with Teach Pro. Try it free for 15 days from the Teach home screen.');
+    if (+b.dataset.v > 1 && !PRO()) return toast('Sets A, B, C come with Teach Pro. Try it free for 15 days from the Teach home screen.');
     keep(); W.sets = +b.dataset.v; app.querySelectorAll('#sets button').forEach(x => x.classList.toggle('on', x === b));
   });
   app.querySelectorAll('.q [data-a]').forEach(b => b.onclick = () => { keep(); act(b.closest('.q').dataset.id, b.dataset.a); });
@@ -833,16 +863,17 @@ async function sheet() {
   $('#addMy').onclick = () => { keep(); pickMine(); };
   $('#addNew').onclick = () => { keep(); saveDraft(); location.href = '/my/?ret=ws'; };
   $('#addInk').onclick = () => { keep(); pickBoard(); };
+  $('#addShot').onclick = () => { keep(); pickShot(); };
   $('#save').onclick = async () => { keep(); await save(); };
   $('#pvbtn').onclick = async () => { keep(); savePrefs(); await preview(); };
   wireLogo(app);
 }
 
 /* ---------- sheet logo (Teach Pro) ---------- */
-const logoMode = () => (K.pro() ? LOGO.mode : 'mm');
+const logoMode = () => (PRO() ? LOGO.mode : 'mm');
 function logoBox() {
-  const m = logoMode(), lock = K.pro() ? '' : ' <i style=\"margin:0 0 0 .3em\" class=ix-lock></i>';
-  return `<label class="f">Logo on the sheet${K.pro() ? '' : '<span class="lockt">Pro</span>'}</label>
+  const m = logoMode(), lock = PRO() ? '' : ' <i style=\"margin:0 0 0 .3em\" class=ix-lock></i>';
+  return `<label class="f">Logo on the sheet${PRO() ? '' : '<span class="lockt">Pro</span>'}</label>
     <div class="seg" id="logoSeg">
       <button data-v="mm" class="${m === 'mm' ? 'on' : ''}">Mathemission logo</button>
       <button data-v="own" class="${m === 'own' ? 'on' : ''}">My logo${lock}</button>
@@ -856,7 +887,7 @@ function logoBox() {
 function wireLogo(root) {
   root.querySelectorAll('#logoSeg button').forEach(b => b.onclick = async () => {
     const v = b.dataset.v;
-    if (v !== 'mm' && !K.pro()) return toast('Your own logo (or no logo) comes with Teach Pro. Try it free for 15 days from the Teach home screen.');
+    if (v !== 'mm' && !PRO()) return toast('Your own logo (or no logo) comes with Teach Pro. Try it free for 15 days from the Teach home screen.');
     LOGO.mode = v; root.querySelectorAll('#logoSeg button').forEach(x => x.classList.toggle('on', x === b));
     const own = root.querySelector('#logoOwn'); own.style.display = v === 'own' ? 'flex' : 'none';
     if (v === 'own' && !LOGO.img) return root.querySelector('#logoFile').click();
@@ -952,7 +983,7 @@ async function actSet(id, a) {
   await sheet();
 }
 async function more() {
-  if (W.items.length >= (K.pro() ? PRO_MAX : FREE_MAX)) return toast(K.pro() ? `Up to ${PRO_MAX} questions per sheet.` : `Free plan: up to ${FREE_MAX} questions per sheet.`);
+  if (W.items.length >= (PRO() ? PRO_MAX : FREE_MAX)) return toast(PRO() ? `Up to ${PRO_MAX} questions per sheet.` : `Free plan: up to ${FREE_MAX} questions per sheet.`);
   const taken = new Set([...W.items, ...(W.avoid ? usedIds() : [])]);
   let c = pool().filter(x => !taken.has(x.id) && !x.passage_id);
   /* nothing left in the ticked sources (e.g. a sheet of my own questions): take a PYQ of the same exam */
@@ -981,10 +1012,24 @@ function sheetPicker(title, rows, empty, onAdd) {
 function pickMine() {
   const rows = META.filter(q => q.my && !W.items.includes(q.id)).map(q => ({ id: q.id, html: `<div class="small dim">${q.track === 'main' ? 'JEE Main' : 'JEE Advanced'}${q.chapter_id ? ' · ' + esc(chName(q.chapter_id)) : ''}${(q.also || []).length ? ' · also ' + esc(q.also.map(chName).filter(Boolean).join(', ')) : ''} · ${esc(K.typeName(q))}</div>${K.body(q)}` }));
   sheetPicker('From My Questions', rows, 'You have no questions of your own yet. Tap <b>✎ Write a new question</b> to add one.', ids => {
-    const max = K.pro() ? PRO_MAX : FREE_MAX;
+    const max = PRO() ? PRO_MAX : FREE_MAX;
     W.items.push(...ids); if (W.items.length > max) { W.items = W.items.slice(0, max); toast(`Up to ${max} items per sheet.`); }
     sheet();
   });
+  const ps = document.querySelector('.pick-sheet'); if (ps) K.fillQimgs(ps);
+}
+/* From screenshot (20 Dec 2026, shot.js): pictures → picture questions, saved in My Questions and added to this sheet */
+async function pickShot() {
+  if (!K.S.user) return toast('Sign in first: picture questions are saved in your account.');
+  try { if (!window.MMShot) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = '/worksheet/shot.js?v=1'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }); }
+  catch (e) { return toast('Couldn’t open the screenshot tool. Check your connection.'); }
+  window.MMShot.open({ track: track(), chapters: CH, onDone: recs => {
+    const max = PRO() ? PRO_MAX : FREE_MAX;
+    recs.forEach(r => { MYQ[r.id] = r; const q = K.myToQ(r); META.push(q); FULL[q.id] = q; if (W.items.length < max) W.items.push(q.id); });
+    if (W.items.length >= max) toast(`Up to ${max} items per sheet. The rest are saved in My Questions.`);
+    else toast(`${recs.length} question${recs.length > 1 ? 's' : ''} added, and saved in My Questions.`);
+    sheet();
+  } });
 }
 function pickBoard() {
   const rows = K.boards().filter(b => !W.items.includes('INK-' + b.id)).map(b => ({ id: 'INK-' + b.id, html: `<b>${esc(b.title)}</b><div style="background:#fff;border-radius:6px;padding:4px;margin-top:6px;max-height:160px;overflow:hidden">${K.inkPaperSvg(b.id)}</div>` }));
@@ -996,10 +1041,10 @@ function savedBox() {
   if (!SAVED.length) return '';
   return `<div class="box saved"><h3>My saved sheets</h3><ul>${SAVED.slice().sort((a, b) => (b.at || '').localeCompare(a.at || '')).map(s => `<li><span>${esc(s.title)}<br><small class="dim">${(s.items || []).length} questions · ${new Date(s.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</small></span>
     <span class="qtools"><button data-open="${esc(s.id)}">Open</button><button data-rm="${esc(s.id)}">Delete</button></span></li>`).join('')}</ul>
-    ${K.pro() ? '' : `<p class="small dim">Free plan: up to ${FREE_SAVES} saved sheets.</p>`}</div>`;
+    ${PRO() ? '' : `<p class="small dim">Free plan: up to ${FREE_SAVES} saved sheets.</p>`}</div>`;
 }
 function wireSaved() {
-  app.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { const s = SAVED.find(x => x.id === b.dataset.open); if (!s) return; Object.assign(W, { concepts: [] }, upgradeCfg(JSON.parse(JSON.stringify(s.cfg || {}))), { id: s.id, title: s.title, items: s.items.slice() }); sheet(); });
+  app.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { const s = SAVED.find(x => x.id === b.dataset.open); if (!s) return; Object.assign(W, { concepts: [] }, upgradeCfg(JSON.parse(JSON.stringify(s.cfg || {}))), { id: s.id, skey: null, title: s.title, items: s.items.slice() }); sheet(); });
   app.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => {
     if (!confirm('Delete this saved sheet?')) return;
     SAVED = SAVED.filter(x => x.id !== b.dataset.rm); if (W.id === b.dataset.rm) W.id = null;
@@ -1007,10 +1052,10 @@ function wireSaved() {
   });
 }
 async function save() {
-  if (!W.id && !K.pro() && SAVED.length >= FREE_SAVES) return toast(`Free plan: up to ${FREE_SAVES} saved sheets. Delete one, or use Teach Pro.`);
+  if (!W.id && !PRO() && SAVED.length >= FREE_SAVES) return toast(`Free plan: up to ${FREE_SAVES} saved sheets. Delete one, or use Teach Pro.`);
   const cfg = { track: W.track, srcs: W.srcs, mix: W.mix, chapters: W.chapters, concepts: W.concepts, yFrom: W.yFrom, yTo: W.yTo, diff: W.diff, order: W.order, avoid: W.avoid, counts: W.counts, marking: W.marking,
     sets: W.sets, key: W.key, sols: W.sols, cols: W.cols, showSrc: W.showSrc, answerBoxes: W.answerBoxes, minutes: W.minutes, inst: W.inst, teacher: W.teacher, batch: W.batch, date: W.date };
-  const rec = { id: W.id || 'ws' + Date.now().toString(36), title: W.title, at: new Date().toISOString(), items: W.items.slice(), cfg };
+  const rec = { id: W.id || W.skey || 'ws' + Date.now().toString(36), title: W.title, at: new Date().toISOString(), items: W.items.slice(), cfg };
   SAVED = SAVED.filter(s => s.id !== rec.id).concat(rec); W.id = rec.id;
   savePrefs();
   toast(await K.kvSet('teach_worksheets', SAVED) ? 'Saved to your account.' : 'Saved on this device only (couldn’t reach your account).');
@@ -1153,7 +1198,8 @@ async function preview() {
     fitMaths(el);
     const close = () => { document.body.style.overflow = ''; document.body.appendChild(el); el.innerHTML = ''; pv.remove(); };
     pv.querySelector('#pvClose').onclick = close;
-    pv.querySelector('#pvPrint').onclick = () => {
+    pv.querySelector('#pvPrint').onclick = async () => {
+      if (!await sheetGate()) return;
       document.title = W.title.replace(/[\\/:*?"<>|]/g, '-');
       window.print();
       document.title = 'Worksheet Builder · Mathemission Teach';

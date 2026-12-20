@@ -10,9 +10,9 @@
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="/favicon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/kit/kit.css?v=6">
+<link rel="stylesheet" href="/kit/kit.css?v=7">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/kit/kit.js?v=7"></script>
+<script src="/kit/kit.js?v=8"></script>
 <style>
 .tabs2{display:flex;gap:6px;margin:6px 0 14px}
 .tabs2 a,.tabs2 span{padding:7px 12px;border-radius:9px;border:1px solid var(--line);font-size:13.5px;text-decoration:none;color:var(--muted);background:var(--panel2)}
@@ -63,7 +63,7 @@
 const K = window.MMK, { esc, toast, typeset } = K;
 const app = document.getElementById('app');
 K.chrome('My Questions');
-const FREE_MAX = 20;
+const FREE_MAX = Infinity;   // 20 Dec 2026: no cap on your own questions; the free limit is now 3 printed worksheets (migration 76)
 const RET = new URLSearchParams(location.search).get('ret') === 'ws';   // came from the Worksheet Builder
 /* options written as in AK's LaTeX (14 Dec 2026): \choice{A}{B}{C}{D} (laid out to fit), \fourch (one row), \twoch (2 by 2),
    \onech (one per line), optionally followed by \Key{(A)} / \Key{(A),(C)} / \Ans{(B)}. Same rules as notes.js takeChoices */
@@ -121,7 +121,7 @@ const list = () => Object.values(ALL).filter(r => !r.deleted).sort((a, b) => (b.
 const chName = id => (CH.find(c => c.id === +id) || {}).name || '';
 
 (async () => {
-  if (!await K.boot(app, INTRO)) return;
+  if (!await K.boot(app, INTRO, { guest: true })) return;
   [CH, ALL] = await Promise.all([K.chapters(), K.myQuestions()]);
   draw();
   if (RET) { toast('Write your question and tap Save: it goes straight into your worksheet.'); openEditor(null); }
@@ -150,7 +150,7 @@ function draw() {
       <select class="i" id="fChap"><option value="">All chapters</option>${chapOpts(F.track, F.chap)}</select>
       <select class="i" id="fType"><option value="">All types</option>${TYPES.map(([k, n]) => `<option value="${k}" ${F.type === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
       <input class="i" id="fQ" placeholder="Search my questions…" value="${esc(F.q)}"></div>
-      <p class="small dim">${shown.length} of ${rows.length} question${rows.length === 1 ? '' : 's'}${K.pro() ? '' : ` · Free plan: up to ${FREE_MAX}`}. Tick questions to make a worksheet from them.</p>` : ''}
+      <p class="small dim">${shown.length} of ${rows.length} question${rows.length === 1 ? '' : 's'}. Tick questions to make a worksheet from them.</p>` : ''}
     <div id="list">${shown.map(card).join('') || (rows.length ? '<p class="dim">No question matches.</p>' : `<div class="box"><h3>Start your own question bank</h3><p class="small">Tap <b><i class=ix-plus></i>New question</b>. Type the question with LaTeX maths between dollar signs, for example <code>$\\frac{1}{2}$</code>, and see it rendered as you type.</p></div>`)}</div>
     <div class="selbar ${SEL.size ? '' : 'hidden'}" id="selbar"><button class="btn" id="mk"><i class=ix-printer></i>Make a worksheet (${SEL.size})</button><button class="btn ghost" id="texSel"><i class=ix-download></i>.tex</button><button class="btn ghost" id="clr">Clear</button></div>`;
   const $ = s => app.querySelector(s);
@@ -170,7 +170,7 @@ function draw() {
   const texOf = () => (SEL.size ? rows.filter(r => SEL.has(r.id)) : shown);
   if ($('#tex')) $('#tex').onclick = () => exportTex(texOf());
   $('#texSel').onclick = () => exportTex(texOf());
-  typeset($('#list'));
+  typeset($('#list')); K.fillQimgs($('#list'));
 }
 /* ---------- .tex export (22 Nov): one self-contained LaTeX file, grouped by exam and chapter, answer key + solutions at the end ---------- */
 const TEX_MACROS = () => {
@@ -268,7 +268,8 @@ function openEditor(id) {
     <div class="also" id="eAlso"></div>
     <label class="f">Type</label>
     <div class="seg" id="eType">${TYPES.map(([k, n]) => `<button data-v="${k}" class="${r.type === k ? 'on' : ''}">${n}</button>`).join('')}</div>
-    <label class="f">Question <span class="pill2">(maths between $…$; a blank line starts a new paragraph)</span></label>
+    ${r.img ? `<label class="f">Picture <span class="pill2">(from a screenshot; it prints as the question)</span></label>${K.qimgHtml(r)}` : ''}
+    <label class="f">${r.img ? 'Text above the picture <span class="pill2">(optional)</span>' : 'Question <span class="pill2">(maths between $…$; a blank line starts a new paragraph)</span>'}</label>
     <div class="snips" data-for="eStem">${SNIPS.map(([l], i) => `<button data-s="${i}" type="button">${esc(l)}</button>`).join('')}</div>
     <textarea class="i" id="eStem" placeholder="Let $f(x)=x^2-3x+2$. Then the number of real roots of $f(f(x))=0$ is">${esc(r.stem)}</textarea>
     <div class="pv" id="pStem"></div>
@@ -352,10 +353,10 @@ function openEditor(id) {
   drawOpts();
   const collect = () => {
     r.stem = $('#eStem').value.trim(); r.solution = $('#eSol').value.trim(); r.chapter_id = +$('#eChap').value || null; r.also = (r.also || []).filter(a => a !== r.chapter_id).slice(0, 3); r.difficulty = $('#eDiff').value;
-    if (!r.stem) return toast('Write the question first.'), null;
+    if (!r.stem && !r.img) return toast('Write the question first.'), null;
     if (['sc', 'mc', 'match'].includes(r.type)) {
       r.options = r.options.map(o => o.trim());
-      if (r.options.some(o => !o)) return toast('Fill in all four options.'), null;
+      if (r.options.some(o => !o) && !(r.img && r.options.every(o => !o))) return toast(r.img ? 'Fill in all four options, or leave them all empty (they are in the picture).' : 'Fill in all four options.'), null;
       if (r.type === 'mc' ? !(r.ans || []).length : typeof r.ans !== 'number') return toast('Mark the correct option.'), null;
     }
     if (r.type === 'num' && isNaN(parseFloat(String(r.ans).replace('−', '-')))) return toast('Enter the numerical answer.'), null;
@@ -377,6 +378,7 @@ function openEditor(id) {
   };
   $('#eSave').onclick = () => doSave(false);
   if ($('#eSaveNew')) $('#eSaveNew').onclick = () => doSave(true);
+  K.fillQimgs(slot);
   $('#eCancel').onclick = () => { if (RET) { location.href = '/worksheet/#resume'; return; } EDIT = null; slot.innerHTML = ''; };
   slot.scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
