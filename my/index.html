@@ -259,7 +259,8 @@ function card(r) {
  * AK: any question he writes here can join the shared bank, one at a time, when he chooses. It is copied to `questions` + `solutions`
  * as an MM Fresh Problem (id 'MF-…', kept out of PYQ papers, mocks and Trends): first a draft that only admins can read; the answer is
  * checked and the hints and solution are written; then Publish. Students get it in Chapter Practice. A subjective question can't be
- * marked by MM Study, so it is published as 'teach' (Teach Pro only), stored as NUM with key kind 'subj' like the MM Practice Sets.
+ * marked by MM Study, so it is published as 'teach' (Teach Pro), stored as NUM with key kind 'subj' like the MM Practice Sets, and
+ * listed in subj_open, which shows it to students in MM Study's Solve on Paper (24 Dec 2026).
  * r.bank = { id, src, sol }: the frozen bank id, and hashes of the question and solution as last sent (to spot later edits).
  * The database's row-level security allows only admins to write these tables. */
 let BANK = {};   // my question id → { q: bank row, s: solution row }
@@ -272,8 +273,8 @@ async function loadBank() {
   BANK = {};
   if (!ids.length) return;
   try {
-    const [qs, ss] = await Promise.all([K.fetchIn('questions', 'id,status,answer_key', 'id', ids), K.fetchIn('solutions', 'question_id,key_idea,hints,full_html,alt_html,focus_note', 'question_id', ids)]);
-    mine.forEach(r => { const q = qs.find(x => x.id === r.bank.id); if (q) BANK[r.id] = { q, s: ss.find(x => x.question_id === q.id) || null }; });
+    const [open, qs, ss] = await Promise.all([K.fetchIn('subj_open', 'question_id', 'question_id', ids).catch(() => []), K.fetchIn('questions', 'id,status,answer_key', 'id', ids), K.fetchIn('solutions', 'question_id,key_idea,hints,full_html,alt_html,focus_note', 'question_id', ids)]);
+    mine.forEach(r => { const q = qs.find(x => x.id === r.bank.id); if (q) BANK[r.id] = { q, s: ss.find(x => x.question_id === q.id) || null, open: open.some(x => x.question_id === q.id) }; });
   } catch (e) { BANK = null; }
 }
 const bankReady = s => !!(s && s.key_idea && (s.hints || []).length && s.full_html);
@@ -305,12 +306,12 @@ function bankHtml(r) {
   if (!BANK) return row('Main bank: couldn’t check. Reload the page to try again.');
   const B = BANK[r.id];
   if (!B) return row('', b('add', 'Add to main bank'));
-  const live = B.q.status !== 'draft', teach = B.q.status === 'teach', changed = r.bank.src !== srcSig(r) || r.bank.sol !== solSig(solHtmlOf(r)), ready = bankReady(B.s);
+  const live = B.q.status !== 'draft', teach = B.q.status === 'teach' && !B.open, changed = r.bank.src !== srcSig(r) || r.bank.sol !== solSig(solHtmlOf(r)), ready = bankReady(B.s);
   const s = B.s || {}, part = (h, t) => (t ? `<div class="hint"><span>${h}</span>${K.fixLt(t)}</div>` : '');
   const sol = ready ? `<details class="ha" style="flex-basis:100%"><summary>Solution in the main bank</summary>${part('Key idea', s.key_idea)}${s.hints.map((h, i) => part('Hint ' + (i + 1), h)).join('')}${part('Solution', s.full_html)}${part('The elegant way', s.alt_html)}${part('If you got it wrong', s.focus_note)}</details>` : '';
-  return row(live ? `<b class="live">In main bank · live${teach ? ' for teachers' : ''}</b>`
+  return row(live ? `<b class="live">In main bank · live${teach ? ' for teachers' : B.open ? ' in Solve on Paper' : ''}</b>`
     : `<b>In main bank · draft</b><span>${changed ? 'You edited it since.' : ready ? 'Solution written. Read it, then publish.' : 'Not checked yet. Tell Claude in your project to check it.'}</span>`,
-    (changed ? b('update', 'Update bank copy') : !live && ready ? b('publish', r.type === 'subj' ? 'Publish for teachers' : 'Publish') : !live ? b('ask', 'Copy message for Claude') : '') + sol);
+    (changed ? b('update', 'Update bank copy') : !live && ready ? b('publish', r.type === 'subj' && r.track === 'main' ? 'Publish for teachers' : 'Publish') : !live ? b('ask', 'Copy message for Claude') : '') + sol);
 }
 /* The check starts only when AK asks for it (24 Dec: "Waiting why??"): this copies a message naming every draft still to be checked. */
 async function copyAsk(btn) {
@@ -338,8 +339,10 @@ async function bankTap(btn) {
       const id = r.bank.id, st = B.q.answer_key.kind === 'subj' ? 'teach' : 'published';
       need(await K.sb.from('solutions').update({ updated_at: new Date().toISOString() }).eq('question_id', id).select('question_id'));   // so devices that sync by date fetch it with the question
       need(await K.sb.from('questions').update({ status: st, published_at: new Date().toISOString() }).eq('id', id).select('id'));
+      const stu = st === 'teach' && r.track !== 'main';
+      if (stu) need(await K.sb.from('subj_open').upsert({ question_id: id }, { onConflict: 'question_id' }).select('question_id'));   // Solve on Paper in MM Study
       if (st === 'published') await K.sb.from('content_log').insert({ entity: 'question', entity_id: id, change: 'new' });
-      toast(st === 'teach' ? 'Live for teachers on Teach Pro.' : 'Live. Students get it in Chapter Practice the next time they open MM Study.');
+      toast(stu ? 'Live. Students get it in Solve on Paper in MM Study, and teachers on Teach Pro.' : st === 'teach' ? 'Live for teachers on Teach Pro.' : 'Live. Students get it in Chapter Practice the next time they open MM Study.');
     } else {
       const row = { ...made.row, status: 'draft', content_hash: await sha(JSON.stringify([made.row.stem_html, made.row.options, made.row.answer_key])) }, full = solHtmlOf(r);
       let id = r.bank && r.bank.id, adopted = false;
