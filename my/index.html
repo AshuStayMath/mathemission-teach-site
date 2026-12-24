@@ -309,10 +309,18 @@ function bankHtml(r) {
   const s = B.s || {}, part = (h, t) => (t ? `<div class="hint"><span>${h}</span>${K.fixLt(t)}</div>` : '');
   const sol = ready ? `<details class="ha" style="flex-basis:100%"><summary>Solution in the main bank</summary>${part('Key idea', s.key_idea)}${s.hints.map((h, i) => part('Hint ' + (i + 1), h)).join('')}${part('Solution', s.full_html)}${part('The elegant way', s.alt_html)}${part('If you got it wrong', s.focus_note)}</details>` : '';
   return row(live ? `<b class="live">In main bank · live${teach ? ' for teachers' : ''}</b>`
-    : `<b>In main bank · draft</b><span>${changed ? 'You edited it since.' : ready ? 'Solution written. Read it, then publish.' : 'Waiting for the answer check, hints and solution.'}</span>`,
-    (changed ? b('update', 'Update bank copy') : !live && ready ? b('publish', r.type === 'subj' ? 'Publish for teachers' : 'Publish') : '') + sol);
+    : `<b>In main bank · draft</b><span>${changed ? 'You edited it since.' : ready ? 'Solution written. Read it, then publish.' : 'Not checked yet. Tell Claude in your project to check it.'}</span>`,
+    (changed ? b('update', 'Update bank copy') : !live && ready ? b('publish', r.type === 'subj' ? 'Publish for teachers' : 'Publish') : !live ? b('ask', 'Copy message for Claude') : '') + sol);
+}
+/* The check starts only when AK asks for it (24 Dec: "Waiting why??"): this copies a message naming every draft still to be checked. */
+async function copyAsk(btn) {
+  const L = list().filter(r => BANK && BANK[r.id] && BANK[r.id].q.status === 'draft' && !bankReady(BANK[r.id].s));
+  const msg = `Please check my new main bank draft${L.length > 1 ? 's' : ''} and write the hints and solution${L.length > 1 ? 's' : ''}: ${L.map(r => `${BANK[r.id].q.id} (${chName(r.chapter_id)})`).join(', ')}`;
+  try { await navigator.clipboard.writeText(msg); btn.textContent = 'Copied. Paste it to Claude'; setTimeout(() => { if (btn.isConnected) btn.textContent = 'Copy message for Claude'; }, 4000); }
+  catch (e) { prompt('Copy this message and paste it to Claude:', msg); }
 }
 async function bankTap(btn) {
+  if (btn.dataset.bank === 'ask') return copyAsk(btn);
   const r = ALL[btn.dataset.id], act = btn.dataset.bank, B = BANK && BANK[r.id];
   let made;
   try { made = act === 'publish' ? null : bankRow(r); } catch (e) { return toast(e.message); }
@@ -351,7 +359,7 @@ async function bankTap(btn) {
       r.bank = { id, src: srcSig(r), sol: solSig(full) };
       const ok = await K.saveMyQuestions(ALL);
       toast(!ok ? 'Sent to the main bank, but My Questions could not be saved to your account. Check your internet and reload.'
-        : adopted ? 'It was already in the main bank.' : act === 'add' ? 'In the main bank as a draft. Nobody else sees it yet.' : 'Bank copy updated. It is a draft until you publish it.');
+        : adopted ? 'It was already in the main bank.' : act === 'add' ? 'Saved as a draft. Now tell Claude to check it.' : 'Bank copy updated. It is a draft until you publish it.');
     }
     await loadBank(); draw();
   } catch (e) { btn.disabled = false; btn.dataset.arm = ''; btn.classList.remove('arm'); btn.textContent = 'Try again'; toast('Couldn’t save: ' + (e.message || e)); }
