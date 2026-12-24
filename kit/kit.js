@@ -177,7 +177,9 @@ function typeName(q) {
   if (q.passage_id) return 'Paragraph';
   return { sc: 'Single correct', mc: 'Multiple correct', num: 'Numerical' }[k] || q.qtype;
 }
-function srcText(q) {
+/* An old IIT-JEE question found in a practice set shows its real year first (answer_key.pyq, e.g. 'IIT-JEE 1999'). */
+const srcText = q => { const y = !q.my && (q.answer_key || {}).pyq; return (y ? y + ' · ' : '') + srcBase(q); };
+function srcBase(q) {
   if (q.my) return 'My question';
   if (isRA(q)) return 'RA Plus · ' + (q.paper || '');
   if (/^MF-/.test(q.id)) return 'MM Fresh Problem';
