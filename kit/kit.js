@@ -100,7 +100,7 @@ async function boot(app, intro, opts = {}) {
     return false;
   }
   S.user = session.user;
-  const [plan, admin, tier] = await Promise.all([
+  const [plan, tier, admin] = await Promise.all([
     sb.rpc('my_teach_plan').then(r => r.data, () => null),
     sb.rpc('my_teach_tier').then(r => r.data, () => null),
     sb.rpc('is_admin').then(r => r.data === true, () => false)
@@ -171,8 +171,8 @@ function keyText(q) {
 }
 function typeName(q) {
   const k = kind(q);
-  if (q.track === 'main') return k === 'sc' ? 'MCQ' : 'Numerical';
   if (k === 'subj') return 'Subjective';
+  if (q.track === 'main') return k === 'sc' ? 'MCQ' : 'Numerical';
   if (q.qtype === 'MATCH' || k === 'grid') return 'Matching';
   if (q.passage_id) return 'Paragraph';
   return { sc: 'Single correct', mc: 'Multiple correct', num: 'Numerical' }[k] || q.qtype;

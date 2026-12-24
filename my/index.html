@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/kit/kit.css?v=7">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/kit/kit.js?v=8"></script>
+<script src="/kit/kit.js?v=9"></script>
 <style>
 .tabs2{display:flex;gap:6px;margin:6px 0 14px}
 .tabs2 a,.tabs2 span{padding:7px 12px;border-radius:9px;border:1px solid var(--line);font-size:13.5px;text-decoration:none;color:var(--muted);background:var(--panel2)}
@@ -42,6 +42,9 @@
 .also .ac:has(input:checked){border-color:#22d3ee;color:#22d3ee;background:#22d3ee14}
 .also .ac.off{opacity:.35;pointer-events:none}
 .also input{accent-color:#22d3ee}
+.bankrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;color:var(--muted)}
+.bankrow button.arm{border-color:var(--gold);color:var(--gold)}
+.bankrow b{color:var(--text)} .bankrow b.live{color:var(--green)}
 .alsoc{color:var(--muted);font-weight:500}
 </style>
 <script>try{if(window.self!==window.top)document.documentElement.classList.add('embed')}catch(e){document.documentElement.classList.add('embed')}</script>
@@ -123,6 +126,7 @@ const chName = id => (CH.find(c => c.id === +id) || {}).name || '';
 (async () => {
   if (!await K.boot(app, INTRO, { guest: true })) return;
   [CH, ALL] = await Promise.all([K.chapters(), K.myQuestions()]);
+  if (K.S.admin) await loadBank();
   draw();
   if (RET) { toast('Write your question and tap Save: it goes straight into your worksheet.'); openEditor(null); }
 })();
@@ -164,6 +168,7 @@ function draw() {
   }
   app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openEditor(b.dataset.edit));
   app.querySelectorAll('[data-del]').forEach(b => b.onclick = () => remove(b.dataset.del));
+  app.querySelectorAll('[data-bank]').forEach(b => b.onclick = () => bankTap(b));
   app.querySelectorAll('[data-pick]').forEach(c => c.onchange = () => { c.checked ? SEL.add(c.dataset.pick) : SEL.delete(c.dataset.pick); $('#selbar').classList.toggle('hidden', !SEL.size); $('#mk').innerHTML = `<i class=ix-printer></i>Make a worksheet (${SEL.size})`; });
   $('#mk').onclick = () => { location.href = '/worksheet/#my=' + [...SEL].join(','); };
   $('#clr').onclick = () => { SEL.clear(); draw(); };
@@ -247,7 +252,109 @@ function card(r) {
     <header><span class="lab">${r.track === 'main' ? 'JEE Main' : 'JEE Advanced'}${r.chapter_id ? ' · ' + esc(chName(r.chapter_id)) : ''}${(r.also || []).length ? `<small class="alsoc"> · also ${esc(r.also.map(chName).filter(Boolean).join(', '))}</small>` : ''}</span><span>${esc(K.typeName(q))}${r.difficulty ? ' · ' + esc(r.difficulty) : ''}</span></header>
     ${K.body(q)}
     <details class="ha"><summary>Answer${r.solution ? ' and solution' : ''}</summary><div class="ans"><span>Key</span>${esc(K.keyText(q))}${r.type === 'subj' && r.marks ? ` · ${r.marks} marks` : ''}</div>${r.solution ? `<div class="hint"><span>Solution</span>${q.sol_html}</div>` : ''}</details>
-    <div class="qtools" style="margin-top:8px"><button data-edit="${esc(r.id)}">Edit</button><button data-del="${esc(r.id)}">Delete</button></div></article>`;
+    <div class="qtools" style="margin-top:8px"><button data-edit="${esc(r.id)}">Edit</button><button data-del="${esc(r.id)}">Delete</button></div>${K.S.admin ? bankHtml(r) : ''}</article>`;
+}
+
+/* ---------- Add to main bank (admin only, 24 Dec 2026) ----------
+ * AK: any question he writes here can join the shared bank, one at a time, when he chooses. It is copied to `questions` + `solutions`
+ * as an MM Fresh Problem (id 'MF-…', kept out of PYQ papers, mocks and Trends): first a draft that only admins can read; the answer is
+ * checked and the hints and solution are written; then Publish. Students get it in Chapter Practice. A subjective question can't be
+ * marked by MM Study, so it is published as 'teach' (Teach Pro only), stored as NUM with key kind 'subj' like the MM Practice Sets.
+ * r.bank = { id, src, sol }: the frozen bank id, and hashes of the question and solution as last sent (to spot later edits).
+ * The database's row-level security allows only admins to write these tables. */
+let BANK = {};   // my question id → { q: bank row, s: solution row }
+const sha = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
+const srcSig = r => K.hash(JSON.stringify([r.track, +r.chapter_id, r.type, r.stem, ['sc', 'mc', 'match'].includes(r.type) ? r.options : null, r.ans, r.difficulty])).toString(36);
+const solHtmlOf = r => (r.solution ? K.texToHtml(r.solution) : null);
+const solSig = h => K.hash(h || '').toString(36);
+async function loadBank() {
+  const mine = list().filter(r => r.bank && r.bank.id), ids = mine.map(r => r.bank.id);
+  BANK = {};
+  if (!ids.length) return;
+  try {
+    const [qs, ss] = await Promise.all([K.fetchIn('questions', 'id,status,answer_key', 'id', ids), K.fetchIn('solutions', 'question_id,key_idea,hints,full_html,alt_html,focus_note', 'question_id', ids)]);
+    mine.forEach(r => { const q = qs.find(x => x.id === r.bank.id); if (q) BANK[r.id] = { q, s: ss.find(x => x.question_id === q.id) || null }; });
+  } catch (e) { BANK = null; }
+}
+const bankReady = s => !!(s && s.key_idea && (s.hints || []).length && s.full_html);
+/* The question in the bank's shape, or a throw that says what is missing. */
+function bankRow(r) {
+  if (r.img) throw new Error('This question is a picture. Type it out as a new question first.');
+  const ch = CH.find(c => c.id === +r.chapter_id);
+  if (!ch) throw new Error('Choose its chapter first (Edit).');
+  if (!String(r.stem || '').trim()) throw new Error('The question text is empty.');
+  const main = r.track === 'main', opt = ['sc', 'mc', 'match'].includes(r.type);
+  if (main && r.type === 'mc') throw new Error('JEE Main has no multiple-correct questions. Change the exam or the type first.');
+  if (opt && ((r.options || []).length !== 4 || r.options.some(o => !String(o || '').trim()))) throw new Error('Fill in all four options first (Edit).');
+  let key;
+  if (r.type === 'mc') { if (!Array.isArray(r.ans) || !r.ans.length) throw new Error('Mark the correct options first (Edit).'); key = { kind: 'mc', ans: r.ans.slice().sort() }; }
+  else if (opt) { if (typeof r.ans !== 'number') throw new Error('Mark the correct option first (Edit).'); key = { kind: 'sc', ans: r.ans }; }
+  else if (r.type === 'subj') { const t = String(r.ans || '').trim(); if (!t) throw new Error('Write the short answer first (Edit): teachers see it as the key.'); key = { kind: 'subj', keytxt: t }; }
+  else {
+    const t = String(r.ans ?? '').replace(/−/g, '-').trim(), vals = t.split(/\s*(?:\bor\b|,)\s*/i);
+    if (!vals.every(v => /^[+-]?(\d+\.?\d*|\.\d+)$/.test(v))) throw new Error('Write the answer as a plain number first, such as 12 or 0.25 (Edit).');
+    key = main ? { kind: 'num', ans: [+vals[0]], tol: 0.01 } : { kind: 'num', ans: vals.map(Number), keytxt: t, tol: /\.\d/.test(t) ? 0.0105 : 0.0001 };
+  }
+  const q = K.myToQ(r);
+  return { slug: ch.slug, row: { track: main ? 'main' : 'adv', chapter_id: ch.id, year: null, paper: null, passage_id: null,
+    qtype: r.type === 'mc' ? 'MC' : r.type === 'match' && !main ? 'MATCH' : opt ? 'SC' : 'NUM',
+    stem_html: q.stem_html, options: opt ? q.options : null, answer_key: key, difficulty: r.difficulty || null } };
+}
+function bankHtml(r) {
+  const row = (txt, btn = '') => `<div class="bankrow qtools">${txt}${btn}</div>`, b = (a, t) => `<button data-bank="${a}" data-id="${esc(r.id)}">${t}</button>`;
+  if (!BANK) return row('Main bank: couldn’t check. Reload the page to try again.');
+  const B = BANK[r.id];
+  if (!B) return row('', b('add', 'Add to main bank'));
+  const live = B.q.status !== 'draft', teach = B.q.status === 'teach', changed = r.bank.src !== srcSig(r) || r.bank.sol !== solSig(solHtmlOf(r)), ready = bankReady(B.s);
+  const s = B.s || {}, part = (h, t) => (t ? `<div class="hint"><span>${h}</span>${K.fixLt(t)}</div>` : '');
+  const sol = ready ? `<details class="ha" style="flex-basis:100%"><summary>Solution in the main bank</summary>${part('Key idea', s.key_idea)}${s.hints.map((h, i) => part('Hint ' + (i + 1), h)).join('')}${part('Solution', s.full_html)}${part('The elegant way', s.alt_html)}${part('If you got it wrong', s.focus_note)}</details>` : '';
+  return row(live ? `<b class="live">In main bank · live${teach ? ' for teachers' : ''}</b>`
+    : `<b>In main bank · draft</b><span>${changed ? 'You edited it since.' : ready ? 'Solution written. Read it, then publish.' : 'Waiting for the answer check, hints and solution.'}</span>`,
+    (changed ? b('update', 'Update bank copy') : !live && ready ? b('publish', r.type === 'subj' ? 'Publish for teachers' : 'Publish') : '') + sol);
+}
+async function bankTap(btn) {
+  const r = ALL[btn.dataset.id], act = btn.dataset.bank, B = BANK && BANK[r.id];
+  let made;
+  try { made = act === 'publish' ? null : bankRow(r); } catch (e) { return toast(e.message); }
+  const wasLive = B && B.q.status !== 'draft';
+  if ((act === 'publish' || wasLive) && btn.dataset.arm !== '1') {   // second tap for anything students or teachers will notice
+    const old = btn.textContent; btn.dataset.arm = '1'; btn.classList.add('arm');
+    btn.textContent = act === 'publish' ? 'Tap again to publish' : 'Tap again: goes back to draft until rechecked';
+    setTimeout(() => { if (btn.isConnected) { btn.dataset.arm = ''; btn.classList.remove('arm'); btn.textContent = old; } }, 5000);
+    return;
+  }
+  btn.disabled = true; btn.textContent = 'Saving…';
+  const need = ({ data, error }) => { if (error) throw error; if (!data || !data.length) throw new Error('not saved. Check that you are signed in as admin.'); return data; };
+  try {
+    if (act === 'publish') {
+      const id = r.bank.id, st = B.q.answer_key.kind === 'subj' ? 'teach' : 'published';
+      need(await K.sb.from('solutions').update({ updated_at: new Date().toISOString() }).eq('question_id', id).select('question_id'));   // so devices that sync by date fetch it with the question
+      need(await K.sb.from('questions').update({ status: st, published_at: new Date().toISOString() }).eq('id', id).select('id'));
+      if (st === 'published') await K.sb.from('content_log').insert({ entity: 'question', entity_id: id, change: 'new' });
+      toast(st === 'teach' ? 'Live for teachers on Teach Pro.' : 'Live. Students get it in Chapter Practice the next time they open MM Study.');
+    } else {
+      const row = { ...made.row, status: 'draft', content_hash: await sha(JSON.stringify([made.row.stem_html, made.row.options, made.row.answer_key])) }, full = solHtmlOf(r);
+      let id = r.bank && r.bank.id, adopted = false;
+      if (act === 'add') {
+        id = `MF-${made.row.track === 'main' ? 'M' : 'A'}${made.slug}-${(await sha('MY-' + r.id + '|' + r.stem)).slice(0, 8)}`;
+        const { data: src, error: e0 } = await K.sb.from('sources').select('id').eq('name', 'MM Fresh Problems').single();
+        if (e0) throw e0;
+        const res = await K.sb.from('questions').insert({ id, source_id: src.id, is_premium: false, ...row }).select('id');
+        if (res.error && res.error.code === '23505') adopted = true;   // sent before, but the link was lost: join it again, change nothing
+        else need(res);
+      } else need(await K.sb.from('questions').update(row).eq('id', id).select('id'));
+      /* my own solution goes along; a fuller one written in the bank since is never overwritten */
+      const { data: cur, error: e1 } = await K.sb.from('solutions').select('full_html').eq('question_id', id).maybeSingle();
+      if (e1) throw e1;
+      if (!adopted && full && (!cur || !cur.full_html || (r.bank && r.bank.sol === solSig(cur.full_html))))
+        need(await K.sb.from('solutions').upsert({ question_id: id, full_html: full }, { onConflict: 'question_id' }).select('question_id'));
+      r.bank = { id, src: srcSig(r), sol: solSig(full) };
+      const ok = await K.saveMyQuestions(ALL);
+      toast(!ok ? 'Sent to the main bank, but My Questions could not be saved to your account. Check your internet and reload.'
+        : adopted ? 'It was already in the main bank.' : act === 'add' ? 'In the main bank as a draft. Nobody else sees it yet.' : 'Bank copy updated. It is a draft until you publish it.');
+    }
+    await loadBank(); draw();
+  } catch (e) { btn.disabled = false; btn.dataset.arm = ''; btn.classList.remove('arm'); btn.textContent = 'Try again'; toast('Couldn’t save: ' + (e.message || e)); }
 }
 
 /* ---------- editor ---------- */
@@ -383,7 +490,7 @@ function openEditor(id) {
   slot.scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
 async function remove(id) {
-  if (!confirm('Delete this question from My Questions?')) return;
+  if (!confirm('Delete this question from My Questions?' + (BANK && BANK[id] ? ' Its copy in the main bank stays.' : ''))) return;
   ALL[id] = { id, deleted: true, updated: Date.now() };
   SEL.delete(id);
   toast(await K.saveMyQuestions(ALL) ? 'Deleted.' : 'Deleted on this device only.');
