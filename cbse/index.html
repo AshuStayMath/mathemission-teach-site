@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script id="themeInit">(function(){var d=document.documentElement,K='mm.theme',ok={dark:1,light:1,graphite:1};function set(t){d.dataset.theme=ok[t]?t:'dark'}function dev(){try{return matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}catch(e){return 'dark'}}try{set(localStorage.getItem(K)||dev())}catch(e){set('dark')}addEventListener('storage',function(e){if(e.key===K)set(e.newValue||dev())});try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',function(){try{if(!localStorage.getItem(K))set(dev())}catch(e){}})}catch(e){}})()</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060b1f">
+<meta name="robots" content="noindex">
+<title>CBSE Paper Builder · Mathemission Teach</title>
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/favicon-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/kit/kit.css?v=9">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/kit/kit.js?v=11"></script>
+<style>
+/* Worksheet or DPP switch */
+.modesw{margin:4px 0 14px}.modesw button,.modesw a{padding:9px 16px;font-size:14.5px;font-weight:600}.modesw a{border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);text-decoration:none}
+/* ---------- builder (screen) ---------- */
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;margin:20px 0 4px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.sec-h h3{font-size:16px}.sec-h span{font-size:12px;color:var(--muted)}
+.q .qn{color:var(--cyan);font-weight:700;margin-right:6px}
+.saved li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);list-style:none}
+.saved ul{padding:0}
+.lockt{font-size:11px;color:var(--gold);border:1px solid #f5c54266;border-radius:999px;padding:1px 7px;margin-left:6px}
+.srcgrid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.srcb{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.srcb .tk{flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:13px;margin-top:1px}
+.srcb b{display:block;font-size:14px}.srcb small{color:var(--muted);font-size:12px}
+.srcb.on{border-color:#3a5aa8;background:#14245a}.srcb.on .tk{background:#2f6fe4;border-color:#2f6fe4;color:#fff}
+.srcb.lock{opacity:.55}
+.mini{font-size:12px;color:var(--muted)}
+.chipbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0}
+.chipbar button{font-size:12px;color:var(--cyan)}
+
+/* ---------- the printed sheet (also used for the on-screen preview) ---------- */
+#sheet{display:none}
+#pvwrap{position:fixed;inset:0;z-index:60;background:#0b1020e8;overflow:auto;padding:70px 12px 40px}
+#pvwrap .pbar{position:fixed;top:0;left:0;right:0;z-index:61;display:flex;gap:8px;justify-content:center;align-items:center;padding:12px;background:#060b1f;border-bottom:1px solid var(--line)}
+#pvwrap .pbar span{color:var(--muted);font-size:13px;margin-right:auto;padding-left:6px}
+#pvwrap #sheet{display:block;margin:0 auto;width:210mm}
+#pvwrap #sheet .set{background:#fff;box-shadow:0 6px 30px #0008;padding:15mm 14mm 16mm;margin:0 auto 18px;min-height:250mm}
+#sheet{--ink:#14182b;--navy:#0b1f4d;--blue:#1d4fc4;--rule:#c9d3ea;--tint:#f2f6fd;--gold:#b7860b;
+  color:var(--ink);font:10.6pt/1.5 "Source Serif 4","Latin Modern Roman",Georgia,serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#sheet *{box-sizing:border-box}
+#sheet .sans{font-family:Inter,system-ui,sans-serif}
+/* header */
+#sheet .mast{display:flex;align-items:center;gap:12px;padding-bottom:9px;border-bottom:2.2px solid var(--navy);position:relative}
+#sheet .mast::after{content:"";position:absolute;left:0;bottom:-5px;width:46mm;height:2px;background:var(--gold)}
+#sheet .mast img{width:13mm;height:13mm;border-radius:3mm;flex:none}
+#sheet .mast img.own{width:auto;height:auto;max-height:15mm;max-width:45mm;border-radius:0;object-fit:contain}
+#sheet .mast .who{flex:1;min-width:0}
+#sheet .mast .inst{font:800 15.5pt/1.15 Inter,sans-serif;color:var(--navy);letter-spacing:.01em}
+#sheet .mast .sub{font:600 8.4pt/1.3 Inter,sans-serif;color:#5a6788;letter-spacing:.14em;text-transform:uppercase;margin-top:2px}
+#sheet .mast .setb{flex:none;text-align:center;border:1.6px solid var(--navy);border-radius:2.5mm;padding:1.5mm 3.5mm;font:800 8pt/1.1 Inter,sans-serif;color:var(--navy);letter-spacing:.12em}
+#sheet .mast .setb b{display:block;font-size:17pt;letter-spacing:0;margin-top:1px}
+#sheet .title{font:700 13.2pt/1.25 Inter,sans-serif;color:var(--ink);margin:12px 0 7px}
+#sheet .facts{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--rule);border-radius:2mm;overflow:hidden}
+#sheet .facts div{padding:1.6mm 3mm;border-right:1px solid var(--rule);font:500 9pt/1.25 Inter,sans-serif}
+#sheet .facts div:last-child{border-right:none}
+#sheet .facts small{display:block;font-size:6.8pt;letter-spacing:.14em;text-transform:uppercase;color:#6b7799;font-weight:700;margin-bottom:1px}
+#sheet .cand{display:grid;grid-template-columns:2.2fr 1fr .8fr;gap:5mm;margin:5mm 0 4mm;font:500 9pt Inter,sans-serif;color:#4a5677}
+#sheet .cand span{border-bottom:1px solid #8c97b5;padding-bottom:1mm}
+#sheet .ins{background:var(--tint);border-left:2.6px solid var(--navy);border-radius:0 2mm 2mm 0;padding:2.4mm 4mm;margin:0 0 5mm;font:9pt/1.45 Inter,sans-serif;color:#2b3554}
+#sheet .ins h5{font:800 7.4pt Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--navy);margin:0 0 1.2mm}
+#sheet .ins ul{margin:0;padding-left:4.2mm}#sheet .ins li{margin:.4mm 0}
+/* sections */
+#sheet .secbar{display:flex;align-items:center;gap:3mm;margin:6mm 0 3.4mm;break-after:avoid}
+#sheet .secbar .tag{background:var(--navy);color:#fff;font:800 7.6pt Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:1.3mm 3mm;border-radius:1.4mm}
+#sheet .secbar .nm{font:700 10.5pt Inter,sans-serif;color:var(--navy)}
+#sheet .secbar .ln{flex:1;height:1px;background:var(--rule)}
+#sheet .secbar .mk{font:600 8.4pt Inter,sans-serif;color:#4a5677;white-space:nowrap}
+#sheet .cols{column-count:2;column-gap:9mm;column-rule:1px solid var(--rule)}
+/* questions */
+#sheet .pq{display:flex;align-items:baseline;gap:2mm;break-inside:avoid;margin:0 0 4.6mm}
+#sheet .pq .n{flex:none;width:6.5mm;text-align:right;font:700 10.6pt/1.5 Inter,sans-serif;color:var(--blue);font-variant-numeric:tabular-nums}
+#sheet .pq .n::after{content:"."}
+#sheet .pq .b{flex:1;min-width:0}
+#sheet .pq .qsrc{font:600 7.2pt Inter,sans-serif;color:#7a86a6;letter-spacing:.04em;margin:-.4mm 0 1mm}
+#sheet .stem p{margin:0 0 1.5mm}
+#sheet .psg{break-inside:avoid;break-after:avoid;margin:1mm 0 3.2mm;padding:2.6mm 3.4mm;border:1px solid var(--rule);border-left:2.4px solid var(--blue);border-radius:2mm;background:#f7f9ff}
+#sheet .psgh{font:700 8.6pt Inter,sans-serif;color:var(--navy);letter-spacing:.02em;margin-bottom:1.2mm}
+#sheet .opts{display:grid;gap:1.2mm 6mm;margin:2mm 0 0;padding:0;list-style:none}
+#sheet .opts.c4{grid-template-columns:repeat(4,1fr)}#sheet .opts.c2{grid-template-columns:repeat(2,1fr)}#sheet .opts.c1{grid-template-columns:1fr}
+#sheet .opts li{min-width:0;padding-left:7.2mm;text-indent:-7.2mm}
+#sheet .opts li>span:last-child{text-indent:0}
+#sheet .opts.c4 li>span:last-child,#sheet .opts.c2 li>span:last-child{white-space:nowrap}
+#sheet .opts .ol{display:inline-block;width:7.2mm;text-indent:0;font-weight:600;color:var(--navy)}
+#sheet .ansbox{display:inline-flex;align-items:center;gap:2mm;margin-top:2mm;font:600 8pt Inter,sans-serif;color:#6b7799}
+#sheet .ansbox i{display:inline-block;width:30mm;height:7mm;border:1px solid #9aa5c2;border-radius:1.5mm}
+#sheet table{border-collapse:collapse}
+#sheet .mgrid td,#sheet .mgrid th{border:1px solid #9aa5c2;padding:1mm 3mm;font-size:9.4pt;min-width:9mm}
+#sheet .mgrid th{background:var(--tint)}
+#sheet .box{background:var(--tint);border:1px solid var(--rule);border-radius:2mm;padding:2mm 3mm;margin:0 0 2mm;color:var(--ink)}
+#sheet .box h3{font:800 7.4pt Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--navy);margin:0 0 1mm}
+#sheet .stem,#sheet .tw{overflow:visible!important}
+#sheet .stem{padding-block:0;margin-block:0}
+#sheet table{font-size:inherit;margin:1.5mm 0}#sheet td,#sheet th{border:1px solid #9aa5c2;padding:1mm 2.5mm;min-width:0;vertical-align:top;color:var(--ink)}
+#sheet .stem ol,#sheet .stem ul{padding-left:6mm;margin:1mm 0}
+#sheet mjx-container{max-width:none!important;overflow:visible!important}
+#sheet mjx-container[display="true"]{margin:1.6mm 0!important}
+#sheet img,#sheet svg:not(mjx-container svg){max-width:100%;height:auto}
+#sheet .qmk{float:right;font:700 8.4pt Inter,sans-serif;color:var(--navy);margin-left:3mm}
+#sheet .work{height:38mm;border:1px dashed #b9c3dc;border-radius:2mm;margin-top:2.5mm}
+#sheet .inkpg{break-inside:avoid;margin:0 0 5mm;text-align:center}
+#sheet .inkpg svg{max-width:100%;height:auto}
+#sheet .end{text-align:center;font:700 8pt Inter,sans-serif;letter-spacing:.3em;color:#9aa5c2;margin-top:6mm}
+/* answer key */
+#sheet .keygrid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--rule);border-radius:2mm;overflow:hidden;margin-top:3mm}
+#sheet .keygrid div{display:flex;gap:2.5mm;align-items:baseline;padding:1.6mm 3mm;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);font-size:9.6pt}
+#sheet .keygrid b{font:700 8.4pt Inter,sans-serif;color:var(--navy);min-width:6mm}
+#sheet .keyset{font:800 8pt Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--navy);margin:6mm 0 0}
+/* solutions */
+#sheet .sol{break-inside:avoid;margin:0 0 4mm;padding:0 0 3.4mm;border-bottom:1px solid var(--rule)}
+#sheet .sol .hd{display:flex;align-items:center;gap:3mm;margin-bottom:1.4mm}
+#sheet .sol .chip{font:700 8.2pt Inter,sans-serif;color:var(--navy);background:var(--tint);border:1px solid var(--rule);border-radius:1.4mm;padding:.6mm 2.4mm}
+#sheet .sol .lb{font:800 7pt Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);margin:2mm 0 .6mm}
+/* ---------- CBSE Paper Builder (screen) ---------- */
+.kinds{display:grid;gap:10px;grid-template-columns:repeat(3,1fr);margin:6px 0 12px}@media(max-width:640px){.kinds{grid-template-columns:1fr}}
+.kinds .srcb{padding:14px 16px}.kinds .srcb b{font-size:15.5px}
+.cnts{display:grid;gap:4px 12px;grid-template-columns:repeat(5,1fr);margin-top:6px}.cnts label.f{display:flex;flex-direction:column;color:var(--text);font-weight:600}.cnts .pill2{font-weight:400;flex:1;margin-bottom:4px}
+@media(max-width:820px){.cnts{grid-template-columns:repeat(2,1fr)}}
+.wt{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0 4px;font-size:13.5px;color:var(--muted)}.wt b{color:var(--text);font-size:16px;margin-right:6px;font-variant-numeric:tabular-nums}
+.wtd{margin-top:12px}.offs{margin:-2px 0 0 25px}
+.saved summary{font-size:14px}.saved .qtools{flex:none}
+.sec-h{align-items:center}.addq{margin-left:8px;font-size:12.5px;font-weight:600;color:var(--cyan);padding:4px 10px;border:1px solid var(--line);border-radius:8px}
+.q header{align-items:center;flex-wrap:wrap}.q .qmk{float:right;font-size:12.5px;font-weight:700;color:var(--muted);margin-left:10px}
+.q.fresh{border-color:var(--cyan)}.qtools button{padding:5px 10px}
+.q ol.opts{list-style:none;padding-left:2px}.q ol.opts li{display:flex;gap:7px;margin:3px 0}.ol{flex:none;color:var(--muted)}
+.orl{text-align:center;font-weight:700;letter-spacing:.12em;font-size:13px;color:var(--cyan);margin:8px 0}
+.sub{display:flex;gap:8px;margin:8px 0}.sub .sn{flex:none;min-width:50px;font-weight:600}.sub .sb{flex:1;min-width:0}
+ol.rom{list-style:lower-roman}.stem ol.dot{list-style:disc}
+.cpic{text-align:center;margin:8px 0}.cpic img{max-width:100%;background:#fff;border-radius:6px}.ctr table,table.ctab{margin-left:auto;margin-right:auto}.ctab td,.ctab th{min-width:0;border:1px solid var(--line);padding:4px 10px}
+.fa{font-weight:600}.pr{display:block;margin-top:6px;font-size:.92em;opacity:.85}.pa{margin-right:14px;display:inline-block}
+.ans .pa,.ans .pa b,.hint .fa,.hint .pr{display:inline-block;font-size:inherit;letter-spacing:0;text-transform:none;color:inherit;margin-bottom:0}.hint .pr{display:block;margin-top:6px;font-size:.92em}
+.pick-sheet{position:fixed;inset:0;z-index:90;background:#000a;display:grid;place-items:center;padding:14px}.pick-sheet .box{width:100%;max-height:90vh;overflow:auto;margin:0}
+#pvwrap .pbar .seg{margin-right:auto}
+#sheet .set.off{display:none!important}
+#sheet .ins ol{margin:0;padding-left:5mm}#sheet .ins li{margin:.5mm 0}
+#sheet .pq,#sheet .kl,#sheet .sol{padding-top:1mm}#sheet .pq{margin-bottom:3.6mm}
+#sheet .pa{vertical-align:top}
+#sheet .sol.sa{display:flex;gap:4mm;align-items:baseline;flex-wrap:wrap;margin-bottom:1.6mm;padding-bottom:1.6mm}#sheet .sol.sa .hd{flex:none;margin:0;min-width:34mm}#sheet .sol.sa .solb{flex:1;min-width:60mm;margin:0}#sheet .sol.sa .oth{order:9;margin-left:0}
+#sheet .orl{color:var(--navy);font:800 8.6pt Inter,sans-serif;margin:2.4mm 0}
+#sheet .pq.case{display:block;position:relative;padding-left:8.5mm;break-inside:auto}#sheet .pq.case>.n{position:absolute;left:0;top:0}#sheet .pq.case>.b>.stem,#sheet .sub{break-inside:avoid}
+#sheet .sub{display:flex;gap:2mm;margin:2mm 0}#sheet .sub .sn{min-width:12mm;font-weight:600}
+#sheet .sub .qmk{color:#5a6788}
+#sheet .cpic{margin:2mm 0;text-align:center}#sheet .cpic img{max-height:58mm;width:auto!important;border-radius:0}
+#sheet .ctab{margin:1.5mm auto}#sheet .psg .opts{margin-top:1.5mm;gap:.6mm}
+#sheet .from{text-align:center;font:500 7.4pt Inter,sans-serif;color:#7a86a6;margin-top:1.6mm}
+#sheet .keygrid.k5{grid-template-columns:repeat(5,1fr);margin-bottom:3mm}
+#sheet .kl{display:flex;gap:3mm;padding:1.8mm 0;border-bottom:1px solid var(--rule);break-inside:avoid;align-items:baseline}#sheet .kl>b{flex:none;width:7mm;text-align:right;font:700 9.6pt Inter,sans-serif;color:var(--blue)}#sheet .kl>div{flex:1;min-width:0}
+#sheet .kl ol,#sheet .chip ol,#sheet .solb ol{padding-left:6mm;margin:0}
+#sheet .kor{margin-top:1.4mm}#sheet .kor>b{font:800 7.6pt Inter,sans-serif;letter-spacing:.1em;color:var(--navy);margin-right:1.5mm}
+#sheet .sol .chip{border:0;background:none;padding:0;font:600 10pt/1.5 "Source Serif 4",Georgia,serif;color:var(--navy)}#sheet .sol .hd{align-items:baseline}
+#sheet .oth{font:600 7.6pt Inter,sans-serif;color:#7a86a6;margin-left:auto}#sheet .oth+.oth{margin-left:3mm}
+#sheet .solb,#sheet .kcs{margin-left:8.5mm}#sheet .kcs{margin-bottom:1.4mm;color:var(--navy)}#sheet .cs{margin:1mm 0}
+#sheet .sol.case{break-inside:auto}#sheet .sol .lb{margin-left:8.5mm}#sheet .sol .lb+.hd{margin-left:8.5mm}
+html:not([data-theme=light]) input[type=date]{color-scheme:dark}
+@media print{
+  @page{size:A4;margin:14mm 13mm 15mm}
+  html,body{background:#fff!important}
+  body>*:not(#sheet):not(#pvwrap){display:none!important}
+  #pvwrap{position:static;background:none;padding:0;overflow:visible}
+  #pvwrap .pbar{display:none}
+  #pvwrap #sheet,#sheet{display:block;max-width:none;width:auto}
+  #sheet .set,#pvwrap #sheet .set{box-shadow:none;padding:0;margin:0;min-height:0;break-after:page}
+  #sheet .set:last-child{break-after:auto}
+}
+</style>
+<style id="pagestyle"></style>
+<script>try{if(window.self!==window.top)document.documentElement.classList.add('embed')}catch(e){document.documentElement.classList.add('embed')}</script>
+<style>.top .tback{flex:none;padding:7px 11px;border-radius:9px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-weight:600;font-size:13.5px;margin-right:4px}.top .tback:hover{border-color:var(--cyan)}.top .brand{margin-right:auto}img.logo{object-fit:cover;background:#1e2f5e;box-shadow:none;padding:0}html.embed .top{display:none}.alsot{font-style:normal;font-size:11px;font-weight:700;color:#7fe3f5;border:1px solid rgba(34,211,238,.45);border-radius:999px;padding:1px 7px;margin-left:6px;white-space:nowrap}@media print{.alsot{display:none}}</style>
+<style id="themeGen">/* MM Light and Graphite for this page, generated by scripts/kit-themes.py (doc 74) */@media screen{html[data-theme=light]{--bg:#f4f7ff;--panel:#ffffff;--panel2:#ffffff;--line:#0b1736;--blue:#1860dc;--cyan:#0a8fb0;--gold:#c98a0c;--text:#0b1736;--muted:#53638c;--green:#15803d}html[data-theme=light],html[data-theme=light] body{background:var(--bg);color:var(--text)}html[data-theme=light] body{background:radial-gradient(800px 400px at 85% -10%,#0a8fb01f,transparent 60%),radial-gradient(700px 400px at -10% 10%,#1860dc24,transparent 60%),var(--bg)}html[data-theme=light] a{color:var(--cyan)}html[data-theme=light] button{color:inherit;border:none;background:none}html[data-theme=light] .top{border-bottom:1px solid var(--line);background:#f4f7ffe0}html[data-theme=light] .brand{color:var(--text)}html[data-theme=light] .logo{color:#fff;background:linear-gradient(135deg,var(--blue),var(--cyan));box-shadow:0 0 18px #0a8fb073}html[data-theme=light] .brand small{color:var(--muted)}html[data-theme=light] .plan{border:1px solid var(--line);color:var(--muted)}html[data-theme=light] .plan.pro{color:var(--gold);border-color:#c98a0c77}html[data-theme=light] .crumbs{color:var(--muted)}html[data-theme=light] h1 small,html[data-theme=light] h2 small{color:var(--cyan)}html[data-theme=light] .lead{color:var(--muted)}html[data-theme=light] .pace{border-left:3px solid var(--gold);background:#f5c54212}html[data-theme=light] .card{background:var(--panel);border:1px solid var(--line);color:var(--text)}html[data-theme=light] a.card:hover,html[data-theme=light] button.card:hover{border-color:var(--cyan);box-shadow:0 0 16px #0a8fb033}html[data-theme=light] .card .meta{color:var(--muted)}html[data-theme=light] .num{background:var(--panel2);border:1px solid var(--line);color:var(--cyan)}html[data-theme=light] .t-free{background:#22c55e1f;color:var(--green);border:1px solid #22c55e66}html[data-theme=light] .t-pro{background:#f5c5421f;color:var(--gold);border:1px solid #c98a0c77}html[data-theme=light] .t-draft{background:#ef44441f;color:#b91c1c;border:1px solid #ef444466}html[data-theme=light] .t-pyq{background:#0a8fb01a;color:var(--cyan);border:1px solid #0a8fb066}html[data-theme=light] .box{background:var(--panel);border:1px solid var(--line)}html[data-theme=light] .box h3{color:var(--cyan)}html[data-theme=light] .btn{background:var(--blue);color:#fff;box-shadow:0 0 14px #1860dc55}html[data-theme=light] .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);box-shadow:none}html[data-theme=light] .part>h3{border-bottom:1px solid var(--line)}html[data-theme=light] .part>h3 small{color:var(--muted)}html[data-theme=light] details.theory{border:1px solid var(--line);background:var(--panel)}html[data-theme=light] .q{background:var(--panel);border:1px solid var(--line)}html[data-theme=light] .q header{color:var(--muted)}html[data-theme=light] .lab{color:var(--cyan)}html[data-theme=light] .src{color:var(--muted)}html[data-theme=light] .fbox{border:1px solid var(--cyan);box-shadow:0 0 10px #0a8fb033}html[data-theme=light] .ftag{background:var(--panel2)}html[data-theme=light] .fig{color:var(--muted)}html[data-theme=light] td{border:1px solid var(--line)}html[data-theme=light] details.ha{border-top:1px solid var(--line)}html[data-theme=light] summary{color:var(--cyan)}html[data-theme=light] .hint,html[data-theme=light] .ans,html[data-theme=light] .note{background:var(--panel2)}html[data-theme=light] .hint span,html[data-theme=light] .ans span,html[data-theme=light] .note span{color:var(--muted)}html[data-theme=light] .ans{border:1px solid #0a8fb055}html[data-theme=light] .ans span{color:var(--cyan)}html[data-theme=light] .note{background:#f5c54214;border:1px solid #c98a0c55}html[data-theme=light] .note span{color:var(--gold)}html[data-theme=light] .lock{border:1px solid #c98a0c55;background:linear-gradient(180deg,#f5c5420d,transparent)}html[data-theme=light] .lock h3{color:var(--gold)}html[data-theme=light] .lock p{color:var(--muted)}html[data-theme=light] .dim{color:var(--muted)}html[data-theme=light] .warn{color:var(--gold)}html[data-theme=light] .toast{background:var(--panel2);border:1px solid var(--cyan);box-shadow:0 0 18px #0a8fb044}html[data-theme=light] .spin{color:var(--muted)}html[data-theme=light] footer{color:var(--muted);border-top:1px solid var(--line)}html[data-theme=light]{--panel:#ffffff;--panel2:#ffffff;--line:#0b1736}html[data-theme=light] body{background:linear-gradient(180deg,#ffffff 0,#f4f7ff 340px)!important}html[data-theme=light] .btn{box-shadow:none}html[data-theme=light] .btn:not(.ghost){background:#1860dc}html[data-theme=light] a.card:hover,html[data-theme=light] button.card:hover{border-color:#1860dc;box-shadow:none}html[data-theme=light] .fbox{box-shadow:none;border-color:#d3ddf2}html[data-theme=light] .toast{box-shadow:0 10px 30px #0008;border-color:#d3ddf2}html[data-theme=light] .lock{background:var(--panel);border-color:var(--line)}html[data-theme=light] .lock h3{color:#53638c}html[data-theme=light] .dev{border:1px solid #c98a0c55;background:#f5c5420d}html[data-theme=light] .nav a{color:var(--muted);border:1px solid transparent}html[data-theme=light] .nav a.on{color:var(--text);border-color:var(--line);background:var(--panel)}html[data-theme=light] label.f{color:var(--muted)}html[data-theme=light] input.i,html[data-theme=light] select.i,html[data-theme=light] textarea.i{background:var(--panel2);border:1px solid var(--line);color:var(--text)}html[data-theme=light] input.i:focus,html[data-theme=light] select.i:focus{outline:none;border-color:#1860dc}html[data-theme=light] .seg button{border:1px solid var(--line);background:var(--panel2);color:var(--muted)}html[data-theme=light] .seg button.on{border-color:#1860dc;color:var(--text);background:#edf2fd}html[data-theme=light] .chip{border:1px solid var(--line);color:var(--muted);background:var(--panel2)}html[data-theme=light] .chip.on{border-color:#1860dc;color:var(--text);background:#edf2fd}html[data-theme=light] .grp{color:var(--cyan)}html[data-theme=light] .pill2{color:var(--muted)}html[data-theme=light] .qtools button{border:1px solid var(--line);color:var(--muted)}html[data-theme=light] .qtools button:hover{color:var(--text);border-color:#1860dc}html[data-theme=light] .statline{color:var(--muted)}html[data-theme=light] .statline b{color:var(--text)}html[data-theme=light] .good{color:var(--green)}html[data-theme=light] .bad{color:#b91c1c}html[data-theme=light] .gold{color:var(--gold)}html[data-theme=light] .sticky-actions{background:linear-gradient(180deg,transparent,#f4f7ff 30%)}html[data-theme=light] input[type=checkbox]{accent-color:#1860dc}html[data-theme=light] [class^="ix-"],html[data-theme=light] [class^="ixo-"]{background:currentColor}html[data-theme=light] .qimgwait{border:1px dashed var(--line,#ccc)}html[data-theme=light] .shot-sheet{background:#000a}html[data-theme=light] .shot-drop{border:2px dashed var(--line)}html[data-theme=light] .shot-drop:hover,html[data-theme=light] .shot-drop.on{border-color:var(--cyan,#0a8fb0)}html[data-theme=light] .shot-stage{border:1px solid var(--line);background:#fff}html[data-theme=light] .shot-box{border:2px solid #0a8fb0;background:#0a8fb014}html[data-theme=light] .shot-box span{background:#0a8fb0;color:#0b1736}html[data-theme=light] .shot-box button{border:0;background:#ef4444;color:#fff}html[data-theme=light] .shot-q img{background:#fff}html[data-theme=light] .shot-edit{border-top:1px dashed var(--line)}html[data-theme=light] .shot-pv{border:1px solid var(--line)}html[data-theme=light] .modesw a{border:1px solid var(--line);background:var(--panel2);color:var(--muted)}html[data-theme=light] .sec-h{border-bottom:1px solid var(--line)}html[data-theme=light] .sec-h span{color:var(--muted)}html[data-theme=light] .q .qn{color:var(--cyan)}html[data-theme=light] .saved li{border-top:1px solid var(--line)}html[data-theme=light] .lockt{color:var(--gold);border:1px solid #c98a0c66}html[data-theme=light] .srcb{border:1px solid var(--line);background:var(--panel2)}html[data-theme=light] .srcb .tk{border:1.5px solid var(--line)}html[data-theme=light] .srcb small{color:var(--muted)}html[data-theme=light] .srcb.on{border-color:#1860dc;background:#edf2fd}html[data-theme=light] .srcb.on .tk{background:#1860dc;border-color:#1860dc;color:#fff}html[data-theme=light] .mini{color:var(--muted)}html[data-theme=light] .chipbar button{color:var(--cyan)}html[data-theme=light] #pvwrap{background:#f4f7ffe8}html[data-theme=light] #pvwrap .pbar{background:#f4f7ff;border-bottom:1px solid var(--line)}html[data-theme=light] #pvwrap .pbar span{color:var(--muted)}html[data-theme=light] .cnts label.f{color:var(--text)}html[data-theme=light] .wt{color:var(--muted)}html[data-theme=light] .wt b{color:var(--text)}html[data-theme=light] .addq{color:var(--cyan);border:1px solid var(--line)}html[data-theme=light] .q .qmk{color:var(--muted)}html[data-theme=light] .q.fresh{border-color:var(--cyan)}html[data-theme=light] .ol{color:var(--muted)}html[data-theme=light] .orl{color:var(--cyan)}html[data-theme=light] .cpic img{background:#fff}html[data-theme=light] .ctab td,html[data-theme=light] .ctab th{border:1px solid var(--line)}html[data-theme=light] .ans .pa,html[data-theme=light] .ans .pa b,html[data-theme=light] .hint .fa,html[data-theme=light] .hint .pr{color:inherit}html[data-theme=light] .pick-sheet{background:#000a}html[data-theme=light] .top .tback{border:1px solid var(--line);color:var(--text)}html[data-theme=light] .top .tback:hover{border-color:var(--cyan)}html[data-theme=light] img.logo{background:#edf2fd;box-shadow:none}html[data-theme=light] .alsot{color:#0a8fb0;border:1px solid #0a8fb073}html[data-theme=light]{--bg:#f4f7ff;--panel:#fff;--panel2:#edf2fd;--line:#d3ddf2;--blue:#1d5fe0;--cyan:#0a8fb0;--gold:#c98a0c;--text:#0b1736;--muted:#53638c;--green:#16a34a;--red:#dc2626;color-scheme:light}html[data-theme=light] body{background:radial-gradient(800px 400px at 85% -10%,#0a8fb014,transparent 60%),var(--bg)}html[data-theme=light] .srcb.on{background:#1860dc12}html[data-theme=light] .top{background:#f4f7fff2}html[data-theme=light] .tabs2 button.on{background:var(--blue);border-color:var(--blue);color:#fff}html[data-theme=light] .tabs2 span{background:var(--blue);border-color:var(--blue);color:#fff}html[data-theme=graphite]{--bg:#1c1b1b;--panel:#242423;--panel2:#2c2b2a;--line:#3c3b39;--blue:#6292da;--cyan:#6292da;--text:#e8e6e3;--muted:#b3b1af}html[data-theme=graphite],html[data-theme=graphite] body{background:var(--bg);color:var(--text)}html[data-theme=graphite] body{background:radial-gradient(800px 400px at 85% -10%,#6292da1f,transparent 60%),radial-gradient(700px 400px at -10% 10%,#6292da24,transparent 60%),var(--bg)}html[data-theme=graphite] a{color:var(--cyan)}html[data-theme=graphite] button{color:inherit;border:none;background:none}html[data-theme=graphite] .top{border-bottom:1px solid var(--line);background:#1c1b1be0}html[data-theme=graphite] .brand{color:var(--text)}html[data-theme=graphite] .logo{color:#fff;background:linear-gradient(135deg,var(--blue),var(--cyan));box-shadow:0 0 18px #6292da73}html[data-theme=graphite] .brand small{color:var(--muted)}html[data-theme=graphite] .plan{border:1px solid var(--line);color:var(--muted)}html[data-theme=graphite] .plan.pro{color:var(--gold);border-color:#f5c54277}html[data-theme=graphite] .crumbs{color:var(--muted)}html[data-theme=graphite] h1 small,html[data-theme=graphite] h2 small{color:var(--cyan)}html[data-theme=graphite] .lead{color:var(--muted)}html[data-theme=graphite] .pace{border-left:3px solid var(--gold);background:#f5c54212}html[data-theme=graphite] .card{background:var(--panel);border:1px solid var(--line);color:var(--text)}html[data-theme=graphite] a.card:hover,html[data-theme=graphite] button.card:hover{border-color:var(--cyan);box-shadow:0 0 16px #6292da33}html[data-theme=graphite] .card .meta{color:var(--muted)}html[data-theme=graphite] .num{background:var(--panel2);border:1px solid var(--line);color:var(--cyan)}html[data-theme=graphite] .t-free{background:#22c55e1f;color:var(--green);border:1px solid #22c55e66}html[data-theme=graphite] .t-pro{background:#f5c5421f;color:var(--gold);border:1px solid #f5c54277}html[data-theme=graphite] .t-draft{background:#ef44441f;color:#ff8a8a;border:1px solid #ef444466}html[data-theme=graphite] .t-pyq{background:#6292da1a;color:var(--cyan);border:1px solid #6292da66}html[data-theme=graphite] .box{background:var(--panel);border:1px solid var(--line)}html[data-theme=graphite] .box h3{color:var(--cyan)}html[data-theme=graphite] .btn{background:var(--blue);color:#fff;box-shadow:0 0 14px #6292da55}html[data-theme=graphite] .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);box-shadow:none}html[data-theme=graphite] .part>h3{border-bottom:1px solid var(--line)}html[data-theme=graphite] .part>h3 small{color:var(--muted)}html[data-theme=graphite] details.theory{border:1px solid var(--line);background:var(--panel)}html[data-theme=graphite] .q{background:var(--panel);border:1px solid var(--line)}html[data-theme=graphite] .q header{color:var(--muted)}html[data-theme=graphite] .lab{color:var(--cyan)}html[data-theme=graphite] .src{color:var(--muted)}html[data-theme=graphite] .fbox{border:1px solid var(--cyan);box-shadow:0 0 10px #6292da33}html[data-theme=graphite] .ftag{background:var(--panel2)}html[data-theme=graphite] .fig{color:var(--muted)}html[data-theme=graphite] td{border:1px solid var(--line)}html[data-theme=graphite] details.ha{border-top:1px solid var(--line)}html[data-theme=graphite] summary{color:var(--cyan)}html[data-theme=graphite] .hint,html[data-theme=graphite] .ans,html[data-theme=graphite] .note{background:var(--panel2)}html[data-theme=graphite] .hint span,html[data-theme=graphite] .ans span,html[data-theme=graphite] .note span{color:var(--muted)}html[data-theme=graphite] .ans{border:1px solid #6292da55}html[data-theme=graphite] .ans span{color:var(--cyan)}html[data-theme=graphite] .note{background:#f5c54214;border:1px solid #f5c54255}html[data-theme=graphite] .note span{color:var(--gold)}html[data-theme=graphite] .lock{border:1px solid #f5c54255;background:linear-gradient(180deg,#f5c5420d,transparent)}html[data-theme=graphite] .lock h3{color:var(--gold)}html[data-theme=graphite] .lock p{color:var(--muted)}html[data-theme=graphite] .dim{color:var(--muted)}html[data-theme=graphite] .warn{color:var(--gold)}html[data-theme=graphite] .toast{background:var(--panel2);border:1px solid var(--cyan);box-shadow:0 0 18px #6292da44}html[data-theme=graphite] .spin{color:var(--muted)}html[data-theme=graphite] footer{color:var(--muted);border-top:1px solid var(--line)}html[data-theme=graphite]{--panel:#242322;--panel2:#2a2928;--line:#343332}html[data-theme=graphite] body{background:linear-gradient(180deg,#232221 0,#1c1b1b 340px)!important}html[data-theme=graphite] .btn{box-shadow:none}html[data-theme=graphite] .btn:not(.ghost){background:#6292da}html[data-theme=graphite] a.card:hover,html[data-theme=graphite] button.card:hover{border-color:#6292da;box-shadow:none}html[data-theme=graphite] .fbox{box-shadow:none;border-color:#464543}html[data-theme=graphite] .toast{box-shadow:0 10px 30px #0008;border-color:#464543}html[data-theme=graphite] .lock{background:var(--panel);border-color:var(--line)}html[data-theme=graphite] .lock h3{color:#b9b8b5}html[data-theme=graphite] .dev{border:1px solid #f5c54255;background:#f5c5420d}html[data-theme=graphite] .nav a{color:var(--muted);border:1px solid transparent}html[data-theme=graphite] .nav a.on{color:var(--text);border-color:var(--line);background:var(--panel)}html[data-theme=graphite] label.f{color:var(--muted)}html[data-theme=graphite] input.i,html[data-theme=graphite] select.i,html[data-theme=graphite] textarea.i{background:var(--panel2);border:1px solid var(--line);color:var(--text)}html[data-theme=graphite] input.i:focus,html[data-theme=graphite] select.i:focus{outline:none;border-color:#6292da}html[data-theme=graphite] .seg button{border:1px solid var(--line);background:var(--panel2);color:var(--muted)}html[data-theme=graphite] .seg button.on{border-color:#6292da;color:var(--text);background:#363534}html[data-theme=graphite] .chip{border:1px solid var(--line);color:var(--muted);background:var(--panel2)}html[data-theme=graphite] .chip.on{border-color:#6292da;color:var(--text);background:#363534}html[data-theme=graphite] .grp{color:var(--cyan)}html[data-theme=graphite] .pill2{color:var(--muted)}html[data-theme=graphite] .qtools button{border:1px solid var(--line);color:var(--muted)}html[data-theme=graphite] .qtools button:hover{color:var(--text);border-color:#6292da}html[data-theme=graphite] .statline{color:var(--muted)}html[data-theme=graphite] .statline b{color:var(--text)}html[data-theme=graphite] .good{color:var(--green)}html[data-theme=graphite] .bad{color:#ff8a8a}html[data-theme=graphite] .gold{color:var(--gold)}html[data-theme=graphite] .sticky-actions{background:linear-gradient(180deg,transparent,#1c1b1b 30%)}html[data-theme=graphite] input[type=checkbox]{accent-color:#6292da}html[data-theme=graphite] [class^="ix-"],html[data-theme=graphite] [class^="ixo-"]{background:currentColor}html[data-theme=graphite] .qimgwait{border:1px dashed var(--line,#ccc)}html[data-theme=graphite] .shot-sheet{background:#000a}html[data-theme=graphite] .shot-drop{border:2px dashed var(--line)}html[data-theme=graphite] .shot-drop:hover,html[data-theme=graphite] .shot-drop.on{border-color:var(--cyan,#6292da)}html[data-theme=graphite] .shot-stage{border:1px solid var(--line);background:#fff}html[data-theme=graphite] .shot-box{border:2px solid #6292da;background:#6292da14}html[data-theme=graphite] .shot-box span{background:#6292da;color:#1f1f1e}html[data-theme=graphite] .shot-box button{border:0;background:#ef4444;color:#fff}html[data-theme=graphite] .shot-q img{background:#fff}html[data-theme=graphite] .shot-edit{border-top:1px dashed var(--line)}html[data-theme=graphite] .shot-pv{border:1px solid var(--line)}html[data-theme=graphite] .modesw a{border:1px solid var(--line);background:var(--panel2);color:var(--muted)}html[data-theme=graphite] .sec-h{border-bottom:1px solid var(--line)}html[data-theme=graphite] .sec-h span{color:var(--muted)}html[data-theme=graphite] .q .qn{color:var(--cyan)}html[data-theme=graphite] .saved li{border-top:1px solid var(--line)}html[data-theme=graphite] .lockt{color:var(--gold);border:1px solid #f5c54266}html[data-theme=graphite] .srcb{border:1px solid var(--line);background:var(--panel2)}html[data-theme=graphite] .srcb .tk{border:1.5px solid var(--line)}html[data-theme=graphite] .srcb small{color:var(--muted)}html[data-theme=graphite] .srcb.on{border-color:#6292da;background:#343332}html[data-theme=graphite] .srcb.on .tk{background:#6292da;border-color:#6292da;color:#fff}html[data-theme=graphite] .mini{color:var(--muted)}html[data-theme=graphite] .chipbar button{color:var(--cyan)}html[data-theme=graphite] #pvwrap{background:#1e1d1de8}html[data-theme=graphite] #pvwrap .pbar{background:#1c1b1b;border-bottom:1px solid var(--line)}html[data-theme=graphite] #pvwrap .pbar span{color:var(--muted)}html[data-theme=graphite] .cnts label.f{color:var(--text)}html[data-theme=graphite] .wt{color:var(--muted)}html[data-theme=graphite] .wt b{color:var(--text)}html[data-theme=graphite] .addq{color:var(--cyan);border:1px solid var(--line)}html[data-theme=graphite] .q .qmk{color:var(--muted)}html[data-theme=graphite] .q.fresh{border-color:var(--cyan)}html[data-theme=graphite] .ol{color:var(--muted)}html[data-theme=graphite] .orl{color:var(--cyan)}html[data-theme=graphite] .cpic img{background:#fff}html[data-theme=graphite] .ctab td,html[data-theme=graphite] .ctab th{border:1px solid var(--line)}html[data-theme=graphite] .ans .pa,html[data-theme=graphite] .ans .pa b,html[data-theme=graphite] .hint .fa,html[data-theme=graphite] .hint .pr{color:inherit}html[data-theme=graphite] .pick-sheet{background:#000a}html[data-theme=graphite] .top .tback{border:1px solid var(--line);color:var(--text)}html[data-theme=graphite] .top .tback:hover{border-color:var(--cyan)}html[data-theme=graphite] img.logo{background:#393836;box-shadow:none}html[data-theme=graphite] .alsot{color:#6292da;border:1px solid #6292da73}html[data-theme=graphite]{--bg:#1a1a19;--panel:#252423;--panel2:#292928;--line:#333231;--blue:#6292da;--cyan:#6292da;--gold:#d9b25a;--text:#e8e6e3;--muted:#b9b8b5;color-scheme:dark}html[data-theme=graphite] body{background:radial-gradient(900px 420px at 88% -12%,#6292da1f,transparent 60%),#1a1a19}html[data-theme=graphite] .srcb.on{background:#6292da1f}html[data-theme=graphite] .top{background:#1c1c1bee}}</style>
+</head>
+<body>
+<header class="top">
+  <a class="tback" href="/" title="Back to Teach" aria-label="Back to Teach">&#8249; Teach</a><a class="brand" href="/"><img class="logo" src="/logo-m-96.png" alt=""><span>Mathemission Teach<small id="sub"></small></span></a>
+  <nav class="nav" id="nav"></nav>
+  <span id="plan" class="plan hidden"></span>
+</header>
+<main class="wrap" id="app"><div class="spin">Loading…</div></main>
+<footer class="wrap">AK · Stay Mathactive · <a href="https://mathemission.in">mathemission.in</a></footer>
+<div id="toast" class="toast hidden"></div>
+<div id="sheet"></div>
+<script>
+(() => {
+'use strict';
+/* CBSE Paper Builder (AK, 25 Dec 2026): chapter tests, periodic tests and full 80-mark papers for Class 12, in the CBSE pattern,
+ * from the Learning Progress Assessments of Mathactive XII. The questions are read through cbse_meta() / cbse_read()
+ * (lecturing-notes migration 81); the first 3 sheets are free (migration 79), any Teach plan is unlimited. */
+const K = window.MMK, { esc, toast, typeset } = K;
+const app = document.getElementById('app');
+const CLASS = 12, BOOK = 'Mathactive XII';
+K.chrome('CBSE Paper Builder');
+
+const SEC = {
+  A: { name: 'Multiple choice', marks: 1, type: 'Multiple Choice Questions (MCQs)' },
+  B: { name: 'Very short answer', marks: 2, type: 'Very Short Answer (VSA) type questions' },
+  C: { name: 'Short answer', marks: 3, type: 'Short Answer (SA) type questions' },
+  D: { name: 'Long answer', marks: 5, type: 'Long Answer (LA) type questions' },
+  E: { name: 'Case study', marks: 4, type: 'Case study based questions' },
+};
+const SECS = Object.keys(SEC);
+/* Ready patterns for class tests: questions per section, minutes */
+const PRESET = {
+  20: [{ A: 5, B: 2, C: 2, D: 1, E: 0 }, 45], 30: [{ A: 6, B: 3, C: 3, D: 1, E: 1 }, 60], 40: [{ A: 10, B: 3, C: 5, D: 1, E: 1 }, 90],
+  50: [{ A: 12, B: 4, C: 4, D: 2, E: 2 }, 120], 80: [{ A: 20, B: 5, C: 6, D: 4, E: 3 }, 180],
+};
+/* Two blueprints for the full paper. Each gives the unit weightage of the CBSE syllabus: Relations and Functions 8, Algebra 10,
+ * Calculus 35, Vectors and 3-D 14, Linear Programming 5, Probability 8. 'a|b' = either chapter. */
+const BLUEPRINT = [
+  { A: '01 02 03 03 03 04 04 05 06 07A 07B 08 09 10 10 10 11 12 12 13', B: '02 05 06 07B 10', C: '07A 07B|05 09 10 12 13', D: '04 11 08|07A 07B|06', E: '01 13 06|05|08' },
+  { A: '01|02 03 03 03 04 10 10 10 11 12 12 13 05 05 06 07A 07A 07B 08 09', B: '02 03|04 10 05|06 07B|07A', C: '07A 07B|05 09 10 12 13', D: '01 11 08|07A 07B|09|06', E: '03|04 13 06|05|08' },
+];
+const KINDS = {
+  chapter: ['Chapter test', 'One chapter, or two taught together'],
+  periodic: ['Periodic test', 'The chapters covered this term'],
+  board: ['Board Preparatory Test (BPT)', 'Whole syllabus, 80 marks, 3 hours, the board pattern'],
+};
+const AR_TEXT = 'In the following questions, a statement of Assertion (A) is followed by a statement of Reason (R). Choose the correct answer out of the following choices.';
+const AR_OPTS = ['Both A and R are true and R is the correct explanation of A.', 'Both A and R are true but R is not the correct explanation of A.', 'A is true but R is false.', 'A is false but R is true.'];
+const LET = 'ABCD', ROM = ['i', 'ii', 'iii', 'iv', 'v'];
+
+let CH = [], META = [], BY = {}, FULL = {}, SAVED = [], PREFS = {}, USES = null, LOGO = { mode: 'mm', img: '' };
+const W = {
+  id: null, skey: null, kind: 'chapter', chs: [], total: 40, counts: { ...PRESET[40][0] }, minutes: 90, choice: true, beyond: false, avoid: true,
+  title: '', inst: '', teacher: '', cls: 'XII', date: '', sets: 1, key: true, sols: true, items: [],   // items: { id, or } in paper order
+};
+const paid = () => K.pro() || !!(USES && USES.pro);
+const chName = c => (CH.find(x => x.ch === c) || {}).name || '';
+const marksOf = list => list.reduce((s, it) => s + BY[it.id].marks, 0);
+const secItems = (s, list = W.items) => list.filter(it => BY[it.id].sec === s);
+const idsOf = list => list.flatMap(it => (it.or ? [it.id, it.or] : [it.id]));
+const base = q => q.ch + ':' + q.no.replace(/^(\d+)[a-z]$/, '$1');     // 46a … 46f are six of a kind: one is enough in a paper
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const timeTxt = m => { const h = Math.floor(m / 60), r = m % 60; return [h ? plural(h, 'hour') : '', r ? `${r} minutes` : ''].filter(Boolean).join(' ') || '—'; };
+
+/* ---------------- choosing the questions ---------------- */
+const usedElsewhere = () => new Set(SAVED.filter(s => s.id !== W.id).flatMap(s => idsOf(s.items || [])));
+function pool(sec, chs, o = {}) {
+  const taken = o.taken || new Set(), kinds = new Set([...taken].map(id => base(BY[id])));
+  return META.filter(q => q.sec === sec && chs.includes(q.ch) && (W.beyond || !q.off) && !taken.has(q.id) && !kinds.has(base(q))
+    && (o.ar == null || q.ar === o.ar) && !(o.skip && o.skip.has(q.id)));
+}
+/* n questions of a section, spread evenly over the chapters; questions from saved papers only when nothing else is left */
+function spread(sec, chs, n, ar, taken, load, skip) {
+  const out = [];
+  while (out.length < n) {
+    let cand = pool(sec, chs, { ar, taken, skip });
+    if (!cand.length) cand = pool(sec, chs, { ar, taken });
+    if (!cand.length) break;
+    const low = Math.min(...cand.map(q => load[q.ch] || 0));
+    const near = cand.filter(q => (load[q.ch] || 0) === low);
+    const q = near[Math.floor(Math.random() * near.length)];
+    taken.add(q.id); load[q.ch] = (load[q.ch] || 0) + q.marks; out.push({ id: q.id });
+  }
+  return out;
+}
+function addChoices(list, want, taken, skip) {
+  for (const it of K.shuffle(list)) {
+    if (want <= 0) break;
+    const q = BY[it.id];
+    let c = pool(q.sec, [q.ch], { taken, skip });
+    if (!c.length) c = pool(q.sec, CH.filter(x => x.unit === (CH.find(y => y.ch === q.ch) || {}).unit).map(x => x.ch).filter(x => W.kind === 'board' || inChs(x)), { taken, skip });
+    if (!c.length) continue;
+    it.or = c[Math.floor(Math.random() * c.length)].id; taken.add(it.or); want--;
+  }
+}
+const inChs = c => W.chs.includes(c);
+function makeTest() {
+  const skip = W.avoid ? usedElsewhere() : new Set(), taken = new Set(), load = {}, out = [];
+  const nA = +W.counts.A || 0, nAR = nA >= 10 ? 2 : nA >= 5 ? 1 : 0;
+  const long = {};
+  // the long questions first, so that the chapters end up with even marks
+  for (const s of ['D', 'E', 'C', 'B']) long[s] = spread(s, W.chs, +W.counts[s] || 0, false, taken, load, skip);
+  const ar = spread('A', W.chs, nAR, true, taken, load, skip);
+  const mcq = spread('A', W.chs, nA - ar.length, false, taken, load, skip);
+  if (W.choice) { const n = s => long[s].length; addChoices(long.B, n('B') >= 2 ? Math.round(n('B') * .4) : 0, taken, skip); addChoices(long.C, n('C') ? Math.max(1, Math.floor(n('C') / 2)) : 0, taken, skip); addChoices(long.D, n('D') ? Math.max(1, Math.floor(n('D') / 2)) : 0, taken, skip); }
+  out.push(...mcq, ...ar, ...long.B, ...long.C, ...long.D, ...long.E);
+  return out;
+}
+function makeBoard() {
+  const skip = W.avoid ? usedElsewhere() : new Set(), taken = new Set(), bp = BLUEPRINT[Math.floor(Math.random() * 2)], sec = {};
+  const one = (s, cell, ar) => {
+    const chs = K.shuffle(cell.split('|'));
+    for (const sk of [skip, new Set()]) for (const c of chs) {
+      const p = pool(s, [c], { ar, taken, skip: sk });
+      if (p.length) { const q = p[Math.floor(Math.random() * p.length)]; taken.add(q.id); return { id: q.id }; }
+    }
+    return null;
+  };
+  for (const s of ['D', 'E', 'C', 'B']) sec[s] = K.shuffle(bp[s].split(' ')).map(c => one(s, c, false)).filter(Boolean);
+  const cells = K.shuffle(bp.A.split(' ')), arCells = [];
+  for (const c of cells) if (arCells.length < 2 && c !== '10' && !arCells.includes(c) && !c.includes('|')) arCells.push(c);
+  const rest = cells.slice(); arCells.forEach(c => rest.splice(rest.indexOf(c), 1));
+  sec.A = [...rest.map(c => one('A', c, false)), ...arCells.map(c => one('A', c, true))].filter(Boolean);
+  if (W.choice) { addChoices(sec.B, 2, taken, skip); addChoices(sec.C, 3, taken, skip); addChoices(sec.D, 2, taken, skip); }
+  return SECS.flatMap(s => sec[s]);
+}
+function sortItems() { const r = it => { const q = BY[it.id]; return SECS.indexOf(q.sec) * 2 + (q.ar ? 1 : 0); }; W.items = W.items.map((it, i) => [it, i]).sort((a, b) => r(a[0]) - r(b[0]) || a[1] - b[1]).map(x => x[0]); }
+
+/* The text of the questions, asked for only when needed. Returns false (with a message) when it can't be read. */
+async function ensure(ids) {
+  ids = [...new Set(ids)].filter(id => !FULL[id]);
+  for (let i = 0; i < ids.length; i += 60) {
+    const { data, error } = await K.sb.rpc('cbse_read', { p_ids: ids.slice(i, i + 60) });
+    if (error) { toast('Couldn’t read the questions. Check your connection and try again.'); return false; }
+    (data.rows || []).forEach(r => { FULL[r.id] = r; });
+    if (!data.ok) { limitBox(data.why); return false; }
+  }
+  return true;
+}
+function limitBox(why) {
+  document.querySelector('.pick-sheet')?.remove();
+  const lim = why === 'limit', left = USES ? USES.left : 0;
+  const msg = why === 'guest_ip' ? 'Many free papers have been made from this internet connection this week. Add your email in Teach (free) to keep going.'
+    : why === 'signin' ? 'Sign in to Teach to carry on.'
+    : left > 0 ? 'You have looked through as many free questions as the free plan allows. Your papers stay as they are. A Teach plan, or the free trial, opens every question.'
+    : 'You have used your 3 free papers and worksheets. Every Teach plan, and the free trial, has unlimited papers.';
+  const el = modal(`<h3>${lim ? 'The free papers are used' : 'One more step'}</h3><p>${msg}</p><p class="small dim">Papers you have already printed can be opened and printed again, free.</p>
+    <div class="actions"><a class="btn" href="/?go=pro" target="_top">${lim ? 'See the plans' : 'Open Teach'}</a><button class="btn ghost" data-x>Close</button></div>`, 520);
+  return el;
+}
+function modal(html, w = 760) {
+  const el = document.createElement('div'); el.className = 'pick-sheet';
+  el.innerHTML = `<div class="box" style="max-width:${w}px" role="dialog" aria-modal="true">${html}</div>`;
+  const key = e => { if (e.key === 'Escape') el.close(); };
+  el.close = () => { document.removeEventListener('keydown', key); el.remove(); };
+  el.onclick = e => { if (e.target === el || e.target.closest('[data-x]')) el.close(); };
+  document.addEventListener('keydown', key); document.body.appendChild(el); return el;
+}
+/* On Print: a paper counts once as one of the 3 free sheets; printing it again is free. */
+async function sheetGate() {
+  if (K.pro()) return true;
+  W.skey = W.id || W.skey || newId(); saveDraft();
+  const r = await K.useSheet(W.skey);
+  if (!r) { toast('Couldn’t reach your account. Check your connection and print again.'); return false; }
+  if (r.ok) { if (!r.pro) USES = { ...(USES || {}), used: r.used, left: r.left }; try { localStorage.setItem('mt_did_sheet', '1'); } catch (e) {} return true; }
+  limitBox(r.why); return false;
+}
+const newId = () => 'cb' + Date.now().toString(36);
+const usesLine = () => (paid() || !USES ? '' : `<div class="statline"><span>${USES.left ? `<b>${USES.left}</b> of 3 free papers left, with everything open. A paper counts when you first print it.` : 'Your 3 free papers are used. Papers you have printed stay open; new ones need a Teach plan.'}</span></div>`);
+
+/* ---------------- start ---------------- */
+const INTRO = `<h1><small>Class 12 · Mathematics</small>CBSE Paper Builder</h1><p class="lead">Chapter tests, periodic tests and Board Preparatory Tests (BPT) in the CBSE pattern, with your school’s name, an answer key and a solutions booklet.</p>`;
+const isPhone = () => { try { return Math.min(screen.width, screen.height) < 600 && matchMedia('(pointer:coarse)').matches; } catch (e) { return false; } };
+function phoneGate() {
+  if (!isPhone()) return Promise.resolve();
+  try { if (sessionStorage.getItem('mt_ws_phone_ok')) return Promise.resolve(); } catch (e) {}
+  return new Promise(ok => {
+    app.innerHTML = `<div class="box" style="margin-top:24px;text-align:center"><h3>The CBSE Paper Builder is for a laptop or a tablet</h3>
+      <p class="small">Checking and laying out a print-ready paper needs a bigger screen. Your saved papers wait for you there.</p>
+      <div class="actions" style="justify-content:center"><a class="btn" href="/">Back to Teach</a><button class="btn ghost" id="pgAny">Open anyway</button></div></div>`;
+    app.querySelector('#pgAny').onclick = () => { try { sessionStorage.setItem('mt_ws_phone_ok', '1'); } catch (e) {} ok(); };
+  });
+}
+(async () => {
+  await phoneGate();
+  if (!await K.boot(app, INTRO, { guest: true, title: 'Make a paper in your school’s name', text: 'Choose the chapters and the marks. You get a question paper in the CBSE pattern, its answer key and full solutions, ready to print.', free: 'Your first 3 papers are free, with everything open. No sign-up, no card.' })) return;
+  app.innerHTML = INTRO + '<div class="spin">Loading the questions…</div>';
+  const [meta, saved, prefs, logo, uses] = await Promise.all([
+    K.sb.rpc('cbse_meta', { p_class: CLASS }).then(r => r, e => ({ error: e })),
+    K.kvGet('teach_cbse_papers', []), K.kvGet('teach_sheet_prefs', {}), K.kvGet('teach_sheet_logo', null), K.sheetUses(),
+  ]);
+  if (meta.error || !meta.data || !meta.data.q.length) { app.innerHTML = INTRO + `<div class="lock"><h3>Couldn’t load the questions</h3><p>Check your connection, then try again.</p><button class="btn" onclick="location.reload()">Try again</button></div>`; return; }
+  CH = meta.data.chapters;
+  META = meta.data.q.map(([id, ch, sec, marks, ar, off, cs, no]) => ({ id, ch, sec, marks, ar, off, cs, no }));
+  META.forEach(q => { BY[q.id] = q; });
+  SAVED = (Array.isArray(saved) ? saved : []).map(s => ({ ...s, items: (s.items || []).filter(it => BY[it.id]).map(it => (it.or && !BY[it.or] ? { id: it.id } : it)) }));
+  PREFS = prefs || {}; if (logo && logo.mode) LOGO = logo; USES = uses;
+  W.inst = PREFS.inst || ''; W.teacher = PREFS.teacher || '';
+  let d = null; try { d = JSON.parse(sessionStorage.getItem('cbse_draft') || 'null'); } catch (e) {}
+  if (d && d.items && d.items.length && d.items.every(it => BY[it.id])) { Object.assign(W, d); }
+  form();
+})();
+function saveDraft() { try { sessionStorage.setItem('cbse_draft', JSON.stringify(W)); } catch (e) {} }
+
+/* ---------------- the form ---------------- */
+const wanted = () => SECS.reduce((s, k) => s + (+W.counts[k] || 0) * SEC[k].marks, 0);
+function form() {
+  const board = W.kind === 'board', units = [...new Set(CH.map(c => c.unit))];
+  const n = s => new Set(META.filter(q => q.sec === s && inChs(q.ch) && (W.beyond || !q.off)).map(base)).size;
+  const offs = [...new Set(META.filter(q => q.off && (board || !W.chs.length || inChs(q.ch))).map(q => q.off))];
+  const preset = Object.keys(PRESET).find(m => SECS.every(s => +W.counts[s] === PRESET[m][0][s]));
+  app.innerHTML = INTRO + usesLine() + savedBox() + `
+    <div class="kinds" role="group" aria-label="Kind of paper">${Object.entries(KINDS).map(([k, [t, d]]) => `<button class="srcb ${W.kind === k ? 'on' : ''}" data-kind="${k}" aria-pressed="${W.kind === k}"><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div>
+    ${board ? `<div class="box"><h3>The board pattern</h3><p class="small">38 questions, 80 marks, 3 hours, in five sections, with the unit weightage of the CBSE syllabus:</p>
+      <div class="wt">${[['Relations and Functions', 8], ['Algebra', 10], ['Calculus', 35], ['Vectors and 3-D Geometry', 14], ['Linear Programming', 5], ['Probability', 8]].map(([u, m]) => `<span><b>${m}</b>${u}</span>`).join('')}</div></div>`
+    : `<div class="box"><h3>Chapters</h3>
+      <div class="chipbar"><span class="mini">${W.chs.length ? `${plural(W.chs.length, 'chapter')} chosen` : 'Choose at least one chapter'}</span>${W.chs.length ? '<button id="chClear">Clear</button>' : ''}</div>
+      ${units.map(u => `<div class="grp">${esc(u)}</div><div class="chips">${CH.filter(c => c.unit === u).map(c => `<button class="chip ${inChs(c.ch) ? 'on' : ''}" data-c="${c.ch}" aria-pressed="${inChs(c.ch)}">${esc(c.name)}</button>`).join('')}</div>`).join('')}</div>
+    <div class="box"><h3>Marks</h3>
+      <div class="seg" id="tot">${Object.keys(PRESET).map(m => `<button data-v="${m}" class="${preset === m ? 'on' : ''}">${m} marks</button>`).join('')}${preset ? '' : '<button class="on">My own mix</button>'}</div>
+      <div class="cnts">${SECS.map(s => `<label class="f">${SEC[s].name}<span class="pill2">${plural(SEC[s].marks, 'mark')} each${W.chs.length ? ` · ${n(s)} to choose from` : ''}</span><input class="i" type="number" min="0" max="${{ A: 40, B: 20, C: 20, D: 15, E: 6 }[s]}" data-n="${s}" value="${W.counts[s]}"></label>`).join('')}</div>
+      <p class="small dim" id="sum">${sumTxt()}</p></div>`}
+    <div class="box"><h3>Options</h3>
+      <label class="cb"><input type="checkbox" id="choice" ${W.choice ? 'checked' : ''}>Give internal choices (OR), as in the board paper</label>
+      ${SAVED.length ? `<label class="cb"><input type="checkbox" id="avoid" ${W.avoid ? 'checked' : ''}>Skip questions already in my saved papers</label>` : ''}
+      ${offs.length ? `<label class="cb"><input type="checkbox" id="beyond" ${W.beyond ? 'checked' : ''}>Also use questions beyond the current CBSE syllabus</label><p class="small dim offs">${offs.map(esc).join(' · ')}</p>` : ''}</div>
+    <div class="actions"><button class="btn" id="go">Make the paper</button>${W.items.length ? '<button class="btn ghost" id="back">Back to my paper</button>' : ''}</div>`;
+  const $ = s => app.querySelector(s), all = (s, f) => app.querySelectorAll(s).forEach(f);
+  all('[data-kind]', b => b.onclick = () => { W.kind = b.dataset.kind; form(); });
+  all('[data-c]', b => b.onclick = () => { const c = b.dataset.c; W.chs = inChs(c) ? W.chs.filter(x => x !== c) : CH.map(x => x.ch).filter(x => x === c || inChs(x)); const y = scrollY; form(); scrollTo(0, y); app.querySelector(`[data-c="${c}"]`).focus(); });
+  if ($('#chClear')) $('#chClear').onclick = () => { W.chs = []; form(); };
+  all('#tot [data-v]', b => b.onclick = () => { const [c, m] = PRESET[b.dataset.v]; W.counts = { ...c }; W.minutes = m; const y = scrollY; form(); scrollTo(0, y); });
+  all('[data-n]', i => i.oninput = () => { W.counts[i.dataset.n] = Math.min(+i.max, Math.max(0, Math.floor(+i.value) || 0)); W.minutes = Math.max(15, Math.round(wanted() * 2.25 / 15) * 15); $('#sum').textContent = sumTxt(); $('#tot').querySelectorAll('button').forEach(b => b.classList.toggle('on', SECS.every(s => PRESET[b.dataset.v] && PRESET[b.dataset.v][0][s] === +W.counts[s]))); });
+  for (const k of ['choice', 'avoid', 'beyond']) if ($('#' + k)) $('#' + k).onchange = e => { W[k] = e.target.checked; if (k === 'beyond') { const y = scrollY; form(); scrollTo(0, y); } };
+  $('#go').onclick = make; if ($('#back')) $('#back').onclick = async () => { if (await ensure(idsOf(W.items))) paper(true); };
+  wireSaved();
+}
+const sumTxt = () => `${wanted()} marks · ${SECS.reduce((s, k) => s + (+W.counts[k] || 0), 0)} questions · ${timeTxt(W.minutes)}`;
+async function make() {
+  const board = W.kind === 'board';
+  if (!board && !W.chs.length) return toast('Choose at least one chapter first.');
+  if (!board && !wanted()) return toast('Choose how many questions you want.');
+  const b = app.querySelector('#go'); b.disabled = true; b.textContent = 'Choosing the questions…';
+  const old = { items: W.items, id: W.id, skey: W.skey };
+  W.id = W.skey = null;
+  W.items = board ? makeBoard() : makeTest();
+  sortItems();
+  if (!await ensure(idsOf(W.items))) { Object.assign(W, old); b.disabled = false; b.textContent = 'Make the paper'; return; }
+  if (board) W.minutes = 180;
+  W.title = board ? 'Board Preparatory Test' : W.kind === 'periodic' ? 'Periodic Test' : 'Chapter Test: ' + W.chs.map(chName).join(', ');
+  const got = marksOf(W.items), want = board ? 80 : wanted();
+  W.short = got < want ? `These chapters have enough questions for ${got} marks, not ${want}. ${W.beyond ? 'Choose one more chapter for a longer paper.' : 'Choose one more chapter, or allow questions beyond the current syllabus.'}` : '';
+  saveDraft(); paper(true);
+}
+
+/* ---------------- saved papers ---------------- */
+function savedBox() {
+  if (!SAVED.length) return '';
+  return `<details class="box saved" ${SAVED.length < 4 ? 'open' : ''}><summary>My saved papers (${SAVED.length})</summary><ul>${SAVED.slice().sort((a, b) => b.at - a.at).map(s => `<li><span><b>${esc(s.title)}</b><br><span class="mini">${marksOf(s.items)} marks · ${s.items.length} questions · ${new Date(s.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span></span>
+    <span class="qtools"><button data-open="${s.id}">Open</button><button data-copy="${s.id}">Make a copy</button><button data-del="${s.id}">Delete</button></span></li>`).join('')}</ul></details>`;
+}
+function wireSaved() {
+  const on = (a, f) => app.querySelectorAll(`[data-${a}]`).forEach(b => b.onclick = () => f(SAVED.find(s => s.id === b.dataset[a]), b));
+  const load = async (s, copy) => {
+    if (!await ensure(idsOf(s.items))) return;
+    Object.assign(W, JSON.parse(JSON.stringify(s)), { short: '' });
+    if (copy) { W.id = W.skey = null; W.title = s.title + ' (copy)'; }
+    saveDraft(); paper(true);
+  };
+  on('open', s => load(s)); on('copy', s => load(s, true));
+  on('del', async (s, b) => {
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to delete'; setTimeout(() => { if (b.isConnected) { b.dataset.sure = ''; b.textContent = 'Delete'; } }, 3000); return; }
+    SAVED = SAVED.filter(x => x.id !== s.id); if (W.id === s.id) W.id = null;
+    await K.kvSet('teach_cbse_papers', SAVED); form();
+  });
+}
+async function save() {
+  W.id = W.id || W.skey || newId(); W.skey = W.id;
+  const { short, ...rest } = W;
+  SAVED = [...SAVED.filter(s => s.id !== W.id), { ...JSON.parse(JSON.stringify(rest)), at: Date.now() }].slice(-200);
+  saveDraft();
+  toast(await K.kvSet('teach_cbse_papers', SAVED) ? 'Paper saved. Find it on the first screen.' : 'Saved on this device only (couldn’t reach your account).');
+}
+
+/* ---------------- one question ---------------- */
+const optsHtml = o => `<ol class="opts c1${o.some(h => /<(table|img|div)\b|\\\[/.test(h)) ? ' fixed' : ''}">${o.map((h, j) => `<li><span class="ol">(${LET[j]})</span><span>${h}</span></li>`).join('')}</ol>`;
+/* The parts of a case study, 4 marks: three parts 1 + 1 + 2; four parts 1 + 1 + (1 + 1); five parts the same, with a choice in the last. */
+function partsHtml(ps) {
+  const row = (lab, p, m, more = '') => `<div class="sub"><span class="sn">${lab}</span><div class="sb"><span class="qmk">[${m}]</span>${p.q}${p.o ? optsHtml(p.o) : ''}${more}</div></div>`;
+  let h = row('(i)', ps[0], 1) + row('(ii)', ps[1], 1);
+  if (ps.length === 3) return h + row('(iii)', ps[2], 2);
+  h += row('(iii)(a)', ps[2], 1) + row('(iii)(b)', ps[3], 1);
+  return ps.length > 4 ? h + `<div class="orl">OR</div>` + row('(iii)(b)', ps[4], 1) : h;
+}
+const partLab = (n, i) => (i < 2 ? `(${ROM[i]})` : n === 3 ? '(iii)' : ['(iii)(a)', '(iii)(b)', 'OR (iii)(b)'][i - 2]);
+function qHtml(id) {
+  const r = FULL[id], q = BY[id];
+  return `<div class="stem">${r.stem}</div>${r.opts ? optsHtml(r.opts) : ''}${q.cs ? partsHtml(r.parts) : ''}`;
+}
+function ansHtml(id) {
+  const r = FULL[id], q = BY[id];
+  if (q.sec === 'A') return `(${LET[r.ans]})`;
+  if (q.cs) return r.parts.map((p, i) => `<span class="pa"><b>${partLab(r.parts.length, i)}</b> ${p.a === 'Proof' ? 'see the solution' : p.a}</span>`).join(' ');
+  return r.ansh === 'Proof' ? 'Proof: see the solution' : r.ansh;
+}
+
+/* ---------------- the paper on screen ---------------- */
+function paper(top) {
+  sortItems(); saveDraft();
+  const got = marksOf(W.items); let n = 0;
+  const weight = CH.map(c => [c, W.items.filter(it => BY[it.id].ch === c.ch).reduce((s, it) => s + BY[it.id].marks, 0)]).filter(x => x[1]);
+  const y = scrollY;
+  app.innerHTML = `<div class="crumbs"><a href="#" id="toForm">CBSE Paper Builder</a> ›</div>
+    <h1 id="ttl">${esc(W.title)}</h1>
+    <div class="statline"><span><b>${got}</b> marks</span><span><b>${W.items.length}</b> questions</span><span><b>${timeTxt(W.minutes)}</b></span></div>
+    ${usesLine()}${W.short ? `<div class="pace">${esc(W.short)}</div>` : ''}
+    <div class="box"><h3>On the paper</h3>
+      <label class="f">Title</label><input class="i" data-f="title" maxlength="120" value="${esc(W.title)}">
+      <div class="row"><div><label class="f">School or institute</label><input class="i" data-f="inst" maxlength="90" value="${esc(W.inst)}" placeholder="Your school’s name"></div><div><label class="f">Teacher</label><input class="i" data-f="teacher" maxlength="60" value="${esc(W.teacher)}"></div></div>
+      <div class="row3"><div><label class="f">Class and section</label><input class="i" data-f="cls" maxlength="20" value="${esc(W.cls)}"></div><div><label class="f">Date</label><input class="i" type="date" data-f="date" value="${esc(W.date)}"></div><div><label class="f">Time (minutes)</label><input class="i" type="number" min="5" max="300" data-f="minutes" value="${W.minutes}"></div></div>
+      ${logoBox()}
+      <label class="f">Sets <span class="pill2">the same questions in a different order in each section</span></label>
+      <div class="seg" id="sets">${[1, 2, 3].map(k => `<button data-v="${k}" class="${W.sets === k ? 'on' : ''}">${['One paper', 'Sets A and B', 'Sets A, B and C'][k - 1]}</button>`).join('')}</div>
+      <details class="wtd"><summary>Marks from each chapter</summary><div class="wt">${weight.map(([c, m]) => `<span><b>${m}</b>${esc(c.name)}</span>`).join('')}</div></details></div>
+    ${SECS.map(s => { const list = secItems(s); return `<div class="sec-h"><h3>Section ${s} · ${SEC[s].name}</h3><span>${list.length} × ${SEC[s].marks} = ${marksOf(list)} marks <button class="addq" data-add="${s}"><i class="ix-plus"></i>Add</button></span></div>
+      ${list.map(it => { n++; const q = BY[it.id]; return `<div class="q" data-q="${it.id}"><header><span><span class="qn">${n}.</span>${esc(chName(q.ch))}${q.ar ? ' · Assertion-Reason' : ''}${q.off ? ` · <span class="warn">Beyond the syllabus: ${esc(q.off)}</span>` : ''}</span><span class="qtools"><button data-act="swap">Swap</button><button data-act="choose">Choose</button>${q.sec !== 'A' && !q.cs ? (it.or ? '<button data-act="orswap">Swap the OR</button><button data-act="ordel">Remove the OR</button>' : '<button data-act="oradd">Add an OR</button>') : ''}<button data-act="del">Remove</button></span></header>
+        ${qHtml(it.id)}${it.or ? `<div class="orl">OR</div>${qHtml(it.or)}` : ''}
+        <details class="ha"><summary>Answer and solution</summary><div class="ans"><span>Answer</span>${ansHtml(it.id)}</div>${FULL[it.id].sol ? `<div class="hint"><span>Solution</span>${FULL[it.id].sol}</div>` : ''}${it.or ? `<div class="ans"><span>Answer to the OR question</span>${ansHtml(it.or)}</div><div class="hint"><span>Solution</span>${FULL[it.or].sol}</div>` : ''}</details></div>`; }).join('')}`; }).join('')}
+    <div class="sticky-actions actions"><button class="btn" id="pvbtn"><i class="ix-printer"></i>Preview and print</button><button class="btn ghost" id="save">Save</button><button class="btn ghost" id="again">Choose new questions</button></div>`;
+  scrollTo(0, top ? 0 : y);
+  const $ = s => app.querySelector(s);
+  $('#toForm').onclick = e => { e.preventDefault(); form(); scrollTo(0, 0); };
+  app.querySelectorAll('[data-f]').forEach(i => i.oninput = () => { const f = i.dataset.f; W[f] = f === 'minutes' ? Math.min(300, Math.max(5, +i.value || 5)) : i.value; if (f === 'title') $('#ttl').textContent = W.title; saveDraft(); });
+  app.querySelectorAll('[data-f="inst"],[data-f="teacher"]').forEach(i => i.onchange = () => { PREFS = { ...PREFS, inst: W.inst, teacher: W.teacher }; K.kvSet('teach_sheet_prefs', PREFS); });
+  app.querySelectorAll('#sets button').forEach(b => b.onclick = () => { W.sets = +b.dataset.v; app.querySelectorAll('#sets button').forEach(x => x.classList.toggle('on', x === b)); saveDraft(); });
+  app.querySelectorAll('[data-add]').forEach(b => b.onclick = () => picker(b.dataset.add, null, id => { W.items.push({ id }); changed(id); }));
+  app.querySelectorAll('.q [data-act]').forEach(b => b.onclick = () => act(b.closest('.q').dataset.q, b.dataset.act, b));
+  $('#pvbtn').onclick = preview; $('#save').onclick = save;
+  $('#again').onclick = async e => { e.target.disabled = true; const keep = { title: W.title, minutes: W.minutes, id: W.id, skey: W.skey, items: W.items };
+    W.items = W.kind === 'board' ? makeBoard() : makeTest();
+    if (!await ensure(idsOf(W.items))) { Object.assign(W, keep); e.target.disabled = false; return; }
+    if (USES && !paid()) W.id = W.skey = null;
+    paper(true); };
+  wireLogo(app); typeset(app);
+}
+function changed(id) { W.short = ''; paper(); const el = id && app.querySelector(`[data-q="${id}"]`); if (el) { el.classList.add('fresh'); el.scrollIntoView({ block: 'center' }); } }
+const testChs = () => (W.kind === 'board' || !W.chs.length ? CH.map(c => c.ch) : W.chs);
+async function act(id, a, btn) {
+  const it = W.items.find(x => x.id === id), q = BY[id], taken = new Set(idsOf(W.items));
+  if (a === 'del') { W.items = W.items.filter(x => x !== it); return changed(); }
+  if (a === 'ordel') { delete it.or; return changed(it.id); }
+  if (a === 'choose') return picker(q.sec, q, nid => { it.id = nid; changed(nid); });
+  /* Swap: another question of the same chapter and kind, one not shown before in this visit if possible */
+  const p = pool(q.sec, [q.ch], { ar: q.ar, taken }), fresh = p.filter(x => !FULL[x.id]);
+  if (!p.length) return toast(`No other ${SEC[q.sec].name.toLowerCase()} question is left in ${chName(q.ch)}. Try Choose.`);
+  const c = K.shuffle(fresh.length ? fresh : p)[0].id;
+  btn.disabled = true;
+  if (!await ensure([c])) { btn.disabled = false; return; }
+  if (a === 'swap') it.id = c; else it.or = c;
+  changed(it.id);
+}
+/* Choose a question by hand: one chapter at a time, eight at a time */
+function picker(sec, cur, done) {
+  const chs = testChs(), taken = new Set(idsOf(W.items)); if (cur) taken.delete(cur.id);
+  let ch = cur ? cur.ch : chs[0], shown = 8;
+  const el = modal(`<h3>${cur ? 'Choose another question' : `Add a question to Section ${sec}`}</h3>
+    <label class="f">Chapter</label><select class="i" id="pkCh">${chs.concat(cur && !chs.includes(cur.ch) ? [cur.ch] : []).map(c => `<option value="${c}" ${c === ch ? 'selected' : ''}>${esc(chName(c))}</option>`).join('')}</select>
+    <div id="pkL"></div><div class="actions"><button class="btn ghost" id="pkMore">Show more</button><button class="btn ghost" data-x>Close</button></div>`);
+  const draw = async () => {
+    const box = el.querySelector('#pkL'), more = el.querySelector('#pkMore');
+    const list = META.filter(q => q.sec === sec && q.ch === ch && (W.beyond || !q.off) && !taken.has(q.id) && (!cur || q.id !== cur.id)), part = list.slice(0, shown);
+    more.classList.toggle('hidden', list.length <= shown);
+    if (!part.length) { box.innerHTML = '<p class="dim" style="padding:14px 0">Every question of this kind in this chapter is already in your paper.</p>'; return; }
+    more.disabled = true;
+    if (!await ensure(part.map(q => q.id))) { if (!part.some(q => FULL[q.id])) return; }
+    more.disabled = false;
+    box.innerHTML = part.filter(q => FULL[q.id]).map(q => `<div class="q"><header><span>${q.ar ? 'Assertion-Reason' : plural(q.marks, 'mark')}${q.off ? ` · <span class="warn">Beyond the syllabus: ${esc(q.off)}</span>` : ''}</span><span class="qtools"><button data-use="${q.id}">${cur ? 'Use this' : 'Add this'}</button></span></header>${qHtml(q.id)}</div>`).join('');
+    box.querySelectorAll('[data-use]').forEach(b => b.onclick = () => { el.close(); done(b.dataset.use); });
+    typeset(box);
+  };
+  el.querySelector('#pkCh').onchange = e => { ch = e.target.value; shown = 8; draw(); };
+  el.querySelector('#pkMore').onclick = () => { shown += 8; draw(); };
+  draw();
+}
+
+/* ---------- logo on the paper (shared with the Worksheet Builder: user_kv teach_sheet_logo) ---------- */
+function logoBox() {
+  const m = LOGO.mode;
+  return `<label class="f">Logo on the paper</label>
+    <div class="seg" id="logoSeg">
+      <button data-v="mm" class="${m === 'mm' ? 'on' : ''}">Mathemission logo</button>
+      <button data-v="own" class="${m === 'own' ? 'on' : ''}">School logo</button>
+      <button data-v="none" class="${m === 'none' ? 'on' : ''}">No logo</button></div>
+    <div id="logoOwn" style="display:${m === 'own' ? 'flex' : 'none'};align-items:center;gap:12px;margin-top:8px">
+      <span style="width:120px;height:52px;background:#fff;border-radius:8px;display:grid;place-items:center;flex:none;overflow:hidden">${LOGO.img ? `<img src="${LOGO.img}" alt="" style="max-width:110px;max-height:46px">` : '<span class="small" style="color:#6b7799">No logo yet</span>'}</span>
+      <span><button class="btn ghost" id="logoUp" type="button">${LOGO.img ? 'Change logo' : 'Upload your logo'}</button>
+        <input type="file" id="logoFile" accept="image/*" hidden>
+        <p class="small dim" style="margin:4px 0 0">A JPG, PNG or a WhatsApp photo of your letterhead logo is fine. White edges are trimmed and it is made small for printing.</p></span></div>`;
+}
+function wireLogo(root) {
+  root.querySelectorAll('#logoSeg button').forEach(b => b.onclick = async () => {
+    const v = b.dataset.v;
+    LOGO.mode = v; root.querySelectorAll('#logoSeg button').forEach(x => x.classList.toggle('on', x === b));
+    const own = root.querySelector('#logoOwn'); own.style.display = v === 'own' ? 'flex' : 'none';
+    if (v === 'own' && !LOGO.img) return root.querySelector('#logoFile').click();
+    await saveLogo();
+  });
+  const f = root.querySelector('#logoFile'), up = root.querySelector('#logoUp');
+  if (up) up.onclick = () => f.click();
+  if (f) f.onchange = async () => {
+    const file = f.files && f.files[0]; if (!file) return;
+    if (!/^image\//.test(file.type)) return toast('Please choose an image (JPG or PNG).');
+    try { LOGO.img = await shrinkLogo(file); LOGO.mode = 'own'; } catch (e) { return toast('Couldn’t read that image. Try a JPG or PNG.'); }
+    await saveLogo();
+    const box = document.createElement('div'); box.innerHTML = logoBox();
+    const seg = root.querySelector('#logoSeg'); seg.previousElementSibling.remove(); root.querySelector('#logoOwn').remove();
+    seg.replaceWith(...box.childNodes); wireLogo(root);
+  };
+}
+async function saveLogo() { toast(await K.kvSet('teach_sheet_logo', LOGO) ? 'Logo saved to your account.' : 'Logo saved on this device only (couldn’t reach your account).'); }
+/* Trim white / transparent edges, then shrink to at most 480 × 200 px. PNG keeps transparency; photos become JPEG. */
+function shrinkLogo(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('bad image')); };
+    im.onload = () => {
+      URL.revokeObjectURL(url);
+      const s0 = Math.min(1, 1600 / Math.max(im.width, im.height));
+      const c = document.createElement('canvas'); c.width = Math.round(im.width * s0); c.height = Math.round(im.height * s0);
+      const x = c.getContext('2d'); x.drawImage(im, 0, 0, c.width, c.height);
+      const d = x.getImageData(0, 0, c.width, c.height).data;
+      let alpha = false, t = c.height, b = -1, l = c.width, r = -1;
+      for (let y = 0; y < c.height; y++) for (let xx = 0; xx < c.width; xx++) {
+        const i = (y * c.width + xx) * 4, a = d[i + 3];
+        if (a < 250) alpha = true;
+        if (a > 16 && !(d[i] > 238 && d[i + 1] > 238 && d[i + 2] > 238)) { if (y < t) t = y; if (y > b) b = y; if (xx < l) l = xx; if (xx > r) r = xx; }
+      }
+      if (b < 0) { t = 0; l = 0; b = c.height - 1; r = c.width - 1; }
+      const pad = Math.round(Math.max(r - l, b - t) * 0.02);
+      l = Math.max(0, l - pad); t = Math.max(0, t - pad); r = Math.min(c.width - 1, r + pad); b = Math.min(c.height - 1, b + pad);
+      const w = r - l + 1, h = b - t + 1, s1 = Math.min(1, 480 / w, 200 / h);
+      const o = document.createElement('canvas'); o.width = Math.max(1, Math.round(w * s1)); o.height = Math.max(1, Math.round(h * s1));
+      const ox = o.getContext('2d');
+      if (!alpha) { ox.fillStyle = '#fff'; ox.fillRect(0, 0, o.width, o.height); }
+      ox.imageSmoothingQuality = 'high'; ox.drawImage(c, l, t, w, h, 0, 0, o.width, o.height);
+      res(alpha ? o.toDataURL('image/png') : o.toDataURL('image/jpeg', 0.88));
+    };
+    im.src = url;
+  });
+}
+
+/* ---------------- the printed paper ---------------- */
+function setOrder(k) {
+  if (!k) return W.items.slice();
+  const r = K.rng((W.id || W.skey || W.title) + '|set' + k);
+  return SECS.flatMap(s => { const l = secItems(s); return [...K.shuffle(l.filter(it => !BY[it.id].ar), r), ...K.shuffle(l.filter(it => BY[it.id].ar), r)]; });
+}
+function masthead(sub, setLabel) {
+  const m = LOGO.mode, img = m === 'mm' ? '<img src="/logo-m-96.png" alt="">' : m === 'own' && LOGO.img ? `<img class="own" src="${LOGO.img}" alt="">` : '';
+  return `<div class="mast${img ? '' : ' nologo'}">${img}<div class="who"><div class="inst">${esc(W.inst || (m === 'mm' ? 'Mathemission' : W.teacher || ''))}</div><div class="sub">${esc(sub)}</div></div>${setLabel ? `<div class="setb">SET<b>${setLabel}</b></div>` : ''}</div>`;
+}
+const dateTxt = () => { try { return W.date ? new Date(W.date + 'T00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; } catch (e) { return ''; } };
+const has2 = l => l.filter(it => it.or || (BY[it.id].cs && FULL[it.id].parts.length > 4)).length;
+function instructions(secs) {
+  const range = (a, b) => (a === b ? `Question ${a}` : `Questions ${a} to ${b}`);
+  const lines = [`This question paper contains ${W.items.length} questions${secs.length > 1 ? ` in ${['', '', 'two', 'three', 'four', 'five'][secs.length]} sections` : ''}. All questions are compulsory.`];
+  let n = 0;
+  secs.forEach(([s, l]) => {
+    const ar = l.filter(it => BY[it.id].ar).length, a = n + 1, b = n + l.length; n = b;
+    lines.push(ar && ar < l.length ? `<b>Section ${s}:</b> ${range(a, b - ar)}: ${SEC[s].type}; ${range(b - ar + 1, b)}: Assertion-Reason based, 1 mark each.` : `<b>Section ${s}:</b> ${range(a, b)}: ${ar ? 'Assertion-Reason based questions' : SEC[s].type}, ${plural(SEC[s].marks, 'mark')} each.`);
+  });
+  const ch = secs.filter(([, l]) => has2(l)).map(([s, l]) => (s === 'E' ? `in one part of ${plural(has2(l), 'question')} in Section E` : `in ${plural(has2(l), 'question')} in Section ${s}`));
+  if (ch.length) lines.push(`There is no overall choice. An internal choice is given ${ch.length > 1 ? ch.slice(0, -1).join(', ') + ' and ' + ch[ch.length - 1] : ch[0]}.`);
+  lines.push('Use of a calculator is not allowed. Take π = 22/7 wherever required, if not stated.');
+  return `<div class="ins"><h5>General instructions</h5><ol>${lines.map(l => `<li>${l}</li>`).join('')}</ol></div>`;
+}
+const secsOf = order => SECS.map(s => [s, secItems(s, order)]).filter(x => x[1].length);
+function setHtml(k) {
+  const secs = secsOf(setOrder(k)); let n = 0;
+  return `<section class="set" data-part="paper">${masthead(['Mathematics (041)', W.teacher].filter(Boolean).join(' · '), W.sets > 1 ? LET[k] : '')}
+    <div class="title">${esc(W.title)}</div>
+    <div class="facts"><div><small>Class</small>${esc(W.cls) || '&nbsp;'}</div><div><small>Date</small>${dateTxt() || '&nbsp;'}</div><div><small>Time allowed</small>${timeTxt(W.minutes)}</div><div><small>Maximum marks</small>${marksOf(W.items)}</div></div>
+    <div class="cand"><span>Name</span><span>Roll no.</span><span>Marks</span></div>
+    ${instructions(secs)}
+    ${secs.map(([s, l]) => { let ar = false; return `<div class="secbar"><span class="tag">Section ${s}</span><span class="nm">${SEC[s].name}</span><span class="ln"></span><span class="mk">${l.length} × ${SEC[s].marks} = ${marksOf(l)} marks</span></div>
+      ${l.map(it => { n++; const q = BY[it.id]; let head = ''; if (q.ar && !ar) { ar = true; head = `<div class="psg"><div class="psgh">Assertion-Reason based questions</div><div class="stem">${AR_TEXT}</div><ol class="opts c1 fixed">${AR_OPTS.map((o, j) => `<li><span class="ol">(${LET[j]})</span><span>${o}</span></li>`).join('')}</ol></div>`; }
+        return `${head}<div class="pq${q.cs ? ' case' : ''}"><span class="n">${n}</span><div class="b"><span class="qmk">[${q.marks}]</span>${qHtml(it.id)}${it.or ? `<div class="orl">OR</div>${qHtml(it.or)}` : ''}</div></div>`; }).join('')}`; }).join('')}
+    <div class="end">— END —</div><div class="from">Questions from ${BOOK}, Mathemission</div></section>`;
+}
+function keyHtml() {
+  return `<section class="set" data-part="key">${masthead('Answer key', '')}<div class="title">${esc(W.title)}</div>${Array.from({ length: W.sets }, (_, k) => {
+    const o = setOrder(k), a = secItems('A', o), rest = o.slice(a.length);
+    return `${W.sets > 1 ? `<div class="keyset">Set ${LET[k]}</div>` : ''}${a.length ? `<div class="keygrid k5">${a.map((it, i) => `<div><b>${i + 1}</b><span>${ansHtml(it.id)}</span></div>`).join('')}</div>` : ''}
+      ${rest.map((it, i) => `<div class="kl"><b>${a.length + i + 1}</b><div>${ansHtml(it.id)}${it.or ? `<div class="kor"><b>OR</b> ${ansHtml(it.or)}</div>` : ''}</div></div>`).join('')}`; }).join('')}</section>`;
+}
+function solsHtml() {
+  const others = Array.from({ length: W.sets - 1 }, (_, k) => [LET[k + 1], setOrder(k + 1)]);
+  const oth = it => others.map(([L, o]) => `<span class="oth">Set ${L}: ${o.findIndex(x => x.id === it.id) + 1}</span>`).join('');
+  const one = (id, lab) => `<div class="solb">${lab ? `<div class="lb">${lab}</div>` : ''}${FULL[id].sol || (BY[id].sec === 'A' ? '' : ansHtml(id))}</div>`;
+  return `<section class="set" data-part="sols">${masthead('Solutions', '')}<div class="title">${esc(W.title)}${W.sets > 1 ? ' · in Set A order' : ''}</div>
+    ${secsOf(W.items).map(([s, l]) => `<div class="secbar"><span class="tag">Section ${s}</span><span class="ln"></span></div>${l.map(it => { const n = W.items.indexOf(it) + 1, q = BY[it.id];
+      return `<div class="sol${q.cs ? ' case' : s === 'A' ? ' sa' : ''}"><div class="hd"><span class="pq" style="margin:0"><span class="n">${n}</span></span>${q.cs ? '' : `<span class="chip">${/^Proof/.test(ansHtml(it.id)) ? 'Proof' : 'Answer ' + ansHtml(it.id)}</span>`}${s === 'A' ? '' : oth(it)}</div>
+        ${q.cs ? `<div class="kcs">${ansHtml(it.id)}</div>` : ''}${one(it.id, '')}${it.or ? `<div class="lb">OR</div><div class="hd"><span class="chip">${/^Proof/.test(ansHtml(it.or)) ? 'Proof' : 'Answer ' + ansHtml(it.or)}</span></div>${one(it.or, '')}` : ''}${s === 'A' ? oth(it) : ''}</div>`; }).join('')}`).join('')}</section>`;
+}
+/* Page footer and numbers go in the page margins (Chrome / Edge print them on every page). */
+function pageStyle() {
+  const foot = paid() ? [W.inst, W.teacher].filter(Boolean).join(' · ') : 'Made with Mathemission Teach · teach.mathemission.in';
+  const css = s => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[\n<]/g, ' ') + '"';
+  document.getElementById('pagestyle').textContent = `@media print{@page{
+    @bottom-left{content:${css(foot)};font:8pt Inter,sans-serif;color:#6b7799}
+    @bottom-right{content:"Page " counter(page) " of " counter(pages);font:8pt Inter,sans-serif;color:#6b7799}}}`;
+}
+/* Options: measured after the maths is drawn. 4 across if every option fits a quarter of the line,
+   2 across if it fits half, otherwise one per line. */
+function layoutOpts(el) {
+  el.querySelectorAll('ol.opts:not(.fixed)').forEach(ol => {
+    ol.className = 'opts c1';
+    const room = ol.clientWidth, gap = 6 * 3.78;
+    const w = Math.max(...[...ol.querySelectorAll('li')].map(li => {
+      const r = document.createRange(); r.selectNodeContents(li.lastElementChild);
+      return li.firstElementChild.getBoundingClientRect().width + r.getBoundingClientRect().width;
+    }));
+    ol.className = 'opts ' + (w <= (room - 3 * gap) / 4 ? 'c4' : w <= (room - gap) / 2 ? 'c2' : 'c1');
+  });
+}
+/* Maths wider than its column is scaled down to fit (MathJax doesn't break lines). */
+function fitMaths(el) {
+  el.querySelectorAll('mjx-container').forEach(m => {
+    m.style.zoom = '';
+    const box = m.parentElement.closest('.b,.sol,.stem,li,div');
+    const room = box ? box.clientWidth : 0, w = m.getBoundingClientRect().width;
+    if (room && w > room + 1) m.style.zoom = Math.max(0.55, (room - 2) / w).toFixed(3);
+  });
+}
+const PARTS = [['paper', 'Question paper'], ['key', 'Answer key'], ['sols', 'Solutions']];
+async function preview() {
+  if (!W.items.length) return toast('Add at least one question first.');
+  const b = app.querySelector('#pvbtn'), was = b.innerHTML; b.disabled = true; b.textContent = 'Preparing…';
+  try {
+    const el = document.getElementById('sheet');
+    el.innerHTML = Array.from({ length: W.sets }, (_, k) => setHtml(k)).join('') + keyHtml() + solsHtml();
+    pageStyle();
+    const pv = document.createElement('div'); pv.id = 'pvwrap';
+    pv.innerHTML = `<div class="pbar"><div class="seg" id="pvTabs" role="group" aria-label="What to print">${PARTS.map(([k, t]) => `<button data-p="${k}">${t}</button>`).join('')}</div><button class="btn" id="pvPrint"><i class="ix-printer"></i>Print or save as PDF</button><button class="btn ghost" id="pvClose">Close</button></div>`;
+    document.body.appendChild(pv); pv.appendChild(el);
+    document.body.style.overflow = 'hidden';
+    await Promise.all([typeset(el), document.fonts ? document.fonts.ready : null]);
+    await Promise.all([...el.querySelectorAll('img')].map(i => (i.complete ? null : new Promise(r => { i.onload = i.onerror = r; }))));
+    layoutOpts(el); fitMaths(el);
+    let part = 'paper';
+    const show = p => { part = p; pv.querySelectorAll('[data-p]').forEach(x => x.classList.toggle('on', x.dataset.p === p)); el.querySelectorAll('.set').forEach(s => s.classList.toggle('off', s.dataset.part !== p)); pv.scrollTop = 0; };
+    pv.querySelectorAll('[data-p]').forEach(x => x.onclick = () => show(x.dataset.p)); show('paper');
+    const key = e => { if (e.key === 'Escape' && !document.querySelector('.pick-sheet')) close(); };
+    const close = () => { document.removeEventListener('keydown', key); document.body.style.overflow = ''; el.innerHTML = ''; document.body.appendChild(el); pv.remove(); };
+    document.addEventListener('keydown', key);
+    pv.querySelector('#pvClose').onclick = close;
+    pv.querySelector('#pvPrint').onclick = async () => {
+      if (!await sheetGate()) return;
+      const t = document.title;
+      document.title = [W.title, part === 'key' ? 'Answer key' : part === 'sols' ? 'Solutions' : ''].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]/g, '-');
+      window.print(); document.title = t;
+    };
+  } catch (e) { toast('Couldn’t prepare the paper: ' + e.message); }
+  b.disabled = false; b.innerHTML = was;
+}
+})();
+</script>
+</body>
+</html>

@@ -72,7 +72,7 @@ const typeset = el => (tq = tq.then(async () => {
 const S = { user: null, plan: 'free', admin: false };
 const pro = () => S.admin || S.plan === 'pro';
 
-const PAGES = [['/my/', 'My Questions'], ['/worksheet/', 'Worksheet Builder'], ['/trends/', 'PYQ Trends'], ['/problem/', 'Weekly Problem']];
+const PAGES = [['/my/', 'My Questions'], ['/worksheet/', 'Worksheet Builder'], ['/cbse/', 'CBSE Papers'], ['/trends/', 'PYQ Trends'], ['/problem/', 'Weekly Problem']];
 function chrome(sub) {
   const here = location.pathname.replace(/index\.html$/, '');
   document.getElementById('nav').innerHTML = PAGES.map(([h, t]) => `<a href="${h}" class="${here === h ? 'on' : ''}">${t}</a>`).join('');
@@ -83,11 +83,11 @@ function chrome(sub) {
 async function boot(app, intro, opts = {}) {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) {
-    /* opts.guest (Worksheet Builder, My Questions; 20 Dec 2026): start at once as a guest, no sign-up (Supabase anonymous user,
+    /* opts.guest (Worksheet Builder, My Questions, CBSE Paper Builder; 20 Dec 2026): start at once as a guest, no sign-up (Supabase anonymous user,
      * as the Teach free trial does). 3 worksheets free (migration 79); adding an email later keeps everything. */
     app.innerHTML = opts.guest
-      ? `${intro}<div class="lock"><h3>Make a worksheet in your name</h3><p>Type your questions, paste screenshots, or pick from thousands of JEE questions. Print it, or save it as a PDF, with an answer key.</p>
-         <p class="small dim">Your first 3 worksheets are free, with everything open. No sign-up, no card.</p>
+      ? `${intro}<div class="lock"><h3>${opts.title || 'Make a worksheet in your name'}</h3><p>${opts.text || 'Type your questions, paste screenshots, or pick from thousands of JEE questions. Print it, or save it as a PDF, with an answer key.'}</p>
+         <p class="small dim">${opts.free || 'Your first 3 worksheets are free, with everything open. No sign-up, no card.'}</p>
          <div class="actions" style="justify-content:center"><button class="btn" id="kGuest">Start now</button><a class="btn ghost" href="/">I have an account: sign in</a></div></div>`
       : `${intro}<div class="lock"><h3>Sign in first</h3><p>Open Mathemission Teach, sign in, then come back here.</p><a class="btn" href="/">Open Teach</a></div>`;
     const g = app.querySelector('#kGuest');

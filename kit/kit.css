@@ -128,3 +128,6 @@ input[type=checkbox]{accent-color:#2f6fe4;width:16px;height:16px;vertical-align:
 .shot-q img{display:block;max-width:100%;height:auto;background:#fff;border-radius:6px;margin:6px 0 10px}
 .shot-q .seg{margin:4px 0 8px}
 .shot-edit{margin-top:6px;border-top:1px dashed var(--line);padding-top:8px}.shot-edit .row{display:flex;margin:4px 0}.shot-pv{margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+/* tablets: the page links stay on one line and scroll sideways (25 Dec 2026, five links now) */
+@media(max-width:1000px){.top .nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0}.top .nav::-webkit-scrollbar{display:none}.nav a,.brand,.plan{white-space:nowrap}.brand,.plan{flex:none}}
+@media(max-width:640px){.brand{flex:0 1 auto}}
