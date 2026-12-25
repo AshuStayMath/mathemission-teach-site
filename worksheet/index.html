@@ -334,7 +334,7 @@ function phoneGate() {
   if (h.get('chapter')) W.chapters = [+h.get('chapter')];
   if (h.get('set')) { if (await fromSet(h.get('set'))) return; }
   if (h.get('my')) { if (fromMine(h.get('my').split(','))) return; }
-  if (h.has('resume')) { if (resumeDraft(h.get('add'))) return; }
+  if (h.has('resume')) { if (resumeDraft(h.get('add'), h.has('last'))) return; }
   if (h.has('dpp')) { dppStart(h); return; }
   if (h.has('blank')) { history.replaceState(null, '', location.pathname); W.items = []; W.id = W.skey = null; W.title = 'My worksheet'; W.minutes = 0; sheet(); return; }   // Quick Sheet (/sheet/)
   form();
@@ -352,8 +352,13 @@ function fromMine(ids) {
 }
 /* The sheet being built is kept for this browser tab, so "Write a new question" can come back to it. */
 function saveDraft() { try { sessionStorage.setItem('ws_draft', JSON.stringify(W)); } catch (e) {} }
-function resumeDraft(addId) {
-  let d = null; try { d = JSON.parse(sessionStorage.getItem('ws_draft') || 'null'); } catch (e) {}
+/* Home's "Continue worksheet" (25 Dec 2026): the last sheet on this device, with its first questions as plain text for the picture */
+function rememberSheet() {
+  const text = h => { const t = (new DOMParser().parseFromString(h || '', 'text/html').body.textContent || '').replace(/\s+/g, ' ').trim(); return t.length > 420 ? '' : t; };
+  try { if (W.items.length) localStorage.setItem('mt_ws_last', JSON.stringify({ at: Date.now(), title: W.title || 'My worksheet', n: W.items.length, qs: W.items.slice(0, 5).map(id => text((qOf(id) || {}).stem_html)).filter(Boolean).slice(0, 3), W })); } catch (e) {}
+}
+function resumeDraft(addId, last) {
+  let d = null; try { d = last ? (JSON.parse(localStorage.getItem('mt_ws_last') || 'null') || {}).W : JSON.parse(sessionStorage.getItem('ws_draft') || 'null'); } catch (e) {}
   history.replaceState(null, '', location.pathname);
   if (!d) return false;
   Object.assign(W, d);
@@ -802,7 +807,7 @@ async function sheet() {
   try { await ensureFull(W.items); } catch (e) { app.innerHTML = `<div class="lock"><h3>Couldn’t load the questions</h3><p>${esc(e.message)}</p></div>`; return; }
   W.items = W.items.filter(id => FULL[id]);
   if (!W.minutes && W.items.length) W.minutes = autoMinutes();
-  saveDraft(); dppSync();
+  saveDraft(); rememberSheet(); dppSync();
   let n = 0;
   const secs = sections(W.items);
   const proTag = K.pro() ? '' : '<span class="lockt">Pro</span>';
@@ -850,6 +855,7 @@ async function sheet() {
     W.date = $('#date').value; W.minutes = Math.max(5, +$('#min').value || W.minutes);
     W.marking = $('#marking').checked; W.key = $('#key').checked; W.cols = $('#cols').checked; W.sols = K.pro() && $('#sols').checked;
     W.showSrc = $('#showSrc').checked; W.answerBoxes = $('#boxes').checked;
+    rememberSheet();
   };
   app.querySelectorAll('input').forEach(i => i.addEventListener('change', keep));
   $('#edit').onclick = $('#edit2').onclick = e => { e.preventDefault(); keep(); form(); };
