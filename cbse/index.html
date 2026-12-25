@@ -17,7 +17,7 @@
 <script src="/kit/kit.js?v=11"></script>
 <style>
 /* Worksheet or DPP switch */
-.modesw{margin:4px 0 14px}.modesw button,.modesw a{padding:9px 16px;font-size:14.5px;font-weight:600}.modesw a{border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);text-decoration:none}
+.modesw{margin:10px 0 14px}.modesw button,.modesw a{padding:9px 16px;font-size:14.5px;font-weight:600}.modesw a{border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);text-decoration:none}
 /* ---------- builder (screen) ---------- */
 .sec-h{display:flex;justify-content:space-between;align-items:baseline;margin:20px 0 4px;padding-bottom:4px;border-bottom:1px solid var(--line)}
 .sec-h h3{font-size:16px}.sec-h span{font-size:12px;color:var(--muted)}
@@ -131,7 +131,7 @@
 .q ol.opts{list-style:none;padding-left:2px}.q ol.opts li{display:flex;gap:7px;margin:3px 0}.ol{flex:none;color:var(--muted)}
 .orl{text-align:center;font-weight:700;letter-spacing:.12em;font-size:13px;color:var(--cyan);margin:8px 0}
 .sub{display:flex;gap:8px;margin:8px 0}.sub .sn{flex:none;min-width:50px;font-weight:600}.sub .sb{flex:1;min-width:0}
-ol.rom{list-style:lower-roman}.stem ol.dot{list-style:disc}
+ol.rom{list-style:lower-roman}ol.alp{list-style:lower-alpha}ol.Alp{list-style:upper-alpha}.clsw{margin:2px 0 10px}.clsw button{font-size:15.5px;font-weight:700;padding:9px 20px}.stem ol.dot{list-style:disc}
 .cpic{text-align:center;margin:8px 0}.cpic img{max-width:100%;background:#fff;border-radius:6px}.ctr table,table.ctab{margin-left:auto;margin-right:auto}.ctab td,.ctab th{min-width:0;border:1px solid var(--line);padding:4px 10px}
 .fa{font-weight:600}.pr{display:block;margin-top:6px;font-size:.92em;opacity:.85}.pa{margin-right:14px;display:inline-block}
 .ans .pa,.ans .pa b,.hint .fa,.hint .pr{display:inline-block;font-size:inherit;letter-spacing:0;text-transform:none;color:inherit;margin-bottom:0}.hint .pr{display:block;margin-top:6px;font-size:.92em}
@@ -148,7 +148,7 @@ ol.rom{list-style:lower-roman}.stem ol.dot{list-style:disc}
 #sheet .sub .qmk{color:#5a6788}
 #sheet .cpic{margin:2mm 0;text-align:center}#sheet .cpic img{max-height:58mm;width:auto!important;border-radius:0}
 #sheet .ctab{margin:1.5mm auto}#sheet .psg .opts{margin-top:1.5mm;gap:.6mm}
-#sheet .from{text-align:center;font:500 7.4pt Inter,sans-serif;color:#7a86a6;margin-top:1.6mm}
+#sheet .end{break-before:avoid;break-inside:avoid;margin-top:4mm}#sheet .from{font:500 7.4pt Inter,sans-serif;letter-spacing:0;color:#7a86a6;margin-left:3mm}#sheet .sol.case .hd{break-after:avoid}
 #sheet .keygrid.k5{grid-template-columns:repeat(5,1fr);margin-bottom:3mm}
 #sheet .kl{display:flex;gap:3mm;padding:1.8mm 0;border-bottom:1px solid var(--rule);break-inside:avoid;align-items:baseline}#sheet .kl>b{flex:none;width:7mm;text-align:right;font:700 9.6pt Inter,sans-serif;color:var(--blue)}#sheet .kl>div{flex:1;min-width:0}
 #sheet .kl ol,#sheet .chip ol,#sheet .solb ol{padding-left:6mm;margin:0}
@@ -187,12 +187,11 @@ html:not([data-theme=light]) input[type=date]{color-scheme:dark}
 <script>
 (() => {
 'use strict';
-/* CBSE Paper Builder (AK, 25 Dec 2026): chapter tests, periodic tests and full 80-mark papers for Class 12, in the CBSE pattern,
- * from the Learning Progress Assessments of Mathactive XII. The questions are read through cbse_meta() / cbse_read()
+/* CBSE Paper Builder (AK, 25 Dec 2026): chapter tests, periodic tests and full 80-mark papers for Class 11 and Class 12, in the
+ * CBSE pattern, from the Learning Progress Assessments of Mathactive XI and XII. The questions are read through cbse_meta() / cbse_read()
  * (lecturing-notes migration 81); the first 3 sheets are free (migration 79), any Teach plan is unlimited. */
 const K = window.MMK, { esc, toast, typeset } = K;
 const app = document.getElementById('app');
-const CLASS = 12, BOOK = 'Mathactive XII';
 K.chrome('CBSE Paper Builder');
 
 const SEC = {
@@ -208,22 +207,38 @@ const PRESET = {
   20: [{ A: 5, B: 2, C: 2, D: 1, E: 0 }, 45], 30: [{ A: 6, B: 3, C: 3, D: 1, E: 1 }, 60], 40: [{ A: 10, B: 3, C: 5, D: 1, E: 1 }, 90],
   50: [{ A: 12, B: 4, C: 4, D: 2, E: 2 }, 120], 80: [{ A: 20, B: 5, C: 6, D: 4, E: 3 }, 180],
 };
-/* Two blueprints for the full paper. Each gives the unit weightage of the CBSE syllabus: Relations and Functions 8, Algebra 10,
- * Calculus 35, Vectors and 3-D 14, Linear Programming 5, Probability 8. 'a|b' = either chapter. */
-const BLUEPRINT = [
-  { A: '01 02 03 03 03 04 04 05 06 07A 07B 08 09 10 10 10 11 12 12 13', B: '02 05 06 07B 10', C: '07A 07B|05 09 10 12 13', D: '04 11 08|07A 07B|06', E: '01 13 06|05|08' },
-  { A: '01|02 03 03 03 04 10 10 10 11 12 12 13 05 05 06 07A 07A 07B 08 09', B: '02 03|04 10 05|06 07B|07A', C: '07A 07B|05 09 10 12 13', D: '01 11 08|07A 07B|09|06', E: '03|04 13 06|05|08' },
-];
+/* What differs from class to class. weights: the unit weightage of the CBSE syllabus (2026-27). blueprint: two patterns for the full
+ * paper, each giving exactly those weights; 'a|b' = either chapter. */
+const CLASSES = {
+  11: {
+    cls: 'XI', book: 'Mathactive XI',
+    full: ['Annual Examination', 'Whole syllabus, 80 marks, 3 hours, the CBSE pattern'],
+    weights: [['Sets and Functions', 23], ['Algebra', 25], ['Coordinate Geometry', 12], ['Calculus', 8], ['Statistics and Probability', 12]],
+    blueprint: [
+      { A: '01 01|02 02 02 03 03 03 04 04|05 05 06 07 08 09 10 11 12 12 12 13|14', B: '01|02 03 04|05 06|07 11', C: '01|02 05|07 06|08 10 13 14', D: '03 04|08 12 13|14', E: '01|02 05|06|07 09|10' },
+      { A: '01 02 03 03 04 05 06 07 08 04|08 09 09|10 10 11 12 12 12 13 14 13|14', B: '01 02|03 04|05 07|08 12', C: '02 03 04|06 05|08 10|11 12', D: '02|03 06|07|08 09 13', E: '01|02 05|06|08 14' },
+    ],
+  },
+  12: {
+    cls: 'XII', book: 'Mathactive XII',
+    full: ['Board Preparatory Test (BPT)', 'Whole syllabus, 80 marks, 3 hours, the board pattern'],
+    weights: [['Relations and Functions', 8], ['Algebra', 10], ['Calculus', 35], ['Vectors and 3-D Geometry', 14], ['Linear Programming', 5], ['Probability', 8]],
+    blueprint: [
+      { A: '01 02 03 03 03 04 04 05 06 07A 07B 08 09 10 10 10 11 12 12 13', B: '02 05 06 07B 10', C: '07A 07B|05 09 10 12 13', D: '04 11 08|07A 07B|06', E: '01 13 06|05|08' },
+      { A: '01|02 03 03 03 04 10 10 10 11 12 12 13 05 05 06 07A 07A 07B 08 09', B: '02 03|04 10 05|06 07B|07A', C: '07A 07B|05 09 10 12 13', D: '01 11 08|07A 07B|09|06', E: '03|04 13 06|05|08' },
+    ],
+    noAR: '10',
+  },
+};
 const KINDS = {
   chapter: ['Chapter test', 'One chapter, or two taught together'],
   periodic: ['Periodic test', 'The chapters covered this term'],
-  board: ['Board Preparatory Test (BPT)', 'Whole syllabus, 80 marks, 3 hours, the board pattern'],
 };
 const AR_TEXT = 'In the following questions, a statement of Assertion (A) is followed by a statement of Reason (R). Choose the correct answer out of the following choices.';
 const AR_OPTS = ['Both A and R are true and R is the correct explanation of A.', 'Both A and R are true but R is not the correct explanation of A.', 'A is true but R is false.', 'A is false but R is true.'];
 const LET = 'ABCD', ROM = ['i', 'ii', 'iii', 'iv', 'v'];
 
-let CH = [], META = [], BY = {}, FULL = {}, SAVED = [], PREFS = {}, USES = null, LOGO = { mode: 'mm', img: '' };
+let CLS = 12, ALL = {}, CH = [], META = [], BY = {}, FULL = {}, SAVED = [], ASIDE = [], PREFS = {}, USES = null, LOGO = { mode: 'mm', img: '' };
 const W = {
   id: null, skey: null, kind: 'chapter', chs: [], total: 40, counts: { ...PRESET[40][0] }, minutes: 90, choice: true, beyond: false, avoid: true,
   title: '', inst: '', teacher: '', cls: 'XII', date: '', sets: 1, key: true, sols: true, items: [],   // items: { id, or } in paper order
@@ -282,7 +297,7 @@ function makeTest() {
   return out;
 }
 function makeBoard() {
-  const skip = W.avoid ? usedElsewhere() : new Set(), taken = new Set(), bp = BLUEPRINT[Math.floor(Math.random() * 2)], sec = {};
+  const skip = W.avoid ? usedElsewhere() : new Set(), taken = new Set(), { blueprint, noAR } = CLASSES[CLS], bp = blueprint[Math.floor(Math.random() * blueprint.length)], sec = {};
   const one = (s, cell, ar) => {
     const chs = K.shuffle(cell.split('|'));
     for (const sk of [skip, new Set()]) for (const c of chs) {
@@ -293,7 +308,7 @@ function makeBoard() {
   };
   for (const s of ['D', 'E', 'C', 'B']) sec[s] = K.shuffle(bp[s].split(' ')).map(c => one(s, c, false)).filter(Boolean);
   const cells = K.shuffle(bp.A.split(' ')), arCells = [];
-  for (const c of cells) if (arCells.length < 2 && c !== '10' && !arCells.includes(c) && !c.includes('|')) arCells.push(c);
+  for (const c of cells) if (arCells.length < 2 && c !== noAR && !arCells.includes(c) && !c.includes('|')) arCells.push(c);
   const rest = cells.slice(); arCells.forEach(c => rest.splice(rest.indexOf(c), 1));
   sec.A = [...rest.map(c => one('A', c, false)), ...arCells.map(c => one('A', c, true))].filter(Boolean);
   if (W.choice) { addChoices(sec.B, 2, taken, skip); addChoices(sec.C, 3, taken, skip); addChoices(sec.D, 2, taken, skip); }
@@ -344,7 +359,7 @@ const newId = () => 'cb' + Date.now().toString(36);
 const usesLine = () => (paid() || !USES ? '' : `<div class="statline"><span>${USES.left ? `<b>${USES.left}</b> of 3 free papers left, with everything open. A paper counts when you first print it.` : 'Your 3 free papers are used. Papers you have printed stay open; new ones need a Teach plan.'}</span></div>`);
 
 /* ---------------- start ---------------- */
-const INTRO = `<h1><small>Class 12 · Mathematics</small>CBSE Paper Builder</h1><p class="lead">Chapter tests, periodic tests and Board Preparatory Tests (BPT) in the CBSE pattern, with your school’s name, an answer key and a solutions booklet.</p>`;
+const INTRO = `<h1><small>Class 11 and 12 · Mathematics</small>CBSE Paper Builder</h1><p class="lead">Chapter tests, periodic tests and full 80-mark papers in the CBSE pattern, with your school’s name, an answer key and a solutions booklet.</p>`;
 const isPhone = () => { try { return Math.min(screen.width, screen.height) < 600 && matchMedia('(pointer:coarse)').matches; } catch (e) { return false; } };
 function phoneGate() {
   if (!isPhone()) return Promise.resolve();
@@ -360,34 +375,51 @@ function phoneGate() {
   await phoneGate();
   if (!await K.boot(app, INTRO, { guest: true, title: 'Make a paper in your school’s name', text: 'Choose the chapters and the marks. You get a question paper in the CBSE pattern, its answer key and full solutions, ready to print.', free: 'Your first 3 papers are free, with everything open. No sign-up, no card.' })) return;
   app.innerHTML = INTRO + '<div class="spin">Loading the questions…</div>';
-  const [meta, saved, prefs, logo, uses] = await Promise.all([
-    K.sb.rpc('cbse_meta', { p_class: CLASS }).then(r => r, e => ({ error: e })),
+  const metaOf = k => K.sb.rpc('cbse_meta', { p_class: k }).then(r => r, e => ({ error: e }));
+  const [m12, m11, saved, prefs, logo, uses] = await Promise.all([
+    metaOf(12), metaOf(11),
     K.kvGet('teach_cbse_papers', []), K.kvGet('teach_sheet_prefs', {}), K.kvGet('teach_sheet_logo', null), K.sheetUses(),
   ]);
-  if (meta.error || !meta.data || !meta.data.q.length) { app.innerHTML = INTRO + `<div class="lock"><h3>Couldn’t load the questions</h3><p>Check your connection, then try again.</p><button class="btn" onclick="location.reload()">Try again</button></div>`; return; }
-  CH = meta.data.chapters;
-  META = meta.data.q.map(([id, ch, sec, marks, ar, off, cs, no]) => ({ id, ch, sec, marks, ar, off, cs, no }));
-  META.forEach(q => { BY[q.id] = q; });
-  SAVED = (Array.isArray(saved) ? saved : []).map(s => ({ ...s, items: (s.items || []).filter(it => BY[it.id]).map(it => (it.or && !BY[it.or] ? { id: it.id } : it)) }));
+  for (const [k, m] of [[11, m11], [12, m12]]) {
+    if (m.error || !m.data || !m.data.q.length) continue;
+    const q = m.data.q.map(([id, ch, sec, marks, ar, off, cs, no]) => ({ id, ch, sec, marks, ar, off, cs, no, cls: k }));
+    ALL[k] = { ch: m.data.chapters, q }; q.forEach(x => { BY[x.id] = x; });
+  }
+  if (!ALL[11] && !ALL[12]) { app.innerHTML = INTRO + `<div class="lock"><h3>Couldn’t load the questions</h3><p>Check your connection, then try again.</p><button class="btn" onclick="location.reload()">Try again</button></div>`; return; }
+  /* papers whose questions could not be read now (say, one class did not load) are left out of the list but kept in the account */
+  const papers = Array.isArray(saved) ? saved : [], readable = s => !(s.items || []).length || s.items.some(it => BY[it.id]);
+  ASIDE = papers.filter(s => !readable(s));
+  SAVED = papers.filter(readable).map(s => ({ ...s, items: (s.items || []).filter(it => BY[it.id]).map(it => (it.or && !BY[it.or] ? { id: it.id } : it)) }));
   PREFS = prefs || {}; if (logo && logo.mode) LOGO = logo; USES = uses;
   W.inst = PREFS.inst || ''; W.teacher = PREFS.teacher || '';
-  let d = null; try { d = JSON.parse(sessionStorage.getItem('cbse_draft') || 'null'); } catch (e) {}
-  if (d && d.items && d.items.length && d.items.every(it => BY[it.id])) { Object.assign(W, d); }
+  let k = 12; try { k = +localStorage.getItem('mt_cbse_class') || 12; } catch (e) {}
+  openClass(ALL[k] ? k : +Object.keys(ALL)[0]);
   form();
 })();
-function saveDraft() { try { sessionStorage.setItem('cbse_draft', JSON.stringify(W)); } catch (e) {} }
+/* Chapter codes repeat in the two classes, so only one class is active at a time: CH, META and the paper W all belong to it. */
+function useClass(k) { CLS = k; CH = ALL[k].ch; META = ALL[k].q; try { localStorage.setItem('mt_cbse_class', k); } catch (e) {} }
+const draftKey = () => (CLS === 12 ? 'cbse_draft' : 'cbse_draft' + CLS);
+function saveDraft() { try { sessionStorage.setItem(draftKey(), JSON.stringify(W)); } catch (e) {} }
+function openClass(k) {
+  useClass(k);
+  Object.assign(W, { id: null, skey: null, chs: [], items: [], short: '', title: '', cls: CLASSES[k].cls });
+  let d = null; try { d = JSON.parse(sessionStorage.getItem(draftKey()) || 'null'); } catch (e) {}
+  if (d && d.items && d.items.length && d.items.every(it => BY[it.id] && BY[it.id].cls === k && (!it.or || BY[it.or]))) Object.assign(W, d);
+}
+const classOf = s => (s.items && s.items[0] && BY[s.items[0].id] ? BY[s.items[0].id].cls : 12);
 
 /* ---------------- the form ---------------- */
 const wanted = () => SECS.reduce((s, k) => s + (+W.counts[k] || 0) * SEC[k].marks, 0);
 function form() {
-  const board = W.kind === 'board', units = [...new Set(CH.map(c => c.unit))];
+  const board = W.kind === 'board', C = CLASSES[CLS], kinds = { ...KINDS, board: C.full }, units = [...new Set(CH.map(c => c.unit))];
   const n = s => new Set(META.filter(q => q.sec === s && inChs(q.ch) && (W.beyond || !q.off)).map(base)).size;
   const offs = [...new Set(META.filter(q => q.off && (board || !W.chs.length || inChs(q.ch))).map(q => q.off))];
   const preset = Object.keys(PRESET).find(m => SECS.every(s => +W.counts[s] === PRESET[m][0][s]));
   app.innerHTML = INTRO + usesLine() + savedBox() + `
-    <div class="kinds" role="group" aria-label="Kind of paper">${Object.entries(KINDS).map(([k, [t, d]]) => `<button class="srcb ${W.kind === k ? 'on' : ''}" data-kind="${k}" aria-pressed="${W.kind === k}"><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div>
-    ${board ? `<div class="box"><h3>The board pattern</h3><p class="small">38 questions, 80 marks, 3 hours, in five sections, with the unit weightage of the CBSE syllabus:</p>
-      <div class="wt">${[['Relations and Functions', 8], ['Algebra', 10], ['Calculus', 35], ['Vectors and 3-D Geometry', 14], ['Linear Programming', 5], ['Probability', 8]].map(([u, m]) => `<span><b>${m}</b>${u}</span>`).join('')}</div></div>`
+    ${ALL[11] && ALL[12] ? `<div class="seg clsw" id="cls" role="group" aria-label="Class">${[11, 12].map(k => `<button data-v="${k}" class="${CLS === k ? 'on' : ''}" aria-pressed="${CLS === k}">Class ${k}</button>`).join('')}</div>` : ''}
+    <div class="kinds" role="group" aria-label="Kind of paper">${Object.entries(kinds).map(([k, [t, d]]) => `<button class="srcb ${W.kind === k ? 'on' : ''}" data-kind="${k}" aria-pressed="${W.kind === k}"><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div>
+    ${board ? `<div class="box"><h3>${CLS === 12 ? 'The board pattern' : 'The full paper'}</h3><p class="small">38 questions, 80 marks, 3 hours, in five sections, with the unit weightage of the CBSE syllabus:</p>
+      <div class="wt">${C.weights.map(([u, m]) => `<span><b>${m}</b>${u}</span>`).join('')}</div></div>`
     : `<div class="box"><h3>Chapters</h3>
       <div class="chipbar"><span class="mini">${W.chs.length ? `${plural(W.chs.length, 'chapter')} chosen` : 'Choose at least one chapter'}</span>${W.chs.length ? '<button id="chClear">Clear</button>' : ''}</div>
       ${units.map(u => `<div class="grp">${esc(u)}</div><div class="chips">${CH.filter(c => c.unit === u).map(c => `<button class="chip ${inChs(c.ch) ? 'on' : ''}" data-c="${c.ch}" aria-pressed="${inChs(c.ch)}">${esc(c.name)}</button>`).join('')}</div>`).join('')}</div>
@@ -396,11 +428,12 @@ function form() {
       <div class="cnts">${SECS.map(s => `<label class="f">${SEC[s].name}<span class="pill2">${plural(SEC[s].marks, 'mark')} each${W.chs.length ? ` · ${n(s)} to choose from` : ''}</span><input class="i" type="number" min="0" max="${{ A: 40, B: 20, C: 20, D: 15, E: 6 }[s]}" data-n="${s}" value="${W.counts[s]}"></label>`).join('')}</div>
       <p class="small dim" id="sum">${sumTxt()}</p></div>`}
     <div class="box"><h3>Options</h3>
-      <label class="cb"><input type="checkbox" id="choice" ${W.choice ? 'checked' : ''}>Give internal choices (OR), as in the board paper</label>
+      <label class="cb"><input type="checkbox" id="choice" ${W.choice ? 'checked' : ''}>Give internal choices (OR), as in the CBSE paper</label>
       ${SAVED.length ? `<label class="cb"><input type="checkbox" id="avoid" ${W.avoid ? 'checked' : ''}>Skip questions already in my saved papers</label>` : ''}
       ${offs.length ? `<label class="cb"><input type="checkbox" id="beyond" ${W.beyond ? 'checked' : ''}>Also use questions beyond the current CBSE syllabus</label><p class="small dim offs">${offs.map(esc).join(' · ')}</p>` : ''}</div>
     <div class="actions"><button class="btn" id="go">Make the paper</button>${W.items.length ? '<button class="btn ghost" id="back">Back to my paper</button>' : ''}</div>`;
   const $ = s => app.querySelector(s), all = (s, f) => app.querySelectorAll(s).forEach(f);
+  all('#cls [data-v]', b => b.onclick = () => { if (+b.dataset.v === CLS) return; if (W.items.length) saveDraft(); openClass(+b.dataset.v); const y = scrollY; form(); scrollTo(0, y); app.querySelector('#cls .on').focus(); });
   all('[data-kind]', b => b.onclick = () => { W.kind = b.dataset.kind; form(); });
   all('[data-c]', b => b.onclick = () => { const c = b.dataset.c; W.chs = inChs(c) ? W.chs.filter(x => x !== c) : CH.map(x => x.ch).filter(x => x === c || inChs(x)); const y = scrollY; form(); scrollTo(0, y); app.querySelector(`[data-c="${c}"]`).focus(); });
   if ($('#chClear')) $('#chClear').onclick = () => { W.chs = []; form(); };
@@ -421,8 +454,9 @@ async function make() {
   W.items = board ? makeBoard() : makeTest();
   sortItems();
   if (!await ensure(idsOf(W.items))) { Object.assign(W, old); b.disabled = false; b.textContent = 'Make the paper'; return; }
-  if (board) W.minutes = 180;
-  W.title = board ? 'Board Preparatory Test' : W.kind === 'periodic' ? 'Periodic Test' : 'Chapter Test: ' + W.chs.map(chName).join(', ');
+  const pre = Object.values(PRESET).find(([c]) => SECS.every(s => +W.counts[s] === c[s]));
+  W.minutes = board ? 180 : pre ? pre[1] : Math.max(15, Math.round(wanted() * 2.25 / 15) * 15);     // not the time of the paper made before
+  W.title = board ? CLASSES[CLS].full[0].replace(/ \(.*/, '') : W.kind === 'periodic' ? 'Periodic Test' : 'Chapter Test: ' + W.chs.map(chName).join(', ');
   const got = marksOf(W.items), want = board ? 80 : wanted();
   W.short = got < want ? `These chapters have enough questions for ${got} marks, not ${want}. ${W.beyond ? 'Choose one more chapter for a longer paper.' : 'Choose one more chapter, or allow questions beyond the current syllabus.'}` : '';
   saveDraft(); paper(true);
@@ -431,13 +465,14 @@ async function make() {
 /* ---------------- saved papers ---------------- */
 function savedBox() {
   if (!SAVED.length) return '';
-  return `<details class="box saved" ${SAVED.length < 4 ? 'open' : ''}><summary>My saved papers (${SAVED.length})</summary><ul>${SAVED.slice().sort((a, b) => b.at - a.at).map(s => `<li><span><b>${esc(s.title)}</b><br><span class="mini">${marksOf(s.items)} marks · ${s.items.length} questions · ${new Date(s.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span></span>
+  return `<details class="box saved" ${SAVED.length < 4 ? 'open' : ''}><summary>My saved papers (${SAVED.length})</summary><ul>${SAVED.slice().sort((a, b) => b.at - a.at).map(s => `<li><span><b>${esc(s.title)}</b><br><span class="mini">Class ${classOf(s)} · ${marksOf(s.items)} marks · ${s.items.length} questions · ${new Date(s.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span></span>
     <span class="qtools"><button data-open="${s.id}">Open</button><button data-copy="${s.id}">Make a copy</button><button data-del="${s.id}">Delete</button></span></li>`).join('')}</ul></details>`;
 }
 function wireSaved() {
   const on = (a, f) => app.querySelectorAll(`[data-${a}]`).forEach(b => b.onclick = () => f(SAVED.find(s => s.id === b.dataset[a]), b));
   const load = async (s, copy) => {
     if (!await ensure(idsOf(s.items))) return;
+    if (classOf(s) !== CLS) { if (W.items.length) saveDraft(); useClass(classOf(s)); }
     Object.assign(W, JSON.parse(JSON.stringify(s)), { short: '' });
     if (copy) { W.id = W.skey = null; W.title = s.title + ' (copy)'; }
     saveDraft(); paper(true);
@@ -446,7 +481,7 @@ function wireSaved() {
   on('del', async (s, b) => {
     if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to delete'; setTimeout(() => { if (b.isConnected) { b.dataset.sure = ''; b.textContent = 'Delete'; } }, 3000); return; }
     SAVED = SAVED.filter(x => x.id !== s.id); if (W.id === s.id) W.id = null;
-    await K.kvSet('teach_cbse_papers', SAVED); form();
+    await K.kvSet('teach_cbse_papers', [...ASIDE, ...SAVED]); form();
   });
 }
 async function save() {
@@ -454,7 +489,7 @@ async function save() {
   const { short, ...rest } = W;
   SAVED = [...SAVED.filter(s => s.id !== W.id), { ...JSON.parse(JSON.stringify(rest)), at: Date.now() }].slice(-200);
   saveDraft();
-  toast(await K.kvSet('teach_cbse_papers', SAVED) ? 'Paper saved. Find it on the first screen.' : 'Saved on this device only (couldn’t reach your account).');
+  toast(await K.kvSet('teach_cbse_papers', [...ASIDE, ...SAVED]) ? 'Paper saved. Find it on the first screen.' : 'Saved on this device only (couldn’t reach your account).');
 }
 
 /* ---------------- one question ---------------- */
@@ -660,7 +695,7 @@ function setHtml(k) {
     ${secs.map(([s, l]) => { let ar = false; return `<div class="secbar"><span class="tag">Section ${s}</span><span class="nm">${SEC[s].name}</span><span class="ln"></span><span class="mk">${l.length} × ${SEC[s].marks} = ${marksOf(l)} marks</span></div>
       ${l.map(it => { n++; const q = BY[it.id]; let head = ''; if (q.ar && !ar) { ar = true; head = `<div class="psg"><div class="psgh">Assertion-Reason based questions</div><div class="stem">${AR_TEXT}</div><ol class="opts c1 fixed">${AR_OPTS.map((o, j) => `<li><span class="ol">(${LET[j]})</span><span>${o}</span></li>`).join('')}</ol></div>`; }
         return `${head}<div class="pq${q.cs ? ' case' : ''}"><span class="n">${n}</span><div class="b"><span class="qmk">[${q.marks}]</span>${qHtml(it.id)}${it.or ? `<div class="orl">OR</div>${qHtml(it.or)}` : ''}</div></div>`; }).join('')}`; }).join('')}
-    <div class="end">— END —</div><div class="from">Questions from ${BOOK}, Mathemission</div></section>`;
+    <div class="end">— END —<span class="from">Questions from ${CLASSES[CLS].book}, Mathemission</span></div></section>`;
 }
 function keyHtml() {
   return `<section class="set" data-part="key">${masthead('Answer key', '')}<div class="title">${esc(W.title)}</div>${Array.from({ length: W.sets }, (_, k) => {
