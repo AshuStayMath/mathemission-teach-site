@@ -107,9 +107,9 @@ async function boot(app, intro, opts = {}) {
   ]);
   S.plan = plan === 'pro' ? 'pro' : 'free';
   S.admin = !!admin;
-  S.tier = tier || null;   // 'class' = Pro Class (migration 80): own-question tools open, JEE content stays closed (plan 'free')
+  S.tier = tier || null;   // 'class' = Pro School (migration 80): own-question tools open, JEE content stays closed (plan 'free')
   const pl = document.getElementById('plan');
-  pl.textContent = S.admin ? 'Admin' : (S.plan === 'pro' ? 'Teach Pro' : S.tier === 'class' ? 'Pro Class' : 'Free plan');
+  pl.textContent = S.admin ? 'Admin' : (S.plan === 'pro' ? 'Teach Pro' : S.tier === 'class' ? 'Pro School' : 'Free plan');
   pl.className = 'plan' + (pro() || S.tier === 'class' ? ' pro' : '');
   return true;
 }
