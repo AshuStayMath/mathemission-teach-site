@@ -164,6 +164,27 @@ html:not([data-theme=light]) input[type=date]{color-scheme:dark}
 #sheet .mp{margin-top:1.6mm;break-inside:avoid}#sheet .mpl{font-weight:600;color:var(--navy)}#sheet .msn{margin:0 0 3mm;font:500 8.4pt/1.5 Inter,sans-serif;color:#5a6788}
 .mp{display:flex;gap:10px;align-items:baseline}.mpl{flex:none;min-width:64px;font-size:.92em}.mp>.ms{flex:1;min-width:0}#sheet .mp{gap:2mm}#sheet .mpl{min-width:18mm;font-size:.95em}#sheet .mp .ms{margin-top:0}
 @media(max-width:560px){.mp{display:block}}
+/* ---------- smart board ---------- */
+#brd{--b0:#fff;--b1:#0b1736;--b2:#53638c;--b3:#d3ddf2;--b4:#eef3ff;--b5:#1860dc;--bz:1;position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;background:var(--b0);color:var(--b1)}
+#brd.dark{--b0:#161616;--b1:#f3f1ee;--b2:#b9b8b5;--b3:#3c3b39;--b4:#242423;--b5:#6292da}
+#brd [hidden]{display:none!important}#brd button{font:600 16px Inter,system-ui,sans-serif;color:var(--b1);background:var(--b4);border:1px solid var(--b3);border-radius:10px;min-height:48px;padding:8px 16px;cursor:pointer;touch-action:manipulation}
+#brd button:disabled{opacity:.4;cursor:default}#brd button.on{border-color:var(--b5);box-shadow:inset 0 0 0 1px var(--b5)}#brd button:focus-visible{outline:3px solid var(--b5);outline-offset:2px}
+#brd .bt,#brd .bb{flex:none;display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--b3)}#brd .bb{border:0;border-top:1px solid var(--b3);justify-content:space-between}
+#brd .bi{flex:1;min-width:0;color:var(--b2);font-size:16px}#brd .bx,#brd .bp,#brd .bg{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#brd .bp button{padding:8px 12px}#brd .bp i{display:block;width:22px;height:22px;border-radius:50%}
+#brd #bNext,#brd #bStep{background:var(--b5);border-color:var(--b5);color:#fff}#brd.dark #bNext,#brd.dark #bStep{color:#0d1626}
+#brd .bl{flex:none;max-height:45vh;overflow:auto;padding:12px 14px;border-bottom:1px solid var(--b3);background:var(--b0)}#brd .bl>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}#brd .bl b{min-width:96px}#brd .bl button{min-width:52px}
+#brd .bs{flex:1;overflow:auto;min-height:0;outline:0}#brd .bc{position:relative;min-height:100%;padding:28px 4vw 38vh;font-size:calc(clamp(20px,1.75vw,42px)*var(--bz));line-height:1.55;box-sizing:border-box}
+#brd canvas{position:absolute;left:0;top:0;width:100%;pointer-events:none}#brd canvas.on{pointer-events:auto;touch-action:none;cursor:crosshair}
+#brd .bq{display:grid;grid-template-columns:auto 1fr;column-gap:.6em}#brd .bor{grid-column:1/-1;margin-bottom:14px;position:relative;z-index:2;justify-self:start;display:flex;gap:8px;background:none;border:0;padding:0}#brd .bn{font-weight:700;color:var(--b5)}#brd .bqq{min-width:0}
+#brd .stem p{margin:.3em 0}#brd .opts{list-style:none;padding:0;margin:.7em 0 0;display:grid;gap:.45em 1.4em}#brd .opts.two{grid-template-columns:1fr 1fr}#brd .opts.nat{display:block}#brd .opts.nat li{display:flex;width:max-content}
+#brd .opts li{display:flex;gap:.5em;padding:.1em .5em;border-radius:.35em;border:2px solid transparent}#brd .opts li>span:last-child{min-width:0}#brd .ol{flex:none;color:var(--b2)}#brd.shown .opts .right{border-color:#16a34a;background:#16a34a1f}
+#brd .sub{gap:.6em;margin:.7em 0}#brd .sub .sn{min-width:3.4em}#brd .qmk{float:right;margin-left:.8em;font-size:.72em;font-weight:700;color:var(--b2)}#brd .orl{color:var(--b5);font-size:.8em}
+#brd .cpic img{max-height:46vh;width:auto!important}#brd .ctab td,#brd .ctab th{border-color:var(--b3);padding:.2em .7em}
+#brd .ba{margin-top:1.1em}#brd .bsol{border-top:2px solid var(--b3);padding-top:.7em}#brd .ms>div{padding:.22em 0;gap:1em}#brd .ms>div>span{overflow:visible}#brd .ms>div>b{min-width:1.8em;color:var(--b5)}#brd .mpl{min-width:6em}#brd .fa{display:block}
+#brd .bans{margin-top:.8em;padding:.5em .8em;border-radius:.4em;background:var(--b4)}#brd .bans>b:first-child{color:var(--b5);margin-right:.4em}
+@media(max-width:1100px){#brd .bb,#brd .bt{flex-wrap:wrap;gap:8px}#brd button{padding:8px 12px;font-size:15px}#brd .bi{order:9;flex-basis:100%}#brd .bx{margin-left:auto}}
+@media print{#brd{display:none!important}}
 @media print{
   @page{size:A4;margin:14mm 13mm 15mm}
   html,body{background:#fff!important}
@@ -357,12 +378,12 @@ async function sheetGate() {
   if (K.pro()) return true;
   W.skey = W.id || W.skey || newId(); saveDraft();
   const r = await K.useSheet(W.skey);
-  if (!r) { toast('Couldn’t reach your account. Check your connection and print again.'); return false; }
+  if (!r) { toast('Couldn’t reach your account. Check your connection and try again.'); return false; }
   if (r.ok) { if (!r.pro) USES = { ...(USES || {}), used: r.used, left: r.left }; try { localStorage.setItem('mt_did_sheet', '1'); } catch (e) {} return true; }
   limitBox(r.why); return false;
 }
 const newId = () => 'cb' + Date.now().toString(36);
-const usesLine = () => (paid() || !USES ? '' : `<div class="statline"><span>${USES.left ? `<b>${USES.left}</b> of 3 free papers left, with everything open. A paper counts when you first print it.` : 'Your 3 free papers are used. Papers you have printed stay open; new ones need a Teach plan.'}</span></div>`);
+const usesLine = () => (paid() || !USES ? '' : `<div class="statline"><span>${USES.left ? `<b>${USES.left}</b> of 3 free papers left, with everything open. A paper counts when you first print it or show it on a smart board.` : 'Your 3 free papers are used. Papers you have printed stay open; new ones need a Teach plan.'}</span></div>`);
 
 /* ---------------- start ---------------- */
 const INTRO = `<h1><small>Class 11 and 12 · Mathematics</small>CBSE Paper Builder</h1><p class="lead">Chapter tests, periodic tests and full 80-mark papers in the CBSE pattern, with your school’s name, an answer key and a solutions booklet.</p>`;
@@ -549,7 +570,7 @@ function paper(top) {
       ${list.map(it => { n++; const q = BY[it.id]; return `<div class="q" data-q="${it.id}"><header><span><span class="qn">${n}.</span>${esc(chName(q.ch))}${q.ar ? ' · Assertion-Reason' : ''}${q.off ? ` · <span class="warn">Beyond the syllabus: ${esc(q.off)}</span>` : ''}</span><span class="qtools"><button data-act="swap">Swap</button><button data-act="choose">Choose</button>${q.sec !== 'A' && !q.cs ? (it.or ? '<button data-act="orswap">Swap the OR</button><button data-act="ordel">Remove the OR</button>' : '<button data-act="oradd">Add an OR</button>') : ''}<button data-act="del">Remove</button></span></header>
         ${qHtml(it.id)}${it.or ? `<div class="orl">OR</div>${qHtml(it.or)}` : ''}
         <details class="ha"><summary>Answer and solution</summary><div class="ans"><span>Answer</span>${ansHtml(it.id)}</div>${solHtml(it.id) ? `<div class="hint"><span>Solution</span>${solHtml(it.id)}</div>` : ''}${it.or ? `<div class="ans"><span>Answer to the OR question</span>${ansHtml(it.or)}</div><div class="hint"><span>Solution</span>${solHtml(it.or)}</div>` : ''}</details></div>`; }).join('')}`; }).join('')}
-    <div class="sticky-actions actions"><button class="btn" id="pvbtn"><i class="ix-printer"></i>Preview and print</button><button class="btn ghost" id="save">Save</button><button class="btn ghost" id="again">Choose new questions</button></div>`;
+    <div class="sticky-actions actions"><button class="btn" id="pvbtn"><i class="ix-printer"></i>Preview and print</button><button class="btn ghost" id="brdbtn"${isPhone() ? ' hidden style="display:none"' : ''}>Show on smart board</button><button class="btn ghost" id="save">Save</button><button class="btn ghost" id="again">Choose new questions</button></div>`;
   scrollTo(0, top ? 0 : y);
   const $ = s => app.querySelector(s);
   $('#toForm').onclick = e => { e.preventDefault(); form(); scrollTo(0, 0); };
@@ -558,7 +579,7 @@ function paper(top) {
   app.querySelectorAll('#sets button').forEach(b => b.onclick = () => { W.sets = +b.dataset.v; app.querySelectorAll('#sets button').forEach(x => x.classList.toggle('on', x === b)); saveDraft(); });
   app.querySelectorAll('[data-add]').forEach(b => b.onclick = () => picker(b.dataset.add, null, id => { W.items.push({ id }); changed(id); }));
   app.querySelectorAll('.q [data-act]').forEach(b => b.onclick = () => act(b.closest('.q').dataset.q, b.dataset.act, b));
-  $('#pvbtn').onclick = preview; $('#save').onclick = save;
+  $('#pvbtn').onclick = preview; $('#brdbtn').onclick = board; $('#save').onclick = save;
   $('#again').onclick = async e => { e.target.disabled = true; const keep = { title: W.title, minutes: W.minutes, id: W.id, skey: W.skey, items: W.items };
     W.items = W.kind === 'board' ? makeBoard() : makeTest();
     if (!await ensure(idsOf(W.items))) { Object.assign(W, keep); e.target.disabled = false; return; }
@@ -786,6 +807,98 @@ async function preview() {
     };
   } catch (e) { toast('Couldn’t prepare the paper: ' + e.message); }
   b.disabled = false; b.innerHTML = was;
+}
+/* ---------------- smart board: one question at a time ----------------
+   The writing is kept for each question while the board is open; it is not saved. */
+let BRD = { size: 1, dark: 0 }; try { BRD = { ...BRD, ...JSON.parse(localStorage.getItem('mt_cbse_board') || '{}') }; } catch (e) {}
+const PENS = [['Blue', '#2563eb', '#7db0ff'], ['Red', '#dc2626', '#ff8a80'], ['Green', '#15803d', '#6fdc8c']];
+async function board() {
+  if (!W.items.length) return toast('Add at least one question first.');
+  const btn = app.querySelector('#brdbtn'); btn.disabled = true;
+  const ok = await sheetGate(); btn.disabled = false; if (!ok) return;
+  const el = document.createElement('div'), ink = {}; let n = 0, alt = false, steps = [], open = 0, pen = null, run = 0;
+  el.id = 'brd'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Smart board');
+  el.innerHTML = `<div class="bt"><button id="bList" aria-expanded="false"></button><span class="bi"></span><span class="bx"><button id="bLess" aria-label="Smaller text">A−</button><button id="bMore" aria-label="Larger text">A+</button><button id="bDark"></button><button id="bFull">Full screen</button><button id="bClose">Close</button></span></div>
+    <div class="bl" hidden></div>
+    <div class="bs" tabindex="-1"><div class="bc"><div class="bq"></div><div class="ba"></div><canvas></canvas></div></div>
+    <div class="bb"><button id="bPrev">‹ Previous</button><span class="bp" role="group" aria-label="Pen">${PENS.map(([t], i) => `<button data-pen="${i}" aria-label="${t} pen" title="${t} pen"><i></i></button>`).join('')}<button data-pen="x">Eraser</button><button id="bUndo">Undo</button><button id="bClear">Clear</button></span><span class="bg"><button id="bAns">Show answer</button><button id="bStep"></button><button id="bAll">All steps</button></span><button id="bNext">Next ›</button></div>`;
+  document.body.appendChild(el); document.body.style.overflow = 'hidden';
+  const $ = s => el.querySelector(s), sc = $('.bs'), bc = $('.bc'), qb = $('.bq'), ab = $('.ba'), cv = $('canvas'), g = cv.getContext('2d');
+  const keep = () => { try { localStorage.setItem('mt_cbse_board', JSON.stringify(BRD)); } catch (e) {} };
+  const it = () => W.items[n], id = () => (alt ? it().or : it().id), marks = () => (ink[id()] = ink[id()] || []);
+
+  /* Writing: points are kept as fractions of the width, so it stays in place on a screen of another size. */
+  const draw = () => {
+    const w = bc.clientWidth, h = bc.scrollHeight, r = Math.min(devicePixelRatio || 1, 2);
+    if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); cv.style.height = h + 'px'; }
+    g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); g.lineCap = g.lineJoin = 'round'; marks().forEach(s => line(s, w));
+  };
+  const line = (s, w) => { g.strokeStyle = PENS[s.c][BRD.dark ? 2 : 1]; g.lineWidth = Math.max(2.5, w * .0026); g.beginPath(); s.p.forEach(([x, y], i) => (i ? g.lineTo(x * w, y * w) : g.moveTo(x * w, y * w))); if (s.p.length === 1) g.lineTo(s.p[0][0] * w + .1, s.p[0][1] * w); g.stroke(); };
+  const at = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.width]; };
+  let cur = null, rub = false;
+  const wipe = p => { const l = marks(), k = l.filter(s => !s.p.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < .014)); if (k.length !== l.length) { ink[id()] = k; draw(); } };
+  cv.onpointerdown = e => { if (pen === null || cur || rub || e.button > 0) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} if (pen === 'x') { rub = true; return wipe(at(e)); } cur = { c: pen, p: [at(e)], id: e.pointerId }; marks().push(cur); line(cur, bc.clientWidth); };
+  cv.onpointermove = e => { if (rub) return wipe(at(e)); if (!cur || e.pointerId !== cur.id) return; const w = bc.clientWidth; (e.getCoalescedEvents?.() || []).concat(e).forEach(x => cur.p.push(at(x))); line({ c: cur.c, p: cur.p.slice(-12) }, w); };
+  cv.onpointerup = cv.onpointercancel = () => { cur = null; rub = false; };
+  const setPen = v => { pen = v; cv.classList.toggle('on', v !== null); el.querySelectorAll('[data-pen]').forEach(b => { const on = String(v) === b.dataset.pen; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); };
+
+  const under = () => { const low = Math.max(0, ...marks().flatMap(s => s.p.map(p => p[1]))) * bc.clientWidth; ab.style.marginTop = ''; const gap = low - ab.offsetTop; if (gap > -24) ab.style.marginTop = gap + parseFloat(getComputedStyle(ab).marginTop) + 24 + 'px'; };
+  const buttons = () => {
+    const b = $('#bStep'), a = $('#bAll'), left = steps.length - open;
+    b.hidden = !steps.length; b.disabled = !left; b.textContent = steps.length === 1 ? 'Show solution' : left ? `Step ${open + 1} of ${steps.length}` : 'All steps shown';
+    a.hidden = steps.length < 2; a.textContent = left ? 'All steps' : 'Hide steps';
+    $('#bAns').textContent = el.classList.contains('shown') ? 'Hide answer' : 'Show answer';
+    $('#bPrev').disabled = !n; $('#bNext').disabled = n === W.items.length - 1;
+  };
+  const reveal = k => {
+    if (!open && k) under();
+    open = k; steps.forEach((s, i) => { s.hidden = i >= k; });
+    ab.querySelectorAll('.mp').forEach(m => { m.hidden = ![...m.querySelectorAll('.ms>div')].some(s => !s.hidden); });
+    $('.bsol').hidden = !k; buttons(); draw();
+    if (k) steps[k - 1].scrollIntoView({ block: 'nearest' });
+  };
+  const answer = on => { if (on && !open) under(); el.classList.toggle('shown', on); $('.bans').hidden = !on; buttons(); draw(); if (on && BY[id()].sec !== 'A') $('.bans').scrollIntoView({ block: 'nearest' }); };
+  async function show(k, or = false) {
+    n = Math.max(0, Math.min(W.items.length - 1, k)); alt = or && !!it().or; const my = ++run, q = BY[id()], r = FULL[id()];
+    cur = null; el.classList.remove('shown'); $('.bl').hidden = true; $('#bList').setAttribute('aria-expanded', 'false');
+    $('#bList').textContent = `Question ${n + 1} of ${W.items.length}`;
+    $('.bi').textContent = `Section ${q.sec} · ${chName(q.ch)} · ${plural(q.marks, 'mark')}`;
+    qb.innerHTML = `${it().or ? `<div class="seg bor"><button data-or="0" class="${alt ? '' : 'on'}">Question</button><button data-or="1" class="${alt ? 'on' : ''}">OR question</button></div>` : ''}<div class="bn">${n + 1}.</div><div class="bqq">${qHtml(id())}${q.ar ? `<ol class="opts c1">${AR_OPTS.map((o, j) => `<li><span class="ol">(${LET[j]})</span><span>${o}</span></li>`).join('')}</ol>` : ''}</div>`;
+    const sol = solHtml(id());
+    ab.style.marginTop = ''; ab.innerHTML = `<div class="bsol" hidden>${r.ms ? sol : `<div class="ms one"><div><span>${sol}</span></div></div>`}</div><div class="bans" hidden><b>Answer</b> ${ansHtml(id())}</div>`;
+    steps = sol ? [...ab.querySelectorAll('.ms>div')] : []; open = 0;
+    qb.querySelectorAll('[data-or]').forEach(b => b.onclick = () => show(n, b.dataset.or === '1'));
+    if (q.sec === 'A') qb.querySelectorAll('.opts')[qb.querySelectorAll('.opts').length - 1]?.children[r.ans]?.classList.add('right');
+    sc.scrollTop = 0; bc.style.visibility = 'hidden'; $('.bsol').hidden = $('.bans').hidden = false;
+    await typeset(bc); if (my !== run) return;
+    fit(); bc.style.visibility = ''; $('.bans').hidden = true; reveal(0); sc.scrollTop = 0;
+  }
+  /* Options in two columns when they are short enough; a display formula that is too wide is made smaller. */
+  function fit() {
+    qb.querySelectorAll('.opts').forEach(o => { o.classList.remove('two'); o.classList.add('nat'); const w = Math.max(...[...o.children].map(l => l.offsetWidth)); o.classList.remove('nat'); o.classList.toggle('two', w < o.clientWidth * .48); });
+    bc.querySelectorAll('mjx-container,table').forEach(m => { m.style.fontSize = ''; const p = m.parentElement.closest('.ms>div>span,.sb,.stem,li>span,.bqq,.bans') || bc, w = m.offsetWidth, a = p.clientWidth; if (a && w > a) m.style.fontSize = Math.max(45, Math.floor(parseFloat(getComputedStyle(m).fontSize) / parseFloat(getComputedStyle(m.parentElement).fontSize) * 100 * a / w)) + '%'; });
+  }
+  const look = () => { el.style.setProperty('--bz', BRD.size); el.classList.toggle('dark', !!BRD.dark); $('#bDark').textContent = BRD.dark ? 'White board' : 'Dark board'; el.querySelectorAll('.bp i').forEach((x, i) => { x.style.background = PENS[i][BRD.dark ? 2 : 1]; }); };
+  const relook = () => { look(); keep(); const hid = [$('.bsol').hidden, $('.bans').hidden]; $('.bsol').hidden = $('.bans').hidden = false; steps.forEach(s => { s.hidden = false; }); ab.querySelectorAll('.mp').forEach(m => { m.hidden = false; }); fit(); $('.bans').hidden = hid[1]; const k = open; const top = sc.scrollTop; open = 0; reveal(k); sc.scrollTop = top; };
+  const list = () => { const l = $('.bl'); l.hidden = !l.hidden; $('#bList').setAttribute('aria-expanded', String(!l.hidden)); if (l.hidden) return; l.innerHTML = SECS.map(s => { const x = W.items.map((t, i) => [t, i]).filter(([t]) => BY[t.id].sec === s); return x.length ? `<div><b>Section ${s}</b>${x.map(([, i]) => `<button data-go="${i}" class="${i === n ? 'on' : ''}">${i + 1}</button>`).join('')}</div>` : ''; }).join(''); l.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(+b.dataset.go)); };
+  const next = () => { if (n < W.items.length - 1) show(n + 1); }, prev = () => { if (n) show(n - 1); }, step = () => { if (open < steps.length) reveal(open + 1); };
+  const full = () => { try { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen())?.catch?.(() => {}); } catch (e) {} };
+  const onfull = () => { $('#bFull').textContent = document.fullscreenElement ? 'Leave full screen' : 'Full screen'; };
+  let rz; const onsize = () => { clearTimeout(rz); rz = setTimeout(relook, 150); };
+  const key = e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) { if (e.key.toLowerCase() === 'z') { e.preventDefault(); $('#bUndo').click(); } return; }
+    const f = { ArrowRight: next, PageDown: next, ArrowLeft: prev, PageUp: prev, ' ': step, Enter: step, Escape: () => ($('.bl').hidden ? (pen !== null ? setPen(null) : close()) : list()) }[e.key];
+    if (!f || ((e.key === ' ' || e.key === 'Enter') && e.target.closest?.('button'))) return; e.preventDefault(); f();
+  };
+  function close() { document.removeEventListener('keydown', key); document.removeEventListener('fullscreenchange', onfull); removeEventListener('resize', onsize); if (document.fullscreenElement) full(); document.body.style.overflow = ''; el.remove(); app.querySelector('#brdbtn')?.focus(); }
+  document.addEventListener('keydown', key); document.addEventListener('fullscreenchange', onfull); addEventListener('resize', onsize);
+  $('#bNext').onclick = next; $('#bPrev').onclick = prev; $('#bStep').onclick = step; $('#bAll').onclick = () => reveal(open < steps.length ? steps.length : 0);
+  $('#bAns').onclick = () => answer(!el.classList.contains('shown')); $('#bList').onclick = list; $('#bClose').onclick = close; $('#bFull').onclick = full;
+  $('#bLess').onclick = () => { BRD.size = Math.max(.6, +(BRD.size - .1).toFixed(1)); relook(); }; $('#bMore').onclick = () => { BRD.size = Math.min(2, +(BRD.size + .1).toFixed(1)); relook(); };
+  $('#bDark').onclick = () => { BRD.dark = BRD.dark ? 0 : 1; look(); keep(); draw(); };
+  el.querySelectorAll('[data-pen]').forEach(b => b.onclick = () => { const v = b.dataset.pen === 'x' ? 'x' : +b.dataset.pen; setPen(pen === v ? null : v); });
+  $('#bUndo').onclick = () => { marks().pop(); draw(); }; $('#bClear').onclick = () => { ink[id()] = []; draw(); };
+  look(); setPen(null); full(); await show(0); sc.focus();
 }
 })();
 </script>
