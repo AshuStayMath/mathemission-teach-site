@@ -437,6 +437,7 @@ function phoneGate() {
   if (h.get('track') === 'main') setTrack('main');
   if (h.get('chapter')) W.chapters = [+h.get('chapter')];
   if (h.get('set')) { if (await fromSet(h.get('set'))) return; }
+  if (h.get('qs')) { if (await fromIds(h.get('qs').split(','), h.get('name') || 'My worksheet')) return; }   // picked in the PYQ Bank
   if (h.get('my')) { if (fromMine(h.get('my').split(','))) return; }
   if (h.has('resume')) { if (resumeDraft(h.get('add'), h.has('last'))) return; }
   if (h.has('dpp')) { dppStart(h); return; }
@@ -483,16 +484,18 @@ async function fromSet(id) {
   if (!sets[id]) sets = await K.kvGet('teach_sets', {}) || {};
   const set = sets[id];
   if (!set || set.deleted || !(set.ids || []).length) { toast('That question set is empty or was not found.'); return false; }
-  let ids = set.ids.slice();
-  try { await ensureFull(ids); } catch (e) { toast('Couldn’t load the set: ' + e.message); return false; }
+  return fromIds(set.ids.slice(), set.name);
+}
+async function fromIds(ids, name) {
+  try { await ensureFull(ids); } catch (e) { toast('Couldn’t load the questions: ' + e.message); return false; }
   ids = ids.filter(x => FULL[x]);
-  if (!ids.length) { toast('That question set is empty or was not found.'); return false; }
+  if (!ids.length) { toast('Those questions were not found.'); return false; }
   const nMain = ids.filter(x => FULL[x].track === 'main').length;
   W.track = nMain > ids.length / 2 ? 'main' : 'adv';
   W.srcs = [...new Set(ids.map(x => srcOf(FULL[x])))];
   const max = PRO() ? PRO_MAX : FREE_MAX;
-  if (ids.length > max) { toast(`Using the first ${max} questions of the set (${PRO() ? 'the most per sheet' : 'Free plan limit'}).`); ids = ids.slice(0, max); }
-  W.items = ids; W.title = set.name; W.id = W.skey = null; W.minutes = 0;
+  if (ids.length > max) { toast(`Using the first ${max} questions (${PRO() ? 'the most per sheet' : 'Free plan limit'}).`); ids = ids.slice(0, max); }
+  W.items = ids; W.title = name; W.id = W.skey = null; W.minutes = 0;
   history.replaceState(null, '', location.pathname);
   sheet();
   return true;
