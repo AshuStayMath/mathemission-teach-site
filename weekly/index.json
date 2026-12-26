@@ -6,5 +6,11 @@
   { "week": 3, "title": "Telescoping Series", "part": "Part 3 · Algebra I", "date": "2026-11-23", "file": "week-03.md",
     "blurb": "Seeing a term as V(n) − V(n+1), factoring into neighbours, and the trap when two terms survive at each end." },
   { "week": 4, "title": "Limits by Polynomial Approximation", "part": "Part 6 · Differential Calculus", "date": "2026-11-30", "file": "week-04.md",
-    "blurb": "Why n layers of a function add n copies of its x³ coefficient, and the x² trap that breaks the shortcut." }
+    "blurb": "Why n layers of a function add n copies of its x³ coefficient, and the x² trap that breaks the shortcut." },
+  { "week": 5, "title": "Odd Periodic Functions", "part": "Part 7 · Integral Calculus", "date": "2026-12-07", "file": "week-05.md",
+    "blurb": "Why an odd periodic function integrates to zero over any full period, and why periodic alone is not enough." },
+  { "week": 6, "title": "Finite Differences of Polynomials", "part": "Part 4 · Algebra II", "date": "2026-12-14", "file": "week-06.md",
+    "blurb": "Why an alternating binomial sum of a polynomial is 0 or ±n! times its leading coefficient, and the sign that trips people." },
+  { "week": 7, "title": "Integer Points and Integer Areas", "part": "Part 5 · Coordinate Geometry", "date": "2026-12-21", "file": "week-07.md",
+    "blurb": "Why a triangle on two vertical lines has area ½·base·gap, and how that settles integer-area counting questions fast." }
 ]
