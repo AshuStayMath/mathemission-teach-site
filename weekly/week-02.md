@@ -32,11 +32,56 @@ $$\max(f, g) = \frac{f + g + |f - g|}{2}, \qquad \min(f, g) = \frac{f + g - |f -
 
 Either way we get the larger number. Stepping left instead gives the min. $\blacksquare$
 
+```fig
+view -0.7 10.7 -1.6 1.9
+height 0.42
+slider f 0 10 1 = 3 : Move $f$
+slider g 0 10 1 = 7 : Move $g$
+seg muted 0 0 10 0
+text muted 0 -0.1 below : $0$
+text muted 10 -0.1 below : $10$
+if f != g : arrow green (f+g)/2 0.55 max(f,g) 0.55
+if f != g : arrow blue (f+g)/2 0.55 min(f,g) 0.55
+dots blue min(f,g) 0
+dots green max(f,g) 0
+dots gold (f+g)/2 0
+text gold (f+g)/2 -1.2 centre : midpoint {{(f+g)/2}}
+text blue 1.6 1.4 centre : min = {{(f+g)/2}} − {{abs(f-g)/2}} = {{min(f,g)}}
+text green 8.4 1.4 centre : max = {{(f+g)/2}} + {{abs(f-g)/2}} = {{max(f,g)}}
+printed For $f=3$ and $g=7$: start at the midpoint $5$ and step half the gap, $2$, to each side.
+caption Start at the midpoint and step half the gap to each side. Cross $f$ over $g$: the formula still picks the larger one.
+```
+
 ## Check it with numbers
 - $\max(3, 7) = \dfrac{10 + 4}{2} = 7$ and $\min(3, 7) = \dfrac{10 - 4}{2} = 3$.
 - $\max(-2, -5) = \dfrac{-7 + 3}{2} = -2$. Works for negatives too.
 - $\max(x, -x) = \dfrac{0 + |2x|}{2} = |x|$. So the modulus function is itself a maximum.
 - Adding the two formulas: $\max(f,g) + \min(f,g) = f + g$.
+
+```fig
+view -1.6 2.1 -1.7 4.1
+height 0.9
+axes
+stage Two curves, $f=x$ and $g=x^2$. They meet where $f=g$: at $0$ and $1$.
+plot blue from -1.6 to 2.1 : x
+plot gold from -1.6 to 2.02 : x^2
+ring muted 0 0 1 1
+text blue 2 1.55 left : $x$
+text gold 1.75 3.3 left : $x^2$
+stage The max takes the upper curve on each piece.
+plot blue dash from -1.6 to 2.1 : x
+plot gold dash from -1.6 to 2.02 : x^2
+plot green from -1.6 to 2.02 : max(x, x^2)
+ring muted 0 0 1 1
+text green 1.6 3.3 left : max
+stage The min takes the lower curve on each piece.
+plot blue dash from -1.6 to 2.1 : x
+plot gold dash from -1.6 to 2.02 : x^2
+plot red from -1.6 to 2.1 : min(x, x^2)
+ring muted 0 0 1 1
+text red 2 1.4 left : min
+caption The corners sit exactly where the two curves meet, so that is where you split an integral.
+```
 
 <!-- teach -->
 ## In class

@@ -33,9 +33,81 @@ $$\sum_{k=0}^{n-1} \left\lfloor f + \frac{k}{n} \right\rfloor = \lfloor nf \rflo
 
 That leaves exactly $j$ terms equal to $1$, so the sum is $j = \lfloor nf \rfloor$. $\blacksquare$
 
+```fig
+view -0.12 2.05 -1 1.2
+height 0.42
+slider f 0 0.99 0.01 = 0.5 : Slide $f$
+seg muted 0 0 2 0
+seg muted 0 -0.12 0 0.12
+seg gold 1 -0.45 1 0.45
+seg muted 2 -0.12 2 0.12
+text muted 0 -0.1 below : $0$
+text gold 1 -0.4 below : $1$
+text muted 2 -0.1 below : $2$
+if 5f+0 < 5 : dots cyan f+0/5 0
+if 5f+0 >= 5 : dots green f+0/5 0
+if 5f+1 < 5 : dots cyan f+1/5 0
+if 5f+1 >= 5 : dots green f+1/5 0
+if 5f+2 < 5 : dots cyan f+2/5 0
+if 5f+2 >= 5 : dots green f+2/5 0
+if 5f+3 < 5 : dots cyan f+3/5 0
+if 5f+3 >= 5 : dots green f+3/5 0
+if 5f+4 < 5 : dots cyan f+4/5 0
+if 5f+4 >= 5 : dots green f+4/5 0
+text cyan 0.5 0.8 centre : floor 0: {{5-floor(5f)}} points
+text green 1.5 0.8 centre : floor 1: {{floor(5f)}} points
+printed The five points $f, f+\frac15, \dots, f+\frac45$ for $f=0.5$. Two of them have reached $1$, and $\lfloor 5f \rfloor = 2$.
+caption The five points $f, f+\frac15, \dots, f+\frac45$ (so $n=5$). Each one that reaches $1$ adds $1$ to the sum, and the number that do is always $\lfloor 5f \rfloor$.
+```
+
 ## Check it with numbers
 - $x = 1.7,\ n = 3$: $\lfloor 1.7 \rfloor + \lfloor 2.03 \rfloor + \lfloor 2.37 \rfloor = 1 + 2 + 2 = 5 = \lfloor 5.1 \rfloor$.
 - $n = 2$ gives a favourite: $\lfloor x \rfloor + \left\lfloor x + \tfrac12 \right\rfloor = \lfloor 2x \rfloor$.
+
+```fig
+view -0.25 2.35 -0.75 3.5
+height 0.8
+axes
+text muted 0.5 -0.1 below : $\frac12$
+text muted 1 -0.1 below : $1$
+text muted 1.5 -0.1 below : $\frac32$
+text muted 2 -0.1 below : $2$
+
+stage $\lfloor x \rfloor$ jumps at the whole numbers.
+seg blue 0 0 1 0
+seg blue 1 1 2 1
+dots blue 0 0
+open blue 1 0
+dots blue 1 1
+open blue 2 1
+
+stage $\lfloor x+\frac12 \rfloor$ jumps halfway between them.
+seg gold 0 0 0.5 0
+seg gold 0.5 1 1.5 1
+seg gold 1.5 2 2 2
+dots gold 0 0
+open gold 0.5 0
+dots gold 0.5 1
+open gold 1.5 1
+dots gold 1.5 2
+open gold 2 2
+
+stage Add them: a jump at every half. That is $\lfloor 2x \rfloor$.
+seg green 0 0 0.5 0
+seg green 0.5 1 1 1
+seg green 1 2 1.5 2
+seg green 1.5 3 2 3
+dots green 0 0
+open green 0.5 0
+dots green 0.5 1
+open green 1 1
+dots green 1 2
+open green 1.5 2
+dots green 1.5 3
+open green 2 3
+
+caption The case $n=2$ on $[0,2)$. A filled dot is included, a hollow one is not.
+```
 - $\displaystyle\sum_{k=0}^{9} \left\lfloor \pi + \frac{k}{10} \right\rfloor = \lfloor 10\pi \rfloor = 31$. Nine terms are $3$ and one is $4$.
 
 <!-- teach -->

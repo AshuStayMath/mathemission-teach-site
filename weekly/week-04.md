@@ -29,6 +29,27 @@ Find $\displaystyle\lim_{x \to 0} \frac{\tan(\tan(\tan x)) - \sin(\sin(\sin x))}
 $$f(f(x)) = (x + a x^3) + a(x + a x^3)^3 = x + 2a x^3 + O(x^5).$$
 The cube of $x + ax^3$ only adds $x^3$ once more; everything else is $x^5$ or higher. Repeat, and each layer adds another $a x^3$.
 
+```fig
+view -0.12 1.44 -0.12 1.7
+height 0.95
+axes
+slider n 1 3 1 = 1 : Number of layers
+plot muted dash from 0 to 1.2 : x
+plot gold dash from 0 to 1.3 : x+n x^3/3
+plot cyan dash from 0 to 1.2 : x-n x^3/6
+if n == 1 : plot gold from 0 to 1.02 : tan(x)
+if n == 1 : plot cyan from 0 to 1.2 : sin(x)
+if n == 2 : plot gold from 0 to 0.8 : tan(tan(x))
+if n == 2 : plot cyan from 0 to 1.2 : sin(sin(x))
+if n == 3 : plot gold from 0 to 0.68 : tan(tan(tan(x)))
+if n == 3 : plot cyan from 0 to 1.2 : sin(sin(sin(x)))
+text muted 1.19 1.2 right : $y=x$
+text gold 0.3 1.45 centre : tan, {{n}} deep
+text cyan 1 0.3 centre : sin, {{n}} deep
+printed One layer of $\tan$ (gold) and $\sin$ (blue). The dashed curves are $x+\frac n3x^3$ and $x-\frac n6x^3$ with $n=1$; near $0$ they match.
+caption Solid: the nested functions. Dashed: $x+\frac n3x^3$ and $x-\frac n6x^3$. Near $0$ they match, and each layer moves the curve away from $y=x$ by one more step.
+```
+
 **2. Read off the coefficients.** $\tan x = x + \frac13 x^3 + \dots$ and $\sin x = x - \frac16 x^3 + \dots$ With 3 layers:
 $$\tan(\tan(\tan x)) = x + x^3 + \dots, \qquad \sin(\sin(\sin x)) = x - \tfrac12 x^3 + \dots$$
 
@@ -36,6 +57,24 @@ $$\tan(\tan(\tan x)) = x + x^3 + \dots, \qquad \sin(\sin(\sin x)) = x - \tfrac12
 
 ## Check it with numbers
 - At $x = 0.1$ the fraction is about $3.015$; at $x = 0.01$ it is about $3.00015$. It is closing in on $3$.
+
+```fig
+view -0.62 0.62 2.6 4.1
+height 0.62
+slider t 0.02 0.5 0.02 = 0.4 : Move $x$ towards $0$
+seg muted -0.6 2.75 0.6 2.75
+seg muted 0 2.75 0 4.05
+plot muted dash from -0.6 to 0.6 : 3
+plot cyan from -0.55 to -0.01 : (tan(tan(tan(x)))-sin(sin(sin(x))))/(tan(x)-sin(x))
+plot cyan from 0.01 to 0.55 : (tan(tan(tan(x)))-sin(sin(sin(x))))/(tan(x)-sin(x))
+open cyan 0 3
+dots gold t (tan(tan(tan(t)))-sin(sin(sin(t))))/(tan(t)-sin(t)) -t (tan(tan(tan(t)))-sin(sin(sin(t))))/(tan(t)-sin(t))
+text muted 0 2.75 below : $0$
+text muted -0.58 3 above : $3$
+text gold 0.02 3.85 right : at x = {{t}}: {{(tan(tan(tan(t)))-sin(sin(sin(t))))/(tan(t)-sin(t))}}
+printed The fraction near $x=0$. At $x=0$ it is not defined (hollow dot), but it closes in on $3$ from both sides.
+caption At $x=0$ the fraction is not defined (hollow dot), but both gold points close in on height $3$.
+```
 - $\sin(\sin x) = x - \frac13 x^3 + \dots$, exactly $2 \times \left(-\frac16\right)$ as the lemma says.
 - With 10 layers of $\tan$ and 10 of $\sin$, the limit is $\dfrac{10\left(\frac13 + \frac16\right)}{\frac13 + \frac16} = 10$. In general, $n$ layers give $n$.
 
