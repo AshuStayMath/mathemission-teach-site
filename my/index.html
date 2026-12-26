@@ -10,6 +10,7 @@
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="/favicon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/kit/kit.css?v=9">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="/kit/kit.js?v=13"></script>
@@ -20,36 +21,51 @@
 .tabs2 button{padding:7px 12px;border-radius:9px;border:1px solid var(--line);font:inherit;font-size:13.5px;color:var(--muted);background:var(--panel2);cursor:pointer}.tabs2 button.on{color:var(--text);border-color:#3a5aa8;background:#1a2a5a}.tabs2 em{font-style:normal;font-size:11px;margin-left:6px;opacity:.8}
 .setgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:6px}
 .setc{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 14px;display:flex;flex-direction:column;gap:8px}.setc b{font-size:15px}.setc .small{margin:0}.setc .row2{display:flex;gap:6px;flex-wrap:wrap}
-.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
-.tools .i{width:auto;flex:1;min-width:140px}
-.myq{position:relative}
-.myq .pick{position:absolute;top:12px;right:12px}
-.myq header{padding-right:30px}
-.ed{border:1px solid #3a5aa8;border-radius:14px;padding:14px;background:var(--panel);margin:10px 0 18px}
-.ed textarea.i{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.45;min-height:90px;resize:vertical}
-.pv{border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin-top:6px;min-height:36px;font-size:15px}
-.pv:empty::before{content:"Preview appears here";color:var(--muted);font-size:13px}
-.snips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px}
-.snips button{font:12px ui-monospace,Menlo,monospace;padding:3px 7px;border-radius:6px;border:1px solid var(--line);color:var(--muted);background:var(--panel2)}
-.snips button:hover{color:var(--text);border-color:#3a5aa8}
-.optrow{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:start;margin:6px 0}
-.optrow .ok{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);font-weight:700;color:var(--muted)}
+.mhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;margin-bottom:14px}.mhead .lead{margin:2px 0 0}.mhead .actions{margin:0}
+.tools{display:grid;grid-template-columns:1.6fr 1fr 1.3fr 1fr;gap:8px;margin-bottom:10px}
+@media(max-width:640px){.tools{grid-template-columns:1fr 1fr}.tools #fQ{grid-column:1/-1}}
+.cnt{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:2px 0 4px;font-size:13.5px;color:var(--muted)}.cnt button{color:var(--cyan);font-weight:600;white-space:nowrap}
+.myq{position:relative;padding:14px 16px}
+.myq .pick{position:absolute;top:14px;right:12px}
+.myq header{padding-right:30px;margin-bottom:6px}
+.myq .qfoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:var(--muted)}
+.myq .qfoot button{font-size:13px;padding:5px 12px;color:var(--text)}.myq .qfoot .gap{flex:1}
+.eback{color:var(--cyan);font-weight:600;font-size:14px;margin-bottom:8px}
+#app.editing{max-width:1180px}
+.ed{border:1px solid var(--line);border-radius:16px;background:var(--panel);margin:0}
+.edh{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}.edh h2{font-size:18px;margin:0 auto 0 0}
+.edb{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 26px;padding:16px 20px 20px;align-items:start}
+.edl{grid-column:1}.edl+.edl{margin-top:4px}
+.edr{grid-column:2;grid-row:1/span 2;position:sticky;top:76px}html.embed .edr{top:14px}
+@media(max-width:860px){.edb{grid-template-columns:minmax(0,1fr)}.edl,.edr{grid-column:1}.edr{grid-row:auto;position:static;margin-top:14px}}
+.edf{position:sticky;bottom:0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 20px;border-top:1px solid var(--line);background:var(--panel);border-radius:0 0 16px 16px}.edf .btn:first-child{order:3}.edf .gap{flex:1}
+@media(max-width:560px){.edf .gap{display:none}.edf .btn{flex:1}.edh .seg{width:100%}}
+.et{font-size:13px;font-weight:600;color:var(--muted);margin:16px 0 6px}.edl>.et:first-child{margin-top:0}.et span{font-weight:400}
+.ed textarea.i{font-size:15px;line-height:1.6;min-height:120px;resize:vertical;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.keys{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px}
+.keys button{min-width:34px;height:32px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);font-size:14px}
+.keys button:hover{border-color:var(--blue)}.keys .more{color:var(--cyan);font-size:13px;font-weight:600}
+.optrow{display:grid;grid-template-columns:36px 1fr;gap:8px;align-items:center;margin:7px 0}
+.optrow .ok{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);font-weight:700;color:var(--muted)}
+.optrow .ok:hover{border-color:var(--green)}
 .optrow .ok.on{background:#16a34a;border-color:#16a34a;color:#fff}
-.optrow .pv{margin-top:4px;padding:4px 10px;min-height:28px;font-size:14px}
+.xtra{border-top:1px solid var(--line);margin-top:16px}.xtra details{border-bottom:1px solid var(--line);padding:11px 0}.xtra summary{color:var(--text);font-size:14px}.xtra summary span{color:var(--muted);font-weight:400}.xtra details[open]>summary{margin-bottom:10px}
+.edwarn{color:var(--gold);font-size:13px;margin:8px 0 0}
+.keyl{margin-top:12px;font-size:14px;color:var(--muted)}.keyl b{color:var(--text)}
 .selbar{position:sticky;bottom:0;background:linear-gradient(180deg,transparent,#060b1f 35%);padding:14px 0 10px;display:flex;gap:8px;justify-content:center}
-.also{display:flex;flex-wrap:wrap;gap:6px;max-height:118px;overflow:auto;padding:2px}
+.also{display:flex;flex-wrap:wrap;gap:6px;padding:2px}
 .also .ac{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--line);border-radius:99px;font-size:12.5px;cursor:pointer}
 .also .ac:has(input:checked){border-color:#22d3ee;color:#22d3ee;background:#22d3ee14}
 .also .ac.off{opacity:.35;pointer-events:none}
 .also input{accent-color:#22d3ee}
-.bankrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;color:var(--muted)}
+.bankrow{display:contents}
 .bankrow button.arm{border-color:var(--gold);color:var(--gold)}
 .bankrow b{color:var(--text)} .bankrow b.live{color:var(--green)}
 .alsoc{color:var(--muted);font-weight:500}
 </style>
 <script>try{if(window.self!==window.top)document.documentElement.classList.add('embed')}catch(e){document.documentElement.classList.add('embed')}</script>
 <style>.top .tback{flex:none;padding:7px 11px;border-radius:9px;border:1px solid var(--line);color:var(--text);text-decoration:none;font-weight:600;font-size:13.5px;margin-right:4px}.top .tback:hover{border-color:var(--cyan)}.top .brand{margin-right:auto}img.logo{object-fit:cover;background:#1e2f5e;box-shadow:none;padding:0}html.embed .top{display:none}</style>
-<style id="themeGen">/* MM Light and Graphite for this page, generated by scripts/kit-themes.py (doc 74) */@media screen{html[data-theme=light]{--bg:#f4f7ff;--panel:#ffffff;--panel2:#ffffff;--line:#0b1736;--blue:#1860dc;--cyan:#0a8fb0;--gold:#c98a0c;--text:#0b1736;--muted:#53638c;--green:#15803d}html[data-theme=light],html[data-theme=light] body{background:var(--bg);color:var(--text)}html[data-theme=light] body{background:radial-gradient(800px 400px at 85% -10%,#0a8fb01f,transparent 60%),radial-gradient(700px 400px at -10% 10%,#1860dc24,transparent 60%),var(--bg)}html[data-theme=light] a{color:var(--cyan)}html[data-theme=light] button{color:inherit;border:none;background:none}html[data-theme=light] .top{border-bottom:1px solid var(--line);background:#f4f7ffe0}html[data-theme=light] .brand{color:var(--text)}html[data-theme=light] .logo{color:#fff;background:linear-gradient(135deg,var(--blue),var(--cyan));box-shadow:0 0 18px #0a8fb073}html[data-theme=light] .brand small{color:var(--muted)}html[data-theme=light] .plan{border:1px solid var(--line);color:var(--muted)}html[data-theme=light] .plan.pro{color:var(--gold);border-color:#c98a0c77}html[data-theme=light] .crumbs{color:var(--muted)}html[data-theme=light] h1 small,html[data-theme=light] h2 small{color:var(--cyan)}html[data-theme=light] .lead{color:var(--muted)}html[data-theme=light] .pace{border-left:3px solid var(--gold);background:#f5c54212}html[data-theme=light] .card{background:var(--panel);border:1px solid var(--line);color:var(--text)}html[data-theme=light] a.card:hover,html[data-theme=light] button.card:hover{border-color:var(--cyan);box-shadow:0 0 16px #0a8fb033}html[data-theme=light] .card .meta{color:var(--muted)}html[data-theme=light] .num{background:var(--panel2);border:1px solid var(--line);color:var(--cyan)}html[data-theme=light] .t-free{background:#22c55e1f;color:var(--green);border:1px solid #22c55e66}html[data-theme=light] .t-pro{background:#f5c5421f;color:var(--gold);border:1px solid #c98a0c77}html[data-theme=light] .t-draft{background:#ef44441f;color:#b91c1c;border:1px solid #ef444466}html[data-theme=light] .t-pyq{background:#0a8fb01a;color:var(--cyan);border:1px solid #0a8fb066}html[data-theme=light] .box{background:var(--panel);border:1px solid var(--line)}html[data-theme=light] .box h3{color:var(--cyan)}html[data-theme=light] .btn{background:var(--blue);color:#fff;box-shadow:0 0 14px #1860dc55}html[data-theme=light] .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);box-shadow:none}html[data-theme=light] .part>h3{border-bottom:1px solid var(--line)}html[data-theme=light] .part>h3 small{color:var(--muted)}html[data-theme=light] details.theory{border:1px solid var(--line);background:var(--panel)}html[data-theme=light] .q{background:var(--panel);border:1px solid var(--line)}html[data-theme=light] .q header{color:var(--muted)}html[data-theme=light] .lab{color:var(--cyan)}html[data-theme=light] .src{color:var(--muted)}html[data-theme=light] .fbox{border:1px solid var(--cyan);box-shadow:0 0 10px #0a8fb033}html[data-theme=light] .ftag{background:var(--panel2)}html[data-theme=light] .fig{color:var(--muted)}html[data-theme=light] td{border:1px solid var(--line)}html[data-theme=light] details.ha{border-top:1px solid var(--line)}html[data-theme=light] summary{color:var(--cyan)}html[data-theme=light] .hint,html[data-theme=light] .ans,html[data-theme=light] .note{background:var(--panel2)}html[data-theme=light] .hint span,html[data-theme=light] .ans span,html[data-theme=light] .note span{color:var(--muted)}html[data-theme=light] .ans{border:1px solid #0a8fb055}html[data-theme=light] .ans span{color:var(--cyan)}html[data-theme=light] .note{background:#f5c54214;border:1px solid #c98a0c55}html[data-theme=light] .note span{color:var(--gold)}html[data-theme=light] .lock{border:1px solid #c98a0c55;background:linear-gradient(180deg,#f5c5420d,transparent)}html[data-theme=light] .lock h3{color:var(--gold)}html[data-theme=light] .lock p{color:var(--muted)}html[data-theme=light] .dim{color:var(--muted)}html[data-theme=light] .warn{color:var(--gold)}html[data-theme=light] .toast{background:var(--panel2);border:1px solid var(--cyan);box-shadow:0 0 18px #0a8fb044}html[data-theme=light] .spin{color:var(--muted)}html[data-theme=light] footer{color:var(--muted);border-top:1px solid var(--line)}html[data-theme=light]{--panel:#ffffff;--panel2:#ffffff;--line:#0b1736}html[data-theme=light] body{background:linear-gradient(180deg,#ffffff 0,#f4f7ff 340px)!important}html[data-theme=light] .btn{box-shadow:none}html[data-theme=light] .btn:not(.ghost){background:#1860dc}html[data-theme=light] a.card:hover,html[data-theme=light] button.card:hover{border-color:#1860dc;box-shadow:none}html[data-theme=light] .fbox{box-shadow:none;border-color:#d3ddf2}html[data-theme=light] .toast{box-shadow:0 10px 30px #0008;border-color:#d3ddf2}html[data-theme=light] .lock{background:var(--panel);border-color:var(--line)}html[data-theme=light] .lock h3{color:#53638c}html[data-theme=light] .dev{border:1px solid #c98a0c55;background:#f5c5420d}html[data-theme=light] .nav a{color:var(--muted);border:1px solid transparent}html[data-theme=light] .nav a.on{color:var(--text);border-color:var(--line);background:var(--panel)}html[data-theme=light] label.f{color:var(--muted)}html[data-theme=light] input.i,html[data-theme=light] select.i,html[data-theme=light] textarea.i{background:var(--panel2);border:1px solid var(--line);color:var(--text)}html[data-theme=light] input.i:focus,html[data-theme=light] select.i:focus{outline:none;border-color:#1860dc}html[data-theme=light] .seg button{border:1px solid var(--line);background:var(--panel2);color:var(--muted)}html[data-theme=light] .seg button.on{border-color:#1860dc;color:var(--text);background:#edf2fd}html[data-theme=light] .chip{border:1px solid var(--line);color:var(--muted);background:var(--panel2)}html[data-theme=light] .chip.on{border-color:#1860dc;color:var(--text);background:#edf2fd}html[data-theme=light] .grp{color:var(--cyan)}html[data-theme=light] .pill2{color:var(--muted)}html[data-theme=light] .qtools button{border:1px solid var(--line);color:var(--muted)}html[data-theme=light] .qtools button:hover{color:var(--text);border-color:#1860dc}html[data-theme=light] .statline{color:var(--muted)}html[data-theme=light] .statline b{color:var(--text)}html[data-theme=light] .good{color:var(--green)}html[data-theme=light] .bad{color:#b91c1c}html[data-theme=light] .gold{color:var(--gold)}html[data-theme=light] .sticky-actions{background:linear-gradient(180deg,transparent,#f4f7ff 30%)}html[data-theme=light] input[type=checkbox]{accent-color:#1860dc}html[data-theme=light] [class^="ix-"],html[data-theme=light] [class^="ixo-"]{background:currentColor}html[data-theme=light] .qimgwait{border:1px dashed var(--line,#ccc)}html[data-theme=light] .shot-sheet{background:#000a}html[data-theme=light] .shot-drop{border:2px dashed var(--line)}html[data-theme=light] .shot-drop:hover,html[data-theme=light] .shot-drop.on{border-color:var(--cyan,#0a8fb0)}html[data-theme=light] .shot-stage{border:1px solid var(--line);background:#fff}html[data-theme=light] .shot-box{border:2px solid #0a8fb0;background:#0a8fb014}html[data-theme=light] .shot-box span{background:#0a8fb0;color:#0b1736}html[data-theme=light] .shot-box button{border:0;background:#ef4444;color:#fff}html[data-theme=light] .shot-q img{background:#fff}html[data-theme=light] .shot-edit{border-top:1px dashed var(--line)}html[data-theme=light] .shot-pv{border:1px solid var(--line)}html[data-theme=light] .tabs2 a,html[data-theme=light] .tabs2 span{border:1px solid var(--line);color:var(--muted);background:var(--panel2)}html[data-theme=light] .tabs2 span{color:var(--text);border-color:#1860dc;background:#edf2fd}html[data-theme=light] .tabs2 button{border:1px solid var(--line);color:var(--muted);background:var(--panel2)}html[data-theme=light] .tabs2 button.on{color:var(--text);border-color:#1860dc;background:#edf2fd}html[data-theme=light] .setc{border:1px solid var(--line);background:var(--panel)}html[data-theme=light] .ed{border:1px solid #1860dc;background:var(--panel)}html[data-theme=light] .pv{border:1px dashed var(--line)}html[data-theme=light] .pv:empty::before{color:var(--muted)}html[data-theme=light] .snips button{border:1px solid var(--line);color:var(--muted);background:var(--panel2)}html[data-theme=light] .snips button:hover{color:var(--text);border-color:#1860dc}html[data-theme=light] .optrow .ok{border:1px solid var(--line);background:var(--panel2);color:var(--muted)}html[data-theme=light] .optrow .ok.on{background:#16a34a;border-color:#16a34a;color:#fff}html[data-theme=light] .selbar{background:linear-gradient(180deg,transparent,#f4f7ff 35%)}html[data-theme=light] .also .ac{border:1px solid var(--line)}html[data-theme=light] .also .ac:has(input:checked){border-color:#0a8fb0;color:#0a8fb0;background:#0a8fb014}html[data-theme=light] .also input{accent-color:#0a8fb0}html[data-theme=light] .bankrow{border-top:1px dashed var(--line);color:var(--muted)}html[data-theme=light] .bankrow button.arm{border-color:var(--gold);color:var(--gold)}html[data-theme=light] .bankrow b{color:var(--text)}html[data-theme=light] .bankrow b.live{color:var(--green)}html[data-theme=light] .alsoc{color:var(--muted)}html[data-theme=light] .top .tback{border:1px solid var(--line);color:var(--text)}html[data-theme=light] .top .tback:hover{border-color:var(--cyan)}html[data-theme=light] img.logo{background:#edf2fd;box-shadow:none}html[data-theme=light]{--bg:#f4f7ff;--panel:#fff;--panel2:#edf2fd;--line:#d3ddf2;--blue:#1d5fe0;--cyan:#0a8fb0;--gold:#c98a0c;--text:#0b1736;--muted:#53638c;--green:#16a34a;--red:#dc2626;color-scheme:light}html[data-theme=light] body{background:radial-gradient(800px 400px at 85% -10%,#0a8fb014,transparent 60%),var(--bg)}html[data-theme=light] .srcb.on{background:#1860dc12}html[data-theme=light] .top{background:#f4f7fff2}html[data-theme=light] .tabs2 button.on{background:var(--blue);border-color:var(--blue);color:#fff}html[data-theme=light] .tabs2 span{background:var(--blue);border-color:var(--blue);color:#fff}html[data-theme=graphite]{--bg:#1c1b1b;--panel:#242423;--panel2:#2c2b2a;--line:#3c3b39;--blue:#6292da;--cyan:#6292da;--text:#e8e6e3;--muted:#b3b1af}html[data-theme=graphite],html[data-theme=graphite] body{background:var(--bg);color:var(--text)}html[data-theme=graphite] body{background:radial-gradient(800px 400px at 85% -10%,#6292da1f,transparent 60%),radial-gradient(700px 400px at -10% 10%,#6292da24,transparent 60%),var(--bg)}html[data-theme=graphite] a{color:var(--cyan)}html[data-theme=graphite] button{color:inherit;border:none;background:none}html[data-theme=graphite] .top{border-bottom:1px solid var(--line);background:#1c1b1be0}html[data-theme=graphite] .brand{color:var(--text)}html[data-theme=graphite] .logo{color:#fff;background:linear-gradient(135deg,var(--blue),var(--cyan));box-shadow:0 0 18px #6292da73}html[data-theme=graphite] .brand small{color:var(--muted)}html[data-theme=graphite] .plan{border:1px solid var(--line);color:var(--muted)}html[data-theme=graphite] .plan.pro{color:var(--gold);border-color:#f5c54277}html[data-theme=graphite] .crumbs{color:var(--muted)}html[data-theme=graphite] h1 small,html[data-theme=graphite] h2 small{color:var(--cyan)}html[data-theme=graphite] .lead{color:var(--muted)}html[data-theme=graphite] .pace{border-left:3px solid var(--gold);background:#f5c54212}html[data-theme=graphite] .card{background:var(--panel);border:1px solid var(--line);color:var(--text)}html[data-theme=graphite] a.card:hover,html[data-theme=graphite] button.card:hover{border-color:var(--cyan);box-shadow:0 0 16px #6292da33}html[data-theme=graphite] .card .meta{color:var(--muted)}html[data-theme=graphite] .num{background:var(--panel2);border:1px solid var(--line);color:var(--cyan)}html[data-theme=graphite] .t-free{background:#22c55e1f;color:var(--green);border:1px solid #22c55e66}html[data-theme=graphite] .t-pro{background:#f5c5421f;color:var(--gold);border:1px solid #f5c54277}html[data-theme=graphite] .t-draft{background:#ef44441f;color:#ff8a8a;border:1px solid #ef444466}html[data-theme=graphite] .t-pyq{background:#6292da1a;color:var(--cyan);border:1px solid #6292da66}html[data-theme=graphite] .box{background:var(--panel);border:1px solid var(--line)}html[data-theme=graphite] .box h3{color:var(--cyan)}html[data-theme=graphite] .btn{background:var(--blue);color:#fff;box-shadow:0 0 14px #6292da55}html[data-theme=graphite] .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);box-shadow:none}html[data-theme=graphite] .part>h3{border-bottom:1px solid var(--line)}html[data-theme=graphite] .part>h3 small{color:var(--muted)}html[data-theme=graphite] details.theory{border:1px solid var(--line);background:var(--panel)}html[data-theme=graphite] .q{background:var(--panel);border:1px solid var(--line)}html[data-theme=graphite] .q header{color:var(--muted)}html[data-theme=graphite] .lab{color:var(--cyan)}html[data-theme=graphite] .src{color:var(--muted)}html[data-theme=graphite] .fbox{border:1px solid var(--cyan);box-shadow:0 0 10px #6292da33}html[data-theme=graphite] .ftag{background:var(--panel2)}html[data-theme=graphite] .fig{color:var(--muted)}html[data-theme=graphite] td{border:1px solid var(--line)}html[data-theme=graphite] details.ha{border-top:1px solid var(--line)}html[data-theme=graphite] summary{color:var(--cyan)}html[data-theme=graphite] .hint,html[data-theme=graphite] .ans,html[data-theme=graphite] .note{background:var(--panel2)}html[data-theme=graphite] .hint span,html[data-theme=graphite] .ans span,html[data-theme=graphite] .note span{color:var(--muted)}html[data-theme=graphite] .ans{border:1px solid #6292da55}html[data-theme=graphite] .ans span{color:var(--cyan)}html[data-theme=graphite] .note{background:#f5c54214;border:1px solid #f5c54255}html[data-theme=graphite] .note span{color:var(--gold)}html[data-theme=graphite] .lock{border:1px solid #f5c54255;background:linear-gradient(180deg,#f5c5420d,transparent)}html[data-theme=graphite] .lock h3{color:var(--gold)}html[data-theme=graphite] .lock p{color:var(--muted)}html[data-theme=graphite] .dim{color:var(--muted)}html[data-theme=graphite] .warn{color:var(--gold)}html[data-theme=graphite] .toast{background:var(--panel2);border:1px solid var(--cyan);box-shadow:0 0 18px #6292da44}html[data-theme=graphite] .spin{color:var(--muted)}html[data-theme=graphite] footer{color:var(--muted);border-top:1px solid var(--line)}html[data-theme=graphite]{--panel:#242322;--panel2:#2a2928;--line:#343332}html[data-theme=graphite] body{background:linear-gradient(180deg,#232221 0,#1c1b1b 340px)!important}html[data-theme=graphite] .btn{box-shadow:none}html[data-theme=graphite] .btn:not(.ghost){background:#6292da}html[data-theme=graphite] a.card:hover,html[data-theme=graphite] button.card:hover{border-color:#6292da;box-shadow:none}html[data-theme=graphite] .fbox{box-shadow:none;border-color:#464543}html[data-theme=graphite] .toast{box-shadow:0 10px 30px #0008;border-color:#464543}html[data-theme=graphite] .lock{background:var(--panel);border-color:var(--line)}html[data-theme=graphite] .lock h3{color:#b9b8b5}html[data-theme=graphite] .dev{border:1px solid #f5c54255;background:#f5c5420d}html[data-theme=graphite] .nav a{color:var(--muted);border:1px solid transparent}html[data-theme=graphite] .nav a.on{color:var(--text);border-color:var(--line);background:var(--panel)}html[data-theme=graphite] label.f{color:var(--muted)}html[data-theme=graphite] input.i,html[data-theme=graphite] select.i,html[data-theme=graphite] textarea.i{background:var(--panel2);border:1px solid var(--line);color:var(--text)}html[data-theme=graphite] input.i:focus,html[data-theme=graphite] select.i:focus{outline:none;border-color:#6292da}html[data-theme=graphite] .seg button{border:1px solid var(--line);background:var(--panel2);color:var(--muted)}html[data-theme=graphite] .seg button.on{border-color:#6292da;color:var(--text);background:#363534}html[data-theme=graphite] .chip{border:1px solid var(--line);color:var(--muted);background:var(--panel2)}html[data-theme=graphite] .chip.on{border-color:#6292da;color:var(--text);background:#363534}html[data-theme=graphite] .grp{color:var(--cyan)}html[data-theme=graphite] .pill2{color:var(--muted)}html[data-theme=graphite] .qtools button{border:1px solid var(--line);color:var(--muted)}html[data-theme=graphite] .qtools button:hover{color:var(--text);border-color:#6292da}html[data-theme=graphite] .statline{color:var(--muted)}html[data-theme=graphite] .statline b{color:var(--text)}html[data-theme=graphite] .good{color:var(--green)}html[data-theme=graphite] .bad{color:#ff8a8a}html[data-theme=graphite] .gold{color:var(--gold)}html[data-theme=graphite] .sticky-actions{background:linear-gradient(180deg,transparent,#1c1b1b 30%)}html[data-theme=graphite] input[type=checkbox]{accent-color:#6292da}html[data-theme=graphite] [class^="ix-"],html[data-theme=graphite] [class^="ixo-"]{background:currentColor}html[data-theme=graphite] .qimgwait{border:1px dashed var(--line,#ccc)}html[data-theme=graphite] .shot-sheet{background:#000a}html[data-theme=graphite] .shot-drop{border:2px dashed var(--line)}html[data-theme=graphite] .shot-drop:hover,html[data-theme=graphite] .shot-drop.on{border-color:var(--cyan,#6292da)}html[data-theme=graphite] .shot-stage{border:1px solid var(--line);background:#fff}html[data-theme=graphite] .shot-box{border:2px solid #6292da;background:#6292da14}html[data-theme=graphite] .shot-box span{background:#6292da;color:#1f1f1e}html[data-theme=graphite] .shot-box button{border:0;background:#ef4444;color:#fff}html[data-theme=graphite] .shot-q img{background:#fff}html[data-theme=graphite] .shot-edit{border-top:1px dashed var(--line)}html[data-theme=graphite] .shot-pv{border:1px solid var(--line)}html[data-theme=graphite] .tabs2 a,html[data-theme=graphite] .tabs2 span{border:1px solid var(--line);color:var(--muted);background:var(--panel2)}html[data-theme=graphite] .tabs2 span{color:var(--text);border-color:#6292da;background:#363534}html[data-theme=graphite] .tabs2 button{border:1px solid var(--line);color:var(--muted);background:var(--panel2)}html[data-theme=graphite] .tabs2 button.on{color:var(--text);border-color:#6292da;background:#363534}html[data-theme=graphite] .setc{border:1px solid var(--line);background:var(--panel)}html[data-theme=graphite] .ed{border:1px solid #6292da;background:var(--panel)}html[data-theme=graphite] .pv{border:1px dashed var(--line)}html[data-theme=graphite] .pv:empty::before{color:var(--muted)}html[data-theme=graphite] .snips button{border:1px solid var(--line);color:var(--muted);background:var(--panel2)}html[data-theme=graphite] .snips button:hover{color:var(--text);border-color:#6292da}html[data-theme=graphite] .optrow .ok{border:1px solid var(--line);background:var(--panel2);color:var(--muted)}html[data-theme=graphite] .optrow .ok.on{background:#16a34a;border-color:#16a34a;color:#fff}html[data-theme=graphite] .selbar{background:linear-gradient(180deg,transparent,#1c1b1b 35%)}html[data-theme=graphite] .also .ac{border:1px solid var(--line)}html[data-theme=graphite] .also .ac:has(input:checked){border-color:#6292da;color:#6292da;background:#6292da14}html[data-theme=graphite] .also input{accent-color:#6292da}html[data-theme=graphite] .bankrow{border-top:1px dashed var(--line);color:var(--muted)}html[data-theme=graphite] .bankrow button.arm{border-color:var(--gold);color:var(--gold)}html[data-theme=graphite] .bankrow b{color:var(--text)}html[data-theme=graphite] .bankrow b.live{color:var(--green)}html[data-theme=graphite] .alsoc{color:var(--muted)}html[data-theme=graphite] .top .tback{border:1px solid var(--line);color:var(--text)}html[data-theme=graphite] .top .tback:hover{border-color:var(--cyan)}html[data-theme=graphite] img.logo{background:#393836;box-shadow:none}html[data-theme=graphite]{--bg:#1a1a19;--panel:#252423;--panel2:#292928;--line:#333231;--blue:#6292da;--cyan:#6292da;--gold:#d9b25a;--text:#e8e6e3;--muted:#b9b8b5;color-scheme:dark}html[data-theme=graphite] body{background:radial-gradient(900px 420px at 88% -12%,#6292da1f,transparent 60%),#1a1a19}html[data-theme=graphite] .srcb.on{background:#6292da1f}html[data-theme=graphite] .top{background:#1c1c1bee}}</style>
+<style id="themeGen">/* MM Light and Graphite for this page, generated by scripts/kit-themes.py (doc 74) */@media screen{html[data-theme=light]{--bg:#f4f7ff;--panel:#ffffff;--panel2:#ffffff;--line:#0b1736;--blue:#1860dc;--cyan:#0a8fb0;--gold:#c98a0c;--text:#0b1736;--muted:#53638c;--green:#15803d}html[data-theme=light],html[data-theme=light] body{background:var(--bg);color:var(--text)}html[data-theme=light] body{background:radial-gradient(800px 400px at 85% -10%,#0a8fb01f,transparent 60%),radial-gradient(700px 400px at -10% 10%,#1860dc24,transparent 60%),var(--bg)}html[data-theme=light] a{color:var(--cyan)}html[data-theme=light] button{color:inherit;border:none;background:none}html[data-theme=light] .top{border-bottom:1px solid var(--line);background:#f4f7ffe0}html[data-theme=light] .brand{color:var(--text)}html[data-theme=light] .logo{color:#fff;background:linear-gradient(135deg,var(--blue),var(--cyan));box-shadow:0 0 18px #0a8fb073}html[data-theme=light] .brand small{color:var(--muted)}html[data-theme=light] .plan{border:1px solid var(--line);color:var(--muted)}html[data-theme=light] .plan.pro{color:var(--gold);border-color:#c98a0c77}html[data-theme=light] .crumbs{color:var(--muted)}html[data-theme=light] h1 small,html[data-theme=light] h2 small{color:var(--cyan)}html[data-theme=light] .lead{color:var(--muted)}html[data-theme=light] .pace{border-left:3px solid var(--gold);background:#f5c54212}html[data-theme=light] .card{background:var(--panel);border:1px solid var(--line);color:var(--text)}html[data-theme=light] a.card:hover,html[data-theme=light] button.card:hover{border-color:var(--cyan);box-shadow:0 0 16px #0a8fb033}html[data-theme=light] .card .meta{color:var(--muted)}html[data-theme=light] .num{background:var(--panel2);border:1px solid var(--line);color:var(--cyan)}html[data-theme=light] .t-free{background:#22c55e1f;color:var(--green);border:1px solid #22c55e66}html[data-theme=light] .t-pro{background:#f5c5421f;color:var(--gold);border:1px solid #c98a0c77}html[data-theme=light] .t-draft{background:#ef44441f;color:#b91c1c;border:1px solid #ef444466}html[data-theme=light] .t-pyq{background:#0a8fb01a;color:var(--cyan);border:1px solid #0a8fb066}html[data-theme=light] .box{background:var(--panel);border:1px solid var(--line)}html[data-theme=light] .box h3{color:var(--cyan)}html[data-theme=light] .btn{background:var(--blue);color:#fff;box-shadow:0 0 14px #1860dc55}html[data-theme=light] .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);box-shadow:none}html[data-theme=light] .part>h3{border-bottom:1px solid var(--line)}html[data-theme=light] .part>h3 small{color:var(--muted)}html[data-theme=light] details.theory{border:1px solid var(--line);background:var(--panel)}html[data-theme=light] .q{background:var(--panel);border:1px solid var(--line)}html[data-theme=light] .q header{color:var(--muted)}html[data-theme=light] .lab{color:var(--cyan)}html[data-theme=light] .src{color:var(--muted)}html[data-theme=light] .fbox{border:1px solid var(--cyan);box-shadow:0 0 10px #0a8fb033}html[data-theme=light] .ftag{background:var(--panel2)}html[data-theme=light] .fig{color:var(--muted)}html[data-theme=light] td{border:1px solid var(--line)}html[data-theme=light] details.ha{border-top:1px solid var(--line)}html[data-theme=light] summary{color:var(--cyan)}html[data-theme=light] .hint,html[data-theme=light] .ans,html[data-theme=light] .note{background:var(--panel2)}html[data-theme=light] .hint span,html[data-theme=light] .ans span,html[data-theme=light] .note span{color:var(--muted)}html[data-theme=light] .ans{border:1px solid #0a8fb055}html[data-theme=light] .ans span{color:var(--cyan)}html[data-theme=light] .note{background:#f5c54214;border:1px solid #c98a0c55}html[data-theme=light] .note span{color:var(--gold)}html[data-theme=light] .lock{border:1px solid #c98a0c55;background:linear-gradient(180deg,#f5c5420d,transparent)}html[data-theme=light] .lock h3{color:var(--gold)}html[data-theme=light] .lock p{color:var(--muted)}html[data-theme=light] .dim{color:var(--muted)}html[data-theme=light] .warn{color:var(--gold)}html[data-theme=light] .toast{background:var(--panel2);border:1px solid var(--cyan);box-shadow:0 0 18px #0a8fb044}html[data-theme=light] .spin{color:var(--muted)}html[data-theme=light] footer{color:var(--muted);border-top:1px solid var(--line)}html[data-theme=light]{--panel:#ffffff;--panel2:#ffffff;--line:#0b1736}html[data-theme=light] body{background:linear-gradient(180deg,#ffffff 0,#f4f7ff 340px)!important}html[data-theme=light] .btn{box-shadow:none}html[data-theme=light] .btn:not(.ghost){background:#1860dc}html[data-theme=light] a.card:hover,html[data-theme=light] button.card:hover{border-color:#1860dc;box-shadow:none}html[data-theme=light] .fbox{box-shadow:none;border-color:#d3ddf2}html[data-theme=light] .toast{box-shadow:0 10px 30px #0008;border-color:#d3ddf2}html[data-theme=light] .lock{background:var(--panel);border-color:var(--line)}html[data-theme=light] .lock h3{color:#53638c}html[data-theme=light] .dev{border:1px solid #c98a0c55;background:#f5c5420d}html[data-theme=light] .nav a{color:var(--muted);border:1px solid transparent}html[data-theme=light] .nav a.on{color:var(--text);border-color:var(--line);background:var(--panel)}html[data-theme=light] label.f{color:var(--muted)}html[data-theme=light] input.i,html[data-theme=light] select.i,html[data-theme=light] textarea.i{background:var(--panel2);border:1px solid var(--line);color:var(--text)}html[data-theme=light] input.i:focus,html[data-theme=light] select.i:focus{outline:none;border-color:#1860dc}html[data-theme=light] .seg button{border:1px solid var(--line);background:var(--panel2);color:var(--muted)}html[data-theme=light] .seg button.on{border-color:#1860dc;color:var(--text);background:#edf2fd}html[data-theme=light] .chip{border:1px solid var(--line);color:var(--muted);background:var(--panel2)}html[data-theme=light] .chip.on{border-color:#1860dc;color:var(--text);background:#edf2fd}html[data-theme=light] .grp{color:var(--cyan)}html[data-theme=light] .pill2{color:var(--muted)}html[data-theme=light] .qtools button{border:1px solid var(--line);color:var(--muted)}html[data-theme=light] .qtools button:hover{color:var(--text);border-color:#1860dc}html[data-theme=light] .statline{color:var(--muted)}html[data-theme=light] .statline b{color:var(--text)}html[data-theme=light] .good{color:var(--green)}html[data-theme=light] .bad{color:#b91c1c}html[data-theme=light] .gold{color:var(--gold)}html[data-theme=light] .sticky-actions{background:linear-gradient(180deg,transparent,#f4f7ff 30%)}html[data-theme=light] input[type=checkbox]{accent-color:#1860dc}html[data-theme=light] [class^="ix-"],html[data-theme=light] [class^="ixo-"]{background:currentColor}html[data-theme=light] .qimgwait{border:1px dashed var(--line,#ccc)}html[data-theme=light] .shot-sheet{background:#000a}html[data-theme=light] .shot-drop{border:2px dashed var(--line)}html[data-theme=light] .shot-drop:hover,html[data-theme=light] .shot-drop.on{border-color:var(--cyan,#0a8fb0)}html[data-theme=light] .shot-stage{border:1px solid var(--line);background:#fff}html[data-theme=light] .shot-box{border:2px solid #0a8fb0;background:#0a8fb014}html[data-theme=light] .shot-box span{background:#0a8fb0;color:#0b1736}html[data-theme=light] .shot-box button{border:0;background:#ef4444;color:#fff}html[data-theme=light] .shot-q img{background:#fff}html[data-theme=light] .shot-edit{border-top:1px dashed var(--line)}html[data-theme=light] .shot-pv{border:1px solid var(--line)}html[data-theme=light] .tabs2 a,html[data-theme=light] .tabs2 span{border:1px solid var(--line);color:var(--muted);background:var(--panel2)}html[data-theme=light] .tabs2 span{color:var(--text);border-color:#1860dc;background:#edf2fd}html[data-theme=light] .tabs2 button{border:1px solid var(--line);color:var(--muted);background:var(--panel2)}html[data-theme=light] .tabs2 button.on{color:var(--text);border-color:#1860dc;background:#edf2fd}html[data-theme=light] .setc{border:1px solid var(--line);background:var(--panel)}html[data-theme=light] .cnt{color:var(--muted)}html[data-theme=light] .cnt button{color:var(--cyan)}html[data-theme=light] .myq .qfoot{color:var(--muted)}html[data-theme=light] .myq .qfoot button{color:var(--text)}html[data-theme=light] .eback{color:var(--cyan)}html[data-theme=light] .ed{border:1px solid var(--line);background:var(--panel)}html[data-theme=light] .edh{border-bottom:1px solid var(--line)}html[data-theme=light] .edf{border-top:1px solid var(--line);background:var(--panel)}html[data-theme=light] .et{color:var(--muted)}html[data-theme=light] .keys button{border:1px solid var(--line);background:var(--panel2);color:var(--text)}html[data-theme=light] .keys button:hover{border-color:var(--blue)}html[data-theme=light] .keys .more{color:var(--cyan)}html[data-theme=light] .optrow .ok{border:1px solid var(--line);background:var(--panel2);color:var(--muted)}html[data-theme=light] .optrow .ok:hover{border-color:var(--green)}html[data-theme=light] .optrow .ok.on{background:#16a34a;border-color:#16a34a;color:#fff}html[data-theme=light] .xtra{border-top:1px solid var(--line)}html[data-theme=light] .xtra details{border-bottom:1px solid var(--line)}html[data-theme=light] .xtra summary{color:var(--text)}html[data-theme=light] .xtra summary span{color:var(--muted)}html[data-theme=light] .edwarn{color:var(--gold)}html[data-theme=light] .keyl{color:var(--muted)}html[data-theme=light] .keyl b{color:var(--text)}html[data-theme=light] .selbar{background:linear-gradient(180deg,transparent,#f4f7ff 35%)}html[data-theme=light] .also .ac{border:1px solid var(--line)}html[data-theme=light] .also .ac:has(input:checked){border-color:#0a8fb0;color:#0a8fb0;background:#0a8fb014}html[data-theme=light] .also input{accent-color:#0a8fb0}html[data-theme=light] .bankrow button.arm{border-color:var(--gold);color:var(--gold)}html[data-theme=light] .bankrow b{color:var(--text)}html[data-theme=light] .bankrow b.live{color:var(--green)}html[data-theme=light] .alsoc{color:var(--muted)}html[data-theme=light] .top .tback{border:1px solid var(--line);color:var(--text)}html[data-theme=light] .top .tback:hover{border-color:var(--cyan)}html[data-theme=light] img.logo{background:#edf2fd;box-shadow:none}html[data-theme=light]{--bg:#f4f7ff;--panel:#fff;--panel2:#edf2fd;--line:#d3ddf2;--blue:#1d5fe0;--cyan:#0a8fb0;--gold:#c98a0c;--text:#0b1736;--muted:#53638c;--green:#16a34a;--red:#dc2626;color-scheme:light}html[data-theme=light] body{background:radial-gradient(800px 400px at 85% -10%,#0a8fb014,transparent 60%),var(--bg)}html[data-theme=light] .srcb.on{background:#1860dc12}html[data-theme=light] .top{background:#f4f7fff2}html[data-theme=light] .tabs2 button.on{background:var(--blue);border-color:var(--blue);color:#fff}html[data-theme=light] .tabs2 span{background:var(--blue);border-color:var(--blue);color:#fff}html[data-theme=graphite]{--bg:#1c1b1b;--panel:#242423;--panel2:#2c2b2a;--line:#3c3b39;--blue:#6292da;--cyan:#6292da;--text:#e8e6e3;--muted:#b3b1af}html[data-theme=graphite],html[data-theme=graphite] body{background:var(--bg);color:var(--text)}html[data-theme=graphite] body{background:radial-gradient(800px 400px at 85% -10%,#6292da1f,transparent 60%),radial-gradient(700px 400px at -10% 10%,#6292da24,transparent 60%),var(--bg)}html[data-theme=graphite] a{color:var(--cyan)}html[data-theme=graphite] button{color:inherit;border:none;background:none}html[data-theme=graphite] .top{border-bottom:1px solid var(--line);background:#1c1b1be0}html[data-theme=graphite] .brand{color:var(--text)}html[data-theme=graphite] .logo{color:#fff;background:linear-gradient(135deg,var(--blue),var(--cyan));box-shadow:0 0 18px #6292da73}html[data-theme=graphite] .brand small{color:var(--muted)}html[data-theme=graphite] .plan{border:1px solid var(--line);color:var(--muted)}html[data-theme=graphite] .plan.pro{color:var(--gold);border-color:#f5c54277}html[data-theme=graphite] .crumbs{color:var(--muted)}html[data-theme=graphite] h1 small,html[data-theme=graphite] h2 small{color:var(--cyan)}html[data-theme=graphite] .lead{color:var(--muted)}html[data-theme=graphite] .pace{border-left:3px solid var(--gold);background:#f5c54212}html[data-theme=graphite] .card{background:var(--panel);border:1px solid var(--line);color:var(--text)}html[data-theme=graphite] a.card:hover,html[data-theme=graphite] button.card:hover{border-color:var(--cyan);box-shadow:0 0 16px #6292da33}html[data-theme=graphite] .card .meta{color:var(--muted)}html[data-theme=graphite] .num{background:var(--panel2);border:1px solid var(--line);color:var(--cyan)}html[data-theme=graphite] .t-free{background:#22c55e1f;color:var(--green);border:1px solid #22c55e66}html[data-theme=graphite] .t-pro{background:#f5c5421f;color:var(--gold);border:1px solid #f5c54277}html[data-theme=graphite] .t-draft{background:#ef44441f;color:#ff8a8a;border:1px solid #ef444466}html[data-theme=graphite] .t-pyq{background:#6292da1a;color:var(--cyan);border:1px solid #6292da66}html[data-theme=graphite] .box{background:var(--panel);border:1px solid var(--line)}html[data-theme=graphite] .box h3{color:var(--cyan)}html[data-theme=graphite] .btn{background:var(--blue);color:#fff;box-shadow:0 0 14px #6292da55}html[data-theme=graphite] .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);box-shadow:none}html[data-theme=graphite] .part>h3{border-bottom:1px solid var(--line)}html[data-theme=graphite] .part>h3 small{color:var(--muted)}html[data-theme=graphite] details.theory{border:1px solid var(--line);background:var(--panel)}html[data-theme=graphite] .q{background:var(--panel);border:1px solid var(--line)}html[data-theme=graphite] .q header{color:var(--muted)}html[data-theme=graphite] .lab{color:var(--cyan)}html[data-theme=graphite] .src{color:var(--muted)}html[data-theme=graphite] .fbox{border:1px solid var(--cyan);box-shadow:0 0 10px #6292da33}html[data-theme=graphite] .ftag{background:var(--panel2)}html[data-theme=graphite] .fig{color:var(--muted)}html[data-theme=graphite] td{border:1px solid var(--line)}html[data-theme=graphite] details.ha{border-top:1px solid var(--line)}html[data-theme=graphite] summary{color:var(--cyan)}html[data-theme=graphite] .hint,html[data-theme=graphite] .ans,html[data-theme=graphite] .note{background:var(--panel2)}html[data-theme=graphite] .hint span,html[data-theme=graphite] .ans span,html[data-theme=graphite] .note span{color:var(--muted)}html[data-theme=graphite] .ans{border:1px solid #6292da55}html[data-theme=graphite] .ans span{color:var(--cyan)}html[data-theme=graphite] .note{background:#f5c54214;border:1px solid #f5c54255}html[data-theme=graphite] .note span{color:var(--gold)}html[data-theme=graphite] .lock{border:1px solid #f5c54255;background:linear-gradient(180deg,#f5c5420d,transparent)}html[data-theme=graphite] .lock h3{color:var(--gold)}html[data-theme=graphite] .lock p{color:var(--muted)}html[data-theme=graphite] .dim{color:var(--muted)}html[data-theme=graphite] .warn{color:var(--gold)}html[data-theme=graphite] .toast{background:var(--panel2);border:1px solid var(--cyan);box-shadow:0 0 18px #6292da44}html[data-theme=graphite] .spin{color:var(--muted)}html[data-theme=graphite] footer{color:var(--muted);border-top:1px solid var(--line)}html[data-theme=graphite]{--panel:#242322;--panel2:#2a2928;--line:#343332}html[data-theme=graphite] body{background:linear-gradient(180deg,#232221 0,#1c1b1b 340px)!important}html[data-theme=graphite] .btn{box-shadow:none}html[data-theme=graphite] .btn:not(.ghost){background:#6292da}html[data-theme=graphite] a.card:hover,html[data-theme=graphite] button.card:hover{border-color:#6292da;box-shadow:none}html[data-theme=graphite] .fbox{box-shadow:none;border-color:#464543}html[data-theme=graphite] .toast{box-shadow:0 10px 30px #0008;border-color:#464543}html[data-theme=graphite] .lock{background:var(--panel);border-color:var(--line)}html[data-theme=graphite] .lock h3{color:#b9b8b5}html[data-theme=graphite] .dev{border:1px solid #f5c54255;background:#f5c5420d}html[data-theme=graphite] .nav a{color:var(--muted);border:1px solid transparent}html[data-theme=graphite] .nav a.on{color:var(--text);border-color:var(--line);background:var(--panel)}html[data-theme=graphite] label.f{color:var(--muted)}html[data-theme=graphite] input.i,html[data-theme=graphite] select.i,html[data-theme=graphite] textarea.i{background:var(--panel2);border:1px solid var(--line);color:var(--text)}html[data-theme=graphite] input.i:focus,html[data-theme=graphite] select.i:focus{outline:none;border-color:#6292da}html[data-theme=graphite] .seg button{border:1px solid var(--line);background:var(--panel2);color:var(--muted)}html[data-theme=graphite] .seg button.on{border-color:#6292da;color:var(--text);background:#363534}html[data-theme=graphite] .chip{border:1px solid var(--line);color:var(--muted);background:var(--panel2)}html[data-theme=graphite] .chip.on{border-color:#6292da;color:var(--text);background:#363534}html[data-theme=graphite] .grp{color:var(--cyan)}html[data-theme=graphite] .pill2{color:var(--muted)}html[data-theme=graphite] .qtools button{border:1px solid var(--line);color:var(--muted)}html[data-theme=graphite] .qtools button:hover{color:var(--text);border-color:#6292da}html[data-theme=graphite] .statline{color:var(--muted)}html[data-theme=graphite] .statline b{color:var(--text)}html[data-theme=graphite] .good{color:var(--green)}html[data-theme=graphite] .bad{color:#ff8a8a}html[data-theme=graphite] .gold{color:var(--gold)}html[data-theme=graphite] .sticky-actions{background:linear-gradient(180deg,transparent,#1c1b1b 30%)}html[data-theme=graphite] input[type=checkbox]{accent-color:#6292da}html[data-theme=graphite] [class^="ix-"],html[data-theme=graphite] [class^="ixo-"]{background:currentColor}html[data-theme=graphite] .qimgwait{border:1px dashed var(--line,#ccc)}html[data-theme=graphite] .shot-sheet{background:#000a}html[data-theme=graphite] .shot-drop{border:2px dashed var(--line)}html[data-theme=graphite] .shot-drop:hover,html[data-theme=graphite] .shot-drop.on{border-color:var(--cyan,#6292da)}html[data-theme=graphite] .shot-stage{border:1px solid var(--line);background:#fff}html[data-theme=graphite] .shot-box{border:2px solid #6292da;background:#6292da14}html[data-theme=graphite] .shot-box span{background:#6292da;color:#1f1f1e}html[data-theme=graphite] .shot-box button{border:0;background:#ef4444;color:#fff}html[data-theme=graphite] .shot-q img{background:#fff}html[data-theme=graphite] .shot-edit{border-top:1px dashed var(--line)}html[data-theme=graphite] .shot-pv{border:1px solid var(--line)}html[data-theme=graphite] .tabs2 a,html[data-theme=graphite] .tabs2 span{border:1px solid var(--line);color:var(--muted);background:var(--panel2)}html[data-theme=graphite] .tabs2 span{color:var(--text);border-color:#6292da;background:#363534}html[data-theme=graphite] .tabs2 button{border:1px solid var(--line);color:var(--muted);background:var(--panel2)}html[data-theme=graphite] .tabs2 button.on{color:var(--text);border-color:#6292da;background:#363534}html[data-theme=graphite] .setc{border:1px solid var(--line);background:var(--panel)}html[data-theme=graphite] .cnt{color:var(--muted)}html[data-theme=graphite] .cnt button{color:var(--cyan)}html[data-theme=graphite] .myq .qfoot{color:var(--muted)}html[data-theme=graphite] .myq .qfoot button{color:var(--text)}html[data-theme=graphite] .eback{color:var(--cyan)}html[data-theme=graphite] .ed{border:1px solid var(--line);background:var(--panel)}html[data-theme=graphite] .edh{border-bottom:1px solid var(--line)}html[data-theme=graphite] .edf{border-top:1px solid var(--line);background:var(--panel)}html[data-theme=graphite] .et{color:var(--muted)}html[data-theme=graphite] .keys button{border:1px solid var(--line);background:var(--panel2);color:var(--text)}html[data-theme=graphite] .keys button:hover{border-color:var(--blue)}html[data-theme=graphite] .keys .more{color:var(--cyan)}html[data-theme=graphite] .optrow .ok{border:1px solid var(--line);background:var(--panel2);color:var(--muted)}html[data-theme=graphite] .optrow .ok:hover{border-color:var(--green)}html[data-theme=graphite] .optrow .ok.on{background:#16a34a;border-color:#16a34a;color:#fff}html[data-theme=graphite] .xtra{border-top:1px solid var(--line)}html[data-theme=graphite] .xtra details{border-bottom:1px solid var(--line)}html[data-theme=graphite] .xtra summary{color:var(--text)}html[data-theme=graphite] .xtra summary span{color:var(--muted)}html[data-theme=graphite] .edwarn{color:var(--gold)}html[data-theme=graphite] .keyl{color:var(--muted)}html[data-theme=graphite] .keyl b{color:var(--text)}html[data-theme=graphite] .selbar{background:linear-gradient(180deg,transparent,#1c1b1b 35%)}html[data-theme=graphite] .also .ac{border:1px solid var(--line)}html[data-theme=graphite] .also .ac:has(input:checked){border-color:#6292da;color:#6292da;background:#6292da14}html[data-theme=graphite] .also input{accent-color:#6292da}html[data-theme=graphite] .bankrow button.arm{border-color:var(--gold);color:var(--gold)}html[data-theme=graphite] .bankrow b{color:var(--text)}html[data-theme=graphite] .bankrow b.live{color:var(--green)}html[data-theme=graphite] .alsoc{color:var(--muted)}html[data-theme=graphite] .top .tback{border:1px solid var(--line);color:var(--text)}html[data-theme=graphite] .top .tback:hover{border-color:var(--cyan)}html[data-theme=graphite] img.logo{background:#393836;box-shadow:none}html[data-theme=graphite]{--bg:#1a1a19;--panel:#252423;--panel2:#292928;--line:#333231;--blue:#6292da;--cyan:#6292da;--gold:#d9b25a;--text:#e8e6e3;--muted:#b9b8b5;color-scheme:dark}html[data-theme=graphite] body{background:radial-gradient(900px 420px at 88% -12%,#6292da1f,transparent 60%),#1a1a19}html[data-theme=graphite] .srcb.on{background:#6292da1f}html[data-theme=graphite] .top{background:#1c1c1bee}}</style>
 </head>
 <body>
 <header class="top">
@@ -92,23 +108,39 @@ function grabChoice(s) {
 }
 const autoLay = opts => { const n = Math.max(...opts.map(o => o.trim().length)); return n <= 14 ? 'row' : n <= 34 ? 'two' : 'one'; };
 const TYPES = [['sc', 'Single correct'], ['mc', 'Multiple correct'], ['num', 'Numerical'], ['match', 'Matching'], ['subj', 'Subjective']];
-const SNIPS = [['\\choice', '\\choice{', '}{}{}{}'], ['$x$', '$', '$'], ['\\frac{a}{b}', '\\frac{', '}{}'], ['\\sqrt{x}', '\\sqrt{', '}'], ['x^{n}', '^{', '}'], ['x_{n}', '_{', '}'],
-  ['\\int_a^b', '\\int_{', '}^{} '], ['\\sum', '\\sum_{r=1}^{n} ', ''], ['\\lim', '\\lim_{x\\to ', '} '], ['\\vec{a}', '\\vec{', '}'],
-  ['matrix', '\\begin{bmatrix} ', ' \\\\  \\end{bmatrix}'], ['\\theta', '\\theta', ''], ['\\pi', '\\pi', ''], ['\\le', '\\le ', ''], ['\\ne', '\\ne ', ''], ['\\in', '\\in ', ''], ['\\mathbb{R}', '\\mathbb{R}', '']];
+/* maths buttons, as in the screenshot window (shot.js): label, what goes in (¦ = cursor or the selected text), tooltip */
+const KEYS = [['a/b', '\\frac{¦}{}', 'Fraction'], ['x²', '^{¦}', 'Power'], ['x₁', '_{¦}', 'Subscript'], ['√', '\\sqrt{¦}', 'Square root'], ['|x|', '\\left|¦\\right|', 'Modulus'], ['≤', '\\le ', 'Less than or equal'], ['≥', '\\ge ', 'Greater than or equal'], ['≠', '\\ne ', 'Not equal'],
+  ['π', '\\pi ', 'Pi'], ['θ', '\\theta ', 'Theta'], ['∫', '\\int_{¦}^{} ', 'Integral'], ['lim', '\\lim_{x \\to ¦} ', 'Limit']];
+const KEYS2 = [['Σ', '\\sum_{r=1}^{n} ¦', 'Sum'], ['vec', '\\vec{¦}', 'Vector'], ['∞', '\\infty ', 'Infinity'], ['matrix', '\\begin{bmatrix} ¦ & \\\\ & \\end{bmatrix}', 'Matrix'], ['∈', '\\in ', 'Belongs to'], ['ℝ', '\\mathbb{R}', 'Real numbers'], ['α', '\\alpha ', 'Alpha'], ['β', '\\beta ', 'Beta'], ['→', '\\to ', 'Arrow'], ['(i) (ii)', '\n(i) ¦\n(ii) ', 'Parts on new lines'], ['\\choice', '\\choice{¦}{}{}{}', 'Four options in one line of LaTeX']];
+const inMath = t => (t.replace(/\\\$/g, '').match(/\$/g) || []).length % 2 === 1;
+function put(ta, tpl, plain) {
+  const a = ta.selectionStart ?? ta.value.length, b = ta.selectionEnd ?? a, sel = ta.value.slice(a, b), maths = inMath(ta.value.slice(0, a));
+  const t = tpl === '$' ? '$¦$' : plain || maths ? tpl : '$' + tpl.trimEnd() + '$', at = t.indexOf('¦'), txt = t.replace('¦', () => sel);
+  ta.focus();
+  if (!document.execCommand('insertText', false, txt)) { ta.setRangeText(txt, a, b, 'end'); ta.dispatchEvent(new Event('input', { bubbles: true })); }   // execCommand keeps Ctrl+Z working
+  const c = a + (at < 0 ? txt.length : at + sel.length); ta.setSelectionRange(c, c);
+}
+/* The print preview is always white paper, so its colours stay out of the page's <style> blocks, which kit-themes.py recolours. */
+document.head.appendChild(Object.assign(document.createElement('style'), { textContent: `
+.paper{background:#fff;color:#14182b;border:1px solid var(--line);border-radius:10px;padding:16px 18px;font:15.5px/1.55 "Source Serif 4",Georgia,serif;display:flex;gap:9px;overflow-x:auto;min-height:110px}
+.paper>b{font:700 15px/1.6 Inter,sans-serif;color:#1d4fc4}.paper>div{flex:1;min-width:0}.paper p{margin:0 0 6px}.paper img{max-width:100%;max-height:260px;margin:6px 0}
+.paper ol.po{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px 18px}.paper ol.po.two{grid-template-columns:1fr 1fr}.paper ol.po.row{grid-template-columns:repeat(4,auto)}.paper ol.po b{font-weight:600;color:#0b1f4d;margin-right:6px}
+.paper em{font-style:normal;color:#6b7799}.paper .psol{border-top:1px dashed #c5cee6;margin-top:12px;padding-top:8px}.paper .psol small{font:600 12px Inter,sans-serif;color:#53638c}` }));
 /* 3 Dec 2026 (AK: "My Questions should be a page"): one page with two tabs, Written by me (New question + every question
  * you wrote) and Saved sets (the sets you collect in the PYQ Bank; they live in Teach's mt_sets on this device and in your account). */
 let TAB = location.hash === '#sets' ? 'sets' : 'mine';
 const SETS = () => { try { return Object.entries(JSON.parse(localStorage.getItem('mt_sets') || '{}') || {}).filter(([, s]) => s && !s.deleted).map(([id, s]) => ({ id, ...s })).sort((a, b) => (b.updated || 0) - (a.updated || 0)); } catch (e) { return []; } };
 const tabsHtml = () => `<div class="tabs2" role="tablist"><button data-tab="mine" role="tab" class="${TAB === 'mine' ? 'on' : ''}">Written by me</button><button data-tab="sets" role="tab" class="${TAB === 'sets' ? 'on' : ''}">Saved sets<em>${SETS().length || ''}</em></button></div>`;
 const INTRO = `<h1><small>Mathemission Teach</small>My Questions</h1>
-  <p class="lead">Write a new question, or find one you wrote before. In LaTeX with a live preview; use them in worksheets on their own or mixed with PYQs and test-series questions.</p>`;
+  <p class="lead">Every question you wrote, ready for your worksheets.</p>`;
+const head = () => `<div class="mhead"><div>${INTRO}</div>${TAB === 'sets' ? '' : '<div class="actions"><button class="btn ghost" id="shot"><i class=ix-image></i>From a screenshot</button><button class="btn" id="new"><i class=ix-plus></i>Write a question</button></div>'}</div>` + tabsHtml();
 /* in Teach's laptop workspace this page sits in a tab: open a set there; otherwise go to Teach */
 const inTeach = () => { try { return window.parent !== window && window.parent.__mmOpenSet ? window.parent : null; } catch (e) { return null; } };
 function openSetInTeach(id) { const p = inTeach(); if (p) p.__mmOpenSet(id); else location.href = '/?go=set&id=' + encodeURIComponent(id); }
 function openBankInTeach() { const p = inTeach(); if (p && p.__mmShow) { try { p.document.querySelector('.wsrib [data-go-ws="bank"]').click(); return; } catch (e) {} } location.href = '/?go=bank'; }
 function drawSets() {
   const sets = SETS();
-  app.innerHTML = INTRO + tabsHtml() + (sets.length ? `<p class="small dim">Sets of questions you collect in the PYQ Bank with <b>Add to set</b>. Open one to teach from it, put it on a board, or print it.</p>
+  app.innerHTML = head() + (sets.length ? `<p class="small dim">Sets of questions you collect in the PYQ Bank with <b>Add to set</b>. Open one to teach from it, put it on a board, or print it.</p>
     <div class="setgrid">${sets.map(s => `<div class="setc"><b>${esc(s.name || 'Set')}</b><p class="small dim">${(s.ids || []).length} question${(s.ids || []).length === 1 ? '' : 's'}${s.updated ? ' · ' + new Date(s.updated).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : ''}</p>
       <div class="row2"><button class="btn" data-open="${esc(s.id)}">Open</button>${(s.ids || []).length ? `<a class="btn ghost" href="/worksheet/#set=${encodeURIComponent(s.id)}"><i class=ix-printer></i>Worksheet</a>` : ''}</div></div>`).join('')}</div>`
     : `<div class="box"><h3>No saved sets yet</h3><p class="small">In the PYQ Bank, open a question and tap <b><i class=ix-plus></i>Add to set</b>. Sets are ready for a class, a board or a worksheet.</p><button class="btn" id="toBank">Open the PYQ Bank</button></div>`);
@@ -128,7 +160,7 @@ const chName = id => (CH.find(c => c.id === +id) || {}).name || '';
   [CH, ALL] = await Promise.all([K.chapters(), K.myQuestions()]);
   if (K.S.admin) await loadBank();
   draw();
-  if (RET) { toast('Write your question and tap Save: it goes straight into your worksheet.'); openEditor(null); }
+  if (RET) openEditor(null);
 })();
 
 function chapOpts(track, sel) {
@@ -145,21 +177,22 @@ function matches(r) {
 
 function draw() {
   if (TAB === 'sets') return drawSets();
-  const rows = list(), shown = rows.filter(matches);
-  app.innerHTML = INTRO + tabsHtml() + `
-    <div class="actions" style="margin-top:0"><button class="btn" id="new"><i class=ix-plus></i>New question</button>${rows.length ? '<button class="btn ghost" id="tex" title="Your questions as one .tex file (the ticked ones, or all that match the filters)"><i class=ix-download></i>Export as .tex</button>' : ''}</div>
-    <div id="edslot"></div>
-    ${rows.length ? `<div class="tools">
-      <select class="i" id="fTrack"><option value="">Both exams</option><option value="adv" ${F.track === 'adv' ? 'selected' : ''}>JEE Advanced</option><option value="main" ${F.track === 'main' ? 'selected' : ''}>JEE Main</option></select>
-      <select class="i" id="fChap"><option value="">All chapters</option>${chapOpts(F.track, F.chap)}</select>
-      <select class="i" id="fType"><option value="">All types</option>${TYPES.map(([k, n]) => `<option value="${k}" ${F.type === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
-      <input class="i" id="fQ" placeholder="Search my questions…" value="${esc(F.q)}"></div>
-      <p class="small dim">${shown.length} of ${rows.length} question${rows.length === 1 ? '' : 's'}. Tick questions to make a worksheet from them.</p>` : ''}
-    <div id="list">${shown.map(card).join('') || (rows.length ? '<p class="dim">No question matches.</p>' : `<div class="box"><h3>Start your own question bank</h3><p class="small">Tap <b><i class=ix-plus></i>New question</b>. Type the question with LaTeX maths between dollar signs, for example <code>$\\frac{1}{2}$</code>, and see it rendered as you type.</p></div>`)}</div>
-    <div class="selbar ${SEL.size ? '' : 'hidden'}" id="selbar"><button class="btn" id="mk"><i class=ix-printer></i>Make a worksheet (${SEL.size})</button><button class="btn ghost" id="texSel"><i class=ix-download></i>.tex</button><button class="btn ghost" id="clr">Clear</button></div>`;
+  app.classList.remove('editing');
+  const rows = list(), shown = rows.filter(matches), filt = F.track || F.chap || F.type || F.q;
+  app.innerHTML = head() + `
+    ${rows.length > 4 || filt ? `<div class="tools">
+      <input class="i" id="fQ" placeholder="Search my questions…" aria-label="Search my questions" value="${esc(F.q)}">
+      <select class="i" id="fTrack" aria-label="Exam"><option value="">Both exams</option><option value="adv" ${F.track === 'adv' ? 'selected' : ''}>JEE Advanced</option><option value="main" ${F.track === 'main' ? 'selected' : ''}>JEE Main</option></select>
+      <select class="i" id="fChap" aria-label="Chapter"><option value="">All chapters</option>${chapOpts(F.track, F.chap)}</select>
+      <select class="i" id="fType" aria-label="Type"><option value="">All types</option>${TYPES.map(([k, n]) => `<option value="${k}" ${F.type === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>` : ''}
+    ${rows.length ? `<div class="cnt"><span>${filt ? `${shown.length} of ` : ''}${rows.length} question${rows.length === 1 ? '' : 's'} · tick some to make a worksheet</span><button id="tex" title="Your questions as one .tex file (the ticked ones, or all that match the filters)"><i class=ix-download></i>Export as LaTeX</button></div>` : ''}
+    <div id="list">${shown.map(card).join('') || (rows.length ? '<p class="dim">No question matches.</p>' : `<div class="box"><h3>Start your own question bank</h3><p class="small">Paste a screenshot of a question and Teach types it for you, or write one yourself. You see it as it will print, while you type.</p></div>`)}</div>
+    <div class="selbar ${SEL.size ? '' : 'hidden'}" id="selbar"><button class="btn" id="mk"><i class=ix-printer></i>Make a worksheet (${SEL.size})</button><button class="btn ghost" id="texSel"><i class=ix-download></i>LaTeX</button><button class="btn ghost" id="clr">Clear</button></div>`;
   const $ = s => app.querySelector(s);
   wireTabs();
   $('#new').onclick = () => openEditor(null);
+  $('#shot').onclick = () => fromShot();
+  app.querySelectorAll('[data-text]').forEach(b => b.onclick = () => fromShot(b.dataset.text));
   if ($('#fTrack')) {
     $('#fTrack').onchange = e => { F.track = e.target.value; F.chap = ''; draw(); };
     $('#fChap').onchange = e => { F.chap = e.target.value; draw(); };
@@ -252,7 +285,7 @@ function card(r) {
     <header><span class="lab">${r.track === 'main' ? 'JEE Main' : 'JEE Advanced'}${r.chapter_id ? ' · ' + esc(chName(r.chapter_id)) : ''}${(r.also || []).length ? `<small class="alsoc"> · also ${esc(r.also.map(chName).filter(Boolean).join(', '))}</small>` : ''}</span><span>${esc(K.typeName(q))}${r.difficulty ? ' · ' + esc(r.difficulty) : ''}</span></header>
     ${K.body(q)}
     <details class="ha"><summary>Answer${r.solution ? ' and solution' : ''}</summary><div class="ans"><span>Key</span>${esc(K.keyText(q))}${r.type === 'subj' && r.marks ? ` · ${r.marks} marks` : ''}</div>${r.solution ? `<div class="hint"><span>Solution</span>${q.sol_html}</div>` : ''}</details>
-    <div class="qtools" style="margin-top:8px"><button data-edit="${esc(r.id)}">Edit</button><button data-del="${esc(r.id)}">Delete</button></div>${K.S.admin ? bankHtml(r) : ''}</article>`;
+    <div class="qfoot qtools"><button data-edit="${esc(r.id)}">Edit</button>${r.img && r.src !== 'screenshot-ai' ? `<button data-text="${esc(r.id)}">Turn into text</button>` : ''}<button data-del="${esc(r.id)}">Delete</button>${K.S.admin ? '<span class="gap"></span>' + bankHtml(r) : ''}</div></article>`;
 }
 
 /* ---------- Add to main bank (admin only, 24 Dec 2026) ----------
@@ -302,7 +335,7 @@ function bankRow(r) {
     stem_html: q.stem_html, options: opt ? q.options : null, answer_key: key, difficulty: r.difficulty || null } };
 }
 function bankHtml(r) {
-  const row = (txt, btn = '') => `<div class="bankrow qtools">${txt}${btn}</div>`, b = (a, t) => `<button data-bank="${a}" data-id="${esc(r.id)}">${t}</button>`;
+  const row = (txt, btn = '') => `<div class="bankrow">${txt}${btn}</div>`, b = (a, t) => `<button data-bank="${a}" data-id="${esc(r.id)}">${t}</button>`;
   if (!BANK) return row('Main bank: couldn’t check. Reload the page to try again.');
   const B = BANK[r.id];
   if (!B) return row('', b('add', 'Add to main bank'));
@@ -368,137 +401,187 @@ async function bankTap(btn) {
   } catch (e) { btn.disabled = false; btn.dataset.arm = ''; btn.classList.remove('arm'); btn.textContent = 'Try again'; toast('Couldn’t save: ' + (e.message || e)); }
 }
 
-/* ---------- editor ---------- */
+/* ---------- from a screenshot (the Worksheet Builder's window, shot.js) ---------- */
+async function fromShot(id) {
+  if (!K.S.user) return toast('Sign in first: picture questions are saved in your account.');
+  try { if (!window.MMShot) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = '/worksheet/shot.js?v=6'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }); }
+  catch (e) { return toast('Couldn’t open the screenshot tool. Check your connection.'); }
+  const onDone = recs => { recs.forEach(r => { ALL[r.id] = r; }); toast(recs.length > 1 ? `${recs.length} questions saved.` : 'Question saved.'); draw(); };
+  if (!id) return window.MMShot.open({ track: F.track || 'adv', chapters: CH, mine: true, onDone });
+  await K.loadQimgs([id]);
+  if (!K.qimg(id)) return toast('Picture not found. Check your connection.');
+  window.MMShot.edit({ rec: ALL[id], read: true, data: K.qimg(id), chapters: CH, mine: true, onDone });
+}
+
+/* ---------- editor (redesigned 26 Dec 2026): the form on the left, the question as it will print on the right.
+ * The list is out of the way while writing. What most questions don't need (solution, more chapters, board layout) stays folded. ---------- */
+let LAST = null;   // exam, chapter, difficulty and type of the question just saved, for "Save and write another"
 function openEditor(id) {
   if (!id && !K.pro() && list().length >= FREE_MAX) return toast(`Free plan: up to ${FREE_MAX} questions of your own. Teach Pro is unlimited.`);
   EDIT = id || '';
-  const r = id ? JSON.parse(JSON.stringify(ALL[id])) : { track: F.track || 'adv', chapter_id: F.chap || '', type: 'sc', stem: '', options: ['', '', '', ''], ans: 0, difficulty: 'Moderate', solution: '', marks: 4 };
+  const back = scrollY;
+  const r = id ? JSON.parse(JSON.stringify(ALL[id])) : { track: F.track || 'adv', chapter_id: F.chap || '', type: 'sc', difficulty: 'Moderate', marks: 4, ...LAST, stem: '', options: ['', '', '', ''], ans: null, solution: '' };
   if (!r.options || r.options.length < 4) r.options = [...(r.options || []), '', '', '', ''].slice(0, 4);
-  const slot = app.querySelector('#edslot');
-  slot.innerHTML = `<div class="ed">
-    <h3 style="margin-bottom:6px">${id ? 'Edit question' : 'New question'}</h3>
-    <div class="row3">
-      <div><label class="f">Exam</label><select class="i" id="eTrack"><option value="adv" ${r.track !== 'main' ? 'selected' : ''}>JEE Advanced</option><option value="main" ${r.track === 'main' ? 'selected' : ''}>JEE Main</option></select></div>
-      <div><label class="f">Chapter</label><select class="i" id="eChap"><option value="">Choose…</option>${chapOpts(r.track, r.chapter_id)}</select></div>
-      <div><label class="f">Difficulty</label><select class="i" id="eDiff">${['Easy', 'Moderate', 'Difficult'].map(d => `<option ${r.difficulty === d ? 'selected' : ''}>${d}</option>`).join('')}</select></div>
-    </div>
-    <label class="f">Also covers <span class="dim">(optional, up to 3 more chapters)</span></label>
-    <div class="also" id="eAlso"></div>
-    <label class="f">Type</label>
-    <div class="seg" id="eType">${TYPES.map(([k, n]) => `<button data-v="${k}" class="${r.type === k ? 'on' : ''}">${n}</button>`).join('')}</div>
-    ${r.img ? `<label class="f">Picture <span class="pill2">(from a screenshot; it prints as the question)</span></label>${K.qimgHtml(r)}` : ''}
-    <label class="f">${r.img ? 'Text above the picture <span class="pill2">(optional)</span>' : 'Question <span class="pill2">(maths between $…$; a blank line starts a new paragraph)</span>'}</label>
-    <div class="snips" data-for="eStem">${SNIPS.map(([l], i) => `<button data-s="${i}" type="button">${esc(l)}</button>`).join('')}</div>
-    <textarea class="i" id="eStem" placeholder="Let $f(x)=x^2-3x+2$. Then the number of real roots of $f(f(x))=0$ is">${esc(r.stem)}</textarea>
-    <div class="pv" id="pStem"></div>
-    <div id="eOpts"></div>
-    <div id="eAns"></div>
-    <label class="f">Solution <span class="pill2">(optional; goes into the solutions booklet)</span></label>
-    <textarea class="i" id="eSol" style="min-height:70px">${esc(r.solution || '')}</textarea>
-    <div class="pv" id="pSol"></div>
-    <div class="actions"><button class="btn" id="eSave">Save</button><button class="btn ghost" id="eCancel">${RET ? 'Back to my worksheet' : 'Cancel'}</button>${id || RET ? '' : '<button class="btn ghost" id="eSaveNew">Save and add another</button>'}</div>
-  </div>`;
-  const $ = s => slot.querySelector(s);
-  let focused = $('#eStem');
-  const preview = (src, out) => { out.innerHTML = K.texToHtml(src.value); typeset(out); };
-  const live = (src, out) => { let t; src.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => preview(src, out), 350); }); src.addEventListener('focus', () => { focused = src; }); preview(src, out); };
-  const drawOpts = () => {
-    const t = r.type;
-    if (['sc', 'mc', 'match'].includes(t)) {
-      const LAYS = [['', 'Auto'], ['row', 'One row'], ['two', '2 × 2'], ['one', 'One per line']];
-      $('#eOpts').innerHTML = `<label class="f">Options <span class="pill2">(tap the letter to mark ${t === 'mc' ? 'every correct option' : 'the correct one'}; or write <code>\\choice{…}{…}{…}{…}</code> in the question)</span></label>` +
-        r.options.map((o, j) => `<div class="optrow"><button type="button" class="ok ${t === 'mc' ? ((r.ans || []).includes?.(j) ? 'on' : '') : (r.ans === j ? 'on' : '')}" data-ok="${j}">${K.LET[j]}</button><div><input class="i" data-o="${j}" value="${esc(o)}" placeholder="Option ${K.LET[j]}"><div class="pv" data-po="${j}"></div></div></div>`).join('') +
-        (t === 'match' ? '<p class="small dim">Matching: write List-I and List-II in the question; each option is a matching such as <code>P→2; Q→3; R→1; S→4</code>.</p>' : '') +
-        `<label class="f">Layout on the board <span class="pill2">(Auto: ${({ row: 'one row', two: '2 × 2', one: 'one per line' })[autoLay(r.options)]} for these options)</span></label><div class="seg" id="eLay">${LAYS.map(([k, n]) => `<button type="button" data-lay="${k}" class="${(r.olay || '') === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
-      slot.querySelectorAll('[data-lay]').forEach(b => b.onclick = () => { r.olay = b.dataset.lay; drawOpts(); });
-      $('#eAns').innerHTML = '';
-      slot.querySelectorAll('[data-o]').forEach(inp => { const out = slot.querySelector(`[data-po="${inp.dataset.o}"]`); inp.oninput = () => { r.options[+inp.dataset.o] = inp.value; }; live(inp, out); });
-      slot.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => {
-        const j = +b.dataset.ok;
-        if (t === 'mc') { const a = Array.isArray(r.ans) ? r.ans : []; r.ans = a.includes(j) ? a.filter(x => x !== j) : [...a, j].sort(); } else r.ans = j;
-        drawOpts();
-      });
-    } else if (t === 'num') {
-      $('#eOpts').innerHTML = '';
-      $('#eAns').innerHTML = `<label class="f">Answer (a number)</label><input class="i" id="eNum" inputmode="decimal" style="max-width:220px" value="${esc(typeof r.ans === 'number' || typeof r.ans === 'string' ? r.ans : '')}" placeholder="e.g. 12 or 0.25">`;
-      $('#eNum').oninput = e => { r.ans = e.target.value.trim(); };
-    } else {
-      $('#eOpts').innerHTML = '';
-      $('#eAns').innerHTML = `<div class="row"><div><label class="f">Marks</label><input class="i" id="eMarks" type="number" min="1" max="20" value="${r.marks || 4}"></div>
-        <div><label class="f">Short answer for the key <span class="pill2">(optional)</span></label><input class="i" id="eSubj" value="${esc(typeof r.ans === 'string' ? r.ans : '')}" placeholder="e.g. $x=2$"></div></div>`;
-      $('#eMarks').oninput = e => { r.marks = Math.max(1, +e.target.value || 4); };
-      $('#eSubj').oninput = e => { r.ans = e.target.value; };
-    }
-  };
-  slot.querySelectorAll('#eType button').forEach(b => b.onclick = () => {
-    const was = r.type; r.type = b.dataset.v;
-    if (r.type === 'mc' && !Array.isArray(r.ans)) r.ans = [];
-    if (['sc', 'match'].includes(r.type) && typeof r.ans !== 'number') r.ans = 0;
-    if (r.type === 'num' && was !== 'num') r.ans = '';
-    if (r.type === 'subj' && was !== 'subj') r.ans = '';
-    slot.querySelectorAll('#eType button').forEach(x => x.classList.toggle('on', x === b)); drawOpts();
-  });
+  if (!id && r.type === 'mc') r.ans = [];
   r.also = (r.also || []).map(Number);
+  const isOpt = () => ['sc', 'mc', 'match'].includes(r.type);
+  const keyBtns = (list, set) => list.map(([l, , tip], k) => `<button type="button" data-${set}="${k}" title="${esc(tip)}" aria-label="${esc(tip)}">${esc(l)}</button>`).join('');
+  app.classList.add('editing');
+  app.innerHTML = `<button class="eback" id="eCancel">‹ ${RET ? 'Back to my worksheet' : 'Back to my questions'}</button><div class="ed">
+    <div class="edh"><h2>${id ? 'Edit question' : 'Write a question'}</h2><div class="seg" id="eType">${TYPES.map(([k, n]) => `<button type="button" data-v="${k}" class="${r.type === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+    <div class="edb">
+      <div class="edl">
+        <p class="et">${r.img ? 'Text above the picture <span>(optional)</span>' : 'Question <span>(maths goes between $ signs)</span>'}</p>
+        <div class="keys"><button type="button" data-k="$" title="Maths: puts $ signs round the selected text">$ $</button>${keyBtns(KEYS, 'k')}<span id="eKeys2" class="hidden" style="display:contents">${keyBtns(KEYS2, 'k2')}</span><button type="button" class="more" id="eMore">More</button></div>
+        <textarea class="i" id="eStem" aria-label="Question text" placeholder="Let $f(x)=x^2-3x+2$. Then the number of real roots of $f(f(x))=0$ is">${esc(r.stem)}</textarea>
+        <div id="eOpts"></div>
+      </div>
+      <div class="edr"><p class="et" style="margin-top:0">How it prints</p><div class="paper"><b>1.</b><div id="ePv"></div></div><p class="edwarn" id="eWarn" hidden></p><p class="keyl" id="eKey"></p></div>
+      <div class="edl">
+        <div class="row3" style="margin-top:16px">
+          <div><p class="et" style="margin-top:0">Exam</p><select class="i" id="eTrack" aria-label="Exam"><option value="adv" ${r.track !== 'main' ? 'selected' : ''}>JEE Advanced</option><option value="main" ${r.track === 'main' ? 'selected' : ''}>JEE Main</option></select></div>
+          <div><p class="et" style="margin-top:0">Chapter</p><select class="i" id="eChap" aria-label="Chapter"><option value="">Choose…</option>${chapOpts(r.track, r.chapter_id)}</select></div>
+          <div><p class="et" style="margin-top:0">Difficulty</p><select class="i" id="eDiff" aria-label="Difficulty">${['Easy', 'Moderate', 'Difficult'].map(d => `<option ${r.difficulty === d ? 'selected' : ''}>${d}</option>`).join('')}</select></div>
+        </div>
+        <div class="xtra">
+          <details ${r.solution ? 'open' : ''}><summary>Solution <span>(optional, for the solutions booklet)</span></summary><textarea class="i" id="eSol" aria-label="Solution" style="min-height:90px">${esc(r.solution || '')}</textarea></details>
+          <details><summary>Also covers other chapters <span id="eAlsoN"></span></summary><div class="also" id="eAlso"></div></details>
+          <details id="eLayBox"><summary>Options on the board <span id="eLayN"></span></summary><div class="seg" id="eLay"></div></details>
+        </div>
+      </div>
+    </div>
+    <div class="edf"><button class="btn" id="eSave">${RET ? 'Save and add to my worksheet' : 'Save the question'}</button><span class="gap"></span>${id || RET ? '' : '<button class="btn ghost" id="eSaveNew">Save and write another</button>'}</div>
+  </div>`;
+  const $ = s => app.querySelector(s), stem = $('#eStem'), sol = $('#eSol');
+  let focused = stem, timer = 0;
+  const grow = ta => { if (ta.scrollHeight > ta.clientHeight) ta.style.height = Math.min(420, ta.scrollHeight + 4) + 'px'; };
+
+  /* right: the whole question as it prints, with its key below */
+  const show = async () => {
+    const out = $('#ePv'); if (!out) return;
+    const texts = [stem.value, ...(isOpt() ? r.options : []), sol.value], o = isOpt() && r.options.some(t => t.trim()) ? r.options : [];
+    out.innerHTML = (stem.value.trim() ? K.texToHtml(stem.value) : r.img ? '' : '<em>Your question appears here as you type.</em>') + K.qimgHtml(r) +
+      (o.length ? `<ol class="po ${r.olay || autoLay(o)}">${o.map((t, j) => `<li><b>(${K.LET[j]})</b>${esc(t)}</li>`).join('')}</ol>` : '') +
+      (sol.value.trim() ? `<div class="psol"><small>Solution (in the booklet)</small>${K.texToHtml(sol.value)}</div>` : '');
+    const k = $('#eKey'), L = (Array.isArray(r.ans) ? r.ans : typeof r.ans === 'number' && isOpt() ? [r.ans] : []).map(j => `(${K.LET[j]})`).join(', ');
+    k.innerHTML = isOpt() ? (L ? `Answer key: <b>${L}</b>` : 'Tap the letter of the correct option.') : r.ans !== null && String(r.ans).trim() ? `Answer key: <b>${esc(String(r.ans))}</b>` : '';
+    const odd = texts.some(inMath), warn = $('#eWarn'), say = m => { warn.hidden = !m; warn.textContent = m; };
+    say(odd ? 'A $ sign is missing: every piece of maths needs one before and one after it.' : '');
+    K.fillQimgs(out); await typeset($('.edr'));
+    if (!odd && out.isConnected && out.querySelector('mjx-merror,[data-mml-node="merror"]')) say('Some maths could not be shown. Check for a missing { } or a wrong command.');
+  };
+  const soon = () => { clearTimeout(timer); timer = setTimeout(show, 300); };
+
+  const drawAns = () => {
+    if (isOpt()) {
+      const on = j => (r.type === 'mc' ? (r.ans || []).includes(j) : r.ans === j);
+      $('#eOpts').innerHTML = `<p class="et">Options <span>(tap the letter of ${r.type === 'mc' ? 'every correct option' : 'the correct one'})</span></p>` +
+        r.options.map((o, j) => `<div class="optrow"><button type="button" class="ok ${on(j) ? 'on' : ''}" data-ok="${j}" aria-pressed="${on(j)}" aria-label="Option ${K.LET[j]} is correct">${K.LET[j]}</button><input class="i" data-o="${j}" value="${esc(o)}" placeholder="Option ${K.LET[j]}" aria-label="Option ${K.LET[j]}"></div>`).join('') +
+        (r.type === 'match' ? '<p class="small dim">Write List-I and List-II in the question. Each option is one matching, such as <code>P→2; Q→3; R→1; S→4</code>.</p>' : '');
+      app.querySelectorAll('[data-o]').forEach(i => { i.oninput = () => { r.options[+i.dataset.o] = i.value; drawLay(); soon(); }; i.onfocus = () => { focused = i; }; });
+      app.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => {
+        const j = +b.dataset.ok;
+        if (r.type === 'mc') { const a = Array.isArray(r.ans) ? r.ans : []; r.ans = a.includes(j) ? a.filter(x => x !== j) : [...a, j].sort(); } else r.ans = j;
+        app.querySelectorAll('[data-ok]').forEach((x, n) => { x.classList.toggle('on', on(n)); x.setAttribute('aria-pressed', on(n)); }); show();
+      });
+    } else if (r.type === 'num') {
+      $('#eOpts').innerHTML = `<p class="et">Answer <span>(a number)</span></p><input class="i" id="eNum" inputmode="decimal" style="max-width:220px" aria-label="Answer" value="${esc(r.ans ?? '')}" placeholder="e.g. 12 or 0.25">`;
+      $('#eNum').oninput = e => { r.ans = e.target.value.trim(); soon(); };
+    } else {
+      $('#eOpts').innerHTML = `<div style="display:grid;grid-template-columns:90px 1fr;gap:12px"><div><p class="et">Marks</p><input class="i" id="eMarks" type="number" min="1" max="20" aria-label="Marks" value="${r.marks || 4}"></div>
+        <div><p class="et">Short answer for the key <span>(optional)</span></p><input class="i" id="eSubj" aria-label="Short answer" value="${esc(typeof r.ans === 'string' ? r.ans : '')}" placeholder="e.g. $x=2$"></div></div>`;
+      $('#eMarks').oninput = e => { r.marks = Math.max(1, +e.target.value || 4); };
+      $('#eSubj').oninput = e => { r.ans = e.target.value; soon(); }; $('#eSubj').onfocus = e => { focused = e.target; };
+    }
+    drawLay();
+  };
+  const drawLay = () => {
+    const LAYS = [['', 'Auto'], ['row', 'One row'], ['two', '2 × 2'], ['one', 'One per line']];
+    $('#eLayBox').hidden = !isOpt(); if (!isOpt()) return;
+    $('#eLayN').textContent = '· ' + (r.olay ? LAYS.find(l => l[0] === r.olay)[1] : `Auto: ${({ row: 'one row', two: '2 × 2', one: 'one per line' })[autoLay(r.options)]}`);
+    $('#eLay').innerHTML = LAYS.map(([k, n]) => `<button type="button" data-lay="${k}" class="${(r.olay || '') === k ? 'on' : ''}">${n}</button>`).join('');
+    app.querySelectorAll('[data-lay]').forEach(b => b.onclick = () => { r.olay = b.dataset.lay; drawLay(); show(); });
+  };
+  const markType = () => app.querySelectorAll('#eType button').forEach(x => x.classList.toggle('on', x.dataset.v === r.type));
+  app.querySelectorAll('#eType button').forEach(b => b.onclick = () => {
+    const was = r.type; if (was === b.dataset.v) return; r.type = b.dataset.v;
+    if (r.type === 'mc') r.ans = typeof r.ans === 'number' && was !== 'num' ? [r.ans] : [];
+    else if (isOpt()) r.ans = Array.isArray(r.ans) && r.ans.length === 1 ? r.ans[0] : ['sc', 'match'].includes(was) && typeof r.ans === 'number' ? r.ans : null;
+    else r.ans = '';
+    markType(); drawAns(); show();
+  });
   const drawAlso = () => {
     const main = +$('#eChap').value || 0, n = r.also.filter(a => a !== main).length;
+    $('#eAlsoN').textContent = n ? '· ' + r.also.filter(a => a !== main).map(chName).join(', ') : '(optional, up to 3)';
     $('#eAlso').innerHTML = CH.filter(c => c.track === r.track && c.id !== main).sort((a, b) => a.syllabus_order - b.syllabus_order)
       .map(c => `<label class="ac ${!r.also.includes(c.id) && n >= 3 ? 'off' : ''}"><input type="checkbox" value="${c.id}" ${r.also.includes(c.id) ? 'checked' : ''}>${esc(c.name)}</label>`).join('');
     $('#eAlso').querySelectorAll('input').forEach(i => i.onchange = () => { const v = +i.value; r.also = i.checked ? [...r.also, v].slice(0, 3) : r.also.filter(x => x !== v); drawAlso(); });
   };
-  drawAlso(); $('#eChap').addEventListener('change', () => { r.also = r.also.filter(a => a !== +$('#eChap').value); drawAlso(); });
+  $('#eChap').onchange = () => { r.also = r.also.filter(a => a !== +$('#eChap').value); drawAlso(); };
   $('#eTrack').onchange = e => { r.track = e.target.value; r.also = []; $('#eChap').innerHTML = '<option value="">Choose…</option>' + chapOpts(r.track, ''); drawAlso(); };
-  slot.querySelectorAll('.snips button').forEach(b => b.onclick = () => {
-    const [, pre, post] = SNIPS[+b.dataset.s], ta = focused || $('#eStem');
-    const a = ta.selectionStart ?? ta.value.length, z = ta.selectionEnd ?? a;
-    ta.value = ta.value.slice(0, a) + pre + ta.value.slice(a, z) + post + ta.value.slice(z);
-    ta.focus(); const c = a + pre.length + (z - a); ta.setSelectionRange(c, c); ta.dispatchEvent(new Event('input'));
-  });
-  live($('#eStem'), $('#pStem')); live($('#eSol'), $('#pSol'));
+  $('.keys').onmousedown = e => e.preventDefault();   // keep the cursor where it is in the text
+  $('.keys').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'eMore') { const off = $('#eKeys2').classList.toggle('hidden'); b.textContent = off ? 'More' : 'Fewer'; return; }
+    const tpl = b.dataset.k === '$' ? '$' : b.dataset.k ? KEYS[+b.dataset.k][1] : KEYS2[+b.dataset.k2][1];
+    put(focused.isConnected ? focused : stem, tpl, /^(\n|\\choice)/.test(tpl));
+  };
+  stem.onfocus = () => { focused = stem; }; sol.onfocus = () => { focused = sol; };
+  sol.oninput = () => { grow(sol); soon(); };
   /* \choice in the question: taken out into the four boxes when pasted, or after a pause in typing (so a half-typed option isn't cut) */
   let chT = 0;
   const takeChoice = () => {
-    const ta = $('#eStem'), g = grabChoice(ta.value); if (!g || g.opts.some(o => !o)) return;   // wait until all four are written
-    ta.value = g.text; r.options = g.opts; r.olay = g.lay;
-    if (!['sc', 'mc', 'match'].includes(r.type)) r.type = g.key && g.key.length > 1 ? 'mc' : 'sc';
+    const g = grabChoice(stem.value); if (!g || g.opts.some(o => !o)) return;   // wait until all four are written
+    stem.value = g.text; r.options = g.opts; r.olay = g.lay;
+    if (!isOpt()) { r.type = g.key && g.key.length > 1 ? 'mc' : 'sc'; r.ans = null; }
     if (g.key && g.key.length) r.ans = r.type === 'mc' ? g.key : g.key[0];
     if (r.type === 'mc' && !Array.isArray(r.ans)) r.ans = [];
-    slot.querySelectorAll('#eType button').forEach(x => x.classList.toggle('on', x.dataset.v === r.type));
-    drawOpts(); preview(ta, $('#pStem'));
+    markType(); drawAns(); show();
     toast(g.key && g.key.length ? 'Options and answer filled in from your LaTeX.' : 'Options filled in from your LaTeX. Tap the letter of the correct one.');
   };
-  $('#eStem').addEventListener('input', e => { clearTimeout(chT); chT = setTimeout(takeChoice, e.inputType === 'insertFromPaste' ? 0 : 1600); });
-  $('#eStem').addEventListener('blur', () => { clearTimeout(chT); takeChoice(); });
-  drawOpts();
+  stem.oninput = e => { grow(stem); soon(); clearTimeout(chT); chT = setTimeout(takeChoice, e.inputType === 'insertFromPaste' ? 0 : 1600); };
+  stem.onblur = () => { clearTimeout(chT); if (stem.isConnected) takeChoice(); };
+
+  const state = () => JSON.stringify([r.track, +$('#eChap').value || 0, $('#eDiff').value, r.type, stem.value.trim(), r.options, r.ans, sol.value.trim(), r.also, r.olay || '', r.marks]);
   const collect = () => {
-    r.stem = $('#eStem').value.trim(); r.solution = $('#eSol').value.trim(); r.chapter_id = +$('#eChap').value || null; r.also = (r.also || []).filter(a => a !== r.chapter_id).slice(0, 3); r.difficulty = $('#eDiff').value;
-    if (!r.stem && !r.img) return toast('Write the question first.'), null;
-    if (['sc', 'mc', 'match'].includes(r.type)) {
+    r.stem = stem.value.trim(); r.solution = sol.value.trim(); r.chapter_id = +$('#eChap').value || null; r.also = r.also.filter(a => a !== r.chapter_id).slice(0, 3); r.difficulty = $('#eDiff').value;
+    if (!r.stem && !r.img) return toast('Write the question first.'), stem.focus(), null;
+    if (isOpt()) {
       r.options = r.options.map(o => o.trim());
       if (r.options.some(o => !o) && !(r.img && r.options.every(o => !o))) return toast(r.img ? 'Fill in all four options, or leave them all empty (they are in the picture).' : 'Fill in all four options.'), null;
-      if (r.type === 'mc' ? !(r.ans || []).length : typeof r.ans !== 'number') return toast('Mark the correct option.'), null;
+      if (r.type === 'mc' ? !(r.ans || []).length : typeof r.ans !== 'number') return toast(r.type === 'mc' ? 'Tap the letters of the correct options.' : 'Tap the letter of the correct option.'), null;
     }
     if (r.type === 'num' && isNaN(parseFloat(String(r.ans).replace('−', '-')))) return toast('Enter the numerical answer.'), null;
+    if (r.type === 'subj' && typeof r.ans !== 'string') r.ans = '';
     return r;
   };
   const doSave = async again => {
+    clearTimeout(chT); takeChoice();
     const rec = collect(); if (!rec) return;
+    app.querySelectorAll('.edf button').forEach(b => { b.disabled = true; });
     rec.id = rec.id || ('q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
     rec.updated = Date.now();
-    if (!['sc', 'mc', 'match'].includes(rec.type)) delete rec.options;
+    if (!isOpt()) delete rec.options;
     ALL[rec.id] = rec;
     const ok = await K.saveMyQuestions(ALL);
     toast(ok ? 'Saved to My Questions.' : 'Saved on this device only (couldn’t reach your account).');
     if (RET) { location.href = '/worksheet/#resume&add=' + encodeURIComponent(rec.id); return; }
     EDIT = null;
-    F.track = ''; F.chap = ''; F.type = ''; F.q = '';
-    draw();
-    if (again) { openEditor(null); }
+    if (again) { LAST = { track: rec.track, chapter_id: rec.chapter_id, difficulty: rec.difficulty, type: rec.type }; return openEditor(null); }
+    LAST = null; F.track = ''; F.chap = ''; F.type = ''; F.q = '';
+    draw(); scrollTo(0, 0);
   };
   $('#eSave').onclick = () => doSave(false);
   if ($('#eSaveNew')) $('#eSaveNew').onclick = () => doSave(true);
-  K.fillQimgs(slot);
-  $('#eCancel').onclick = () => { if (RET) { location.href = '/worksheet/#resume'; return; } EDIT = null; slot.innerHTML = ''; };
-  slot.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  $('#eCancel').onclick = () => {
+    if (state() !== was0 && !confirm('Leave without saving this question?')) return;
+    if (RET) { location.href = '/worksheet/#resume'; return; }
+    EDIT = LAST = null; draw(); scrollTo(0, back);
+  };
+  drawAns(); drawAlso(); show();
+  const was0 = state();
+  grow(stem); if (r.solution) grow(sol);
+  scrollTo(0, 0); stem.focus({ preventScroll: true });
 }
 async function remove(id) {
   if (!confirm('Delete this question from My Questions?' + (BANK && BANK[id] ? ' Its copy in the main bank stays.' : ''))) return;

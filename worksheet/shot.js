@@ -6,7 +6,7 @@
  * Each becomes a My Question with img:true (picture in user_kv teach_qimg_<id>, see kit.js), so it can be used again in any sheet.
  * Dark screenshots are inverted so they print as dark text on white. Crops are at most 1000 px wide.
  * See-through pictures (copied writing with no page behind it) get a page colour first, or they would print as a black box.
- * MMShot.open({ track, chapters, onDone(records) })
+ * MMShot.open({ track, chapters, mine, onDone(records) }); mine = opened on the My Questions page, so it says "Save", not "Add to the sheet"
  * MMShot.edit({ rec, data, chapters, onDone(records) }): a picture question already on the sheet → text (26 Dec 2026) */
 (function () {
 const K = window.MMK, esc = K.esc;
@@ -69,7 +69,7 @@ const CSS = `
 let st = null;   // { pics: [{ img, w, h, dark, boxes:[{x,y,w,h}] }], i, crops:[...], track, chapters, onDone }
 
 function open(o) {
-  st = { pics: [], i: 0, crops: [], track: o.track || 'adv', chapters: o.chapters || [], onDone: o.onDone };
+  st = { pics: [], i: 0, crops: [], track: o.track || 'adv', chapters: o.chapters || [], onDone: o.onDone, mine: !!o.mine };
   document.querySelector('.shot-sheet')?.remove();
   if (!document.getElementById('shotCss')) { const c = document.createElement('style'); c.id = 'shotCss'; c.textContent = CSS; document.head.appendChild(c); }
   const el = document.createElement('div'); el.className = 'shot-sheet';
@@ -271,7 +271,7 @@ function crop(p, b) {
 
 /* ---------- 2. check: picture beside print, type, answer ---------- */
 const TYPES = [['sc', 'Single correct'], ['mc', 'Multiple correct'], ['num', 'Numerical'], ['subj', 'Subjective']];
-const addLabel = () => (st.edit ? 'Save the question' : st.crops.length === 1 ? 'Add to the sheet' : `Add ${st.crops.length} to the sheet`);
+const addLabel = () => (st.edit || (st.mine && st.crops.length === 1) ? 'Save the question' : st.mine ? `Save ${st.crops.length} questions` : st.crops.length === 1 ? 'Add to the sheet' : `Add ${st.crops.length} to the sheet`);
 /* maths buttons: label, what goes in (¦ = where the cursor, or the selected text, goes), tooltip */
 const KEYS = [['a/b', '\\frac{¦}{}', 'Fraction'], ['x²', '^{¦}', 'Power'], ['x₁', '_{¦}', 'Subscript'], ['√', '\\sqrt{¦}', 'Square root'], ['|x|', '\\left|¦\\right|', 'Modulus'], ['≤', '\\le ', 'Less than or equal'], ['≥', '\\ge ', 'Greater than or equal'], ['≠', '\\ne ', 'Not equal'],
   ['π', '\\pi ', 'Pi'], ['θ', '\\theta ', 'Theta'], ['∞', '\\infty ', 'Infinity'], ['∫', '\\int_{¦}^{} ', 'Integral'], ['lim', '\\lim_{x \\to ¦} ', 'Limit']];
@@ -318,7 +318,7 @@ function stageAnswers() {
       ${chs.length ? `<select class="i" id="shChap" aria-label="Chapter (optional)"><option value="">Chapter (optional)</option>${chs.map(ch => `<option value="${ch.id}"${st.edit && +st.edit.chapter_id === +ch.id ? ' selected' : ''}>${esc(ch.name)}</option>`).join('')}</select>` : '<span style="margin-left:auto"></span>'}
       <button class="sw-x" data-x aria-label="Close" title="Close">×</button></div>
     <div class="sw-b">${st.crops.map((q, i) => `<div class="sq shot-q${q.data ? '' : ' one'}" data-i="${i}"><div class="sq-l"></div><div class="sq-r"></div></div>`).join('')}</div>
-    <div class="sw-f"><p>${st.edit ? 'This also changes it in My Questions.' : 'Also saved in My Questions.'}</p>${st.edit ? '' : '<button class="btn ghost" id="shMore"><i class=ix-plus></i>Another picture</button>'}<button class="btn" id="shAdd">${addLabel()}</button></div>`);
+    <div class="sw-f"><p>${st.mine ? '' : st.edit ? 'This also changes it in My Questions.' : 'Also saved in My Questions.'}</p>${st.edit ? '' : '<button class="btn ghost" id="shMore"><i class=ix-plus></i>Another picture</button>'}<button class="btn" id="shAdd">${addLabel()}</button></div>`);
   c.classList.remove('shot-card'); c.classList.add('shot-win');
   const chk = q => (q.checkAns ? ' <span class="lockt">Check this: read from the picture</span>' : '');
   const answer = q => {
