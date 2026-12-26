@@ -1004,7 +1004,7 @@ async function sheet() {
         <div class="qtools" style="margin-top:8px"><button data-a="up">↑</button><button data-a="down">↓</button><button data-a="del">Remove</button></div></article>`; n++; return `<article class="q" data-id="${esc(id)}"><header><span><span class="qn">Q${n}</span>${esc(K.srcText(q))}${q.chapter_id ? ' · ' + esc(chName(q.chapter_id)) : ''}${alsoTag(q)}</span><span>${esc(q.difficulty || '')}${K.kind(q) === 'subj' && q.marks ? ' · ' + q.marks + ' marks' : ''}</span></header>
         ${K.body(q)}
         <details class="ha"><summary>Answer</summary><div class="ans"><span>Key</span>${esc(K.keyText(q))}</div></details>
-        <div class="qtools" style="margin-top:8px"><button data-a="up">↑</button><button data-a="down">↓</button>${q.passage_id ? (q._pass ? '<button data-a="swap">Swap the set</button><button data-a="del">Remove the set</button>' : '') : `${isPic(id) ? '<button data-a="text"><i class=ix-zap></i>Make it editable</button>' : ''}<button data-a="swap">Swap for another</button><button data-a="del">Remove</button>`}</div></article>`; }).join('')}`).join('')}
+        <div class="qtools" style="margin-top:8px"><button data-a="up">↑</button><button data-a="down">↓</button>${q.passage_id ? (q._pass ? '<button data-a="swap">Swap the set</button><button data-a="del">Remove the set</button>' : '') : `${isPic(id) ? '<button data-a="text"><i class=ix-zap></i>Turn into text</button>' : ''}<button data-a="swap">Swap for another</button><button data-a="del">Remove</button>`}</div></article>`; }).join('')}`).join('')}
     ${W.items.length ? '' : '<div class="box"><h3>Your blank worksheet</h3><p class="small">Add questions with the buttons below. They print in the Mathemission design, with sections, marks and an answer key.</p></div>'}
     <div class="box"><h3>Add to this sheet</h3><div class="actions" style="margin-top:6px">
       <button class="btn ghost" id="addMy"><i class=ix-plus></i>From My Questions</button><button class="btn ghost" id="addNew">✎ Write a new question</button>
@@ -1191,11 +1191,11 @@ function pickMine() {
 }
 /* From screenshot (20 Dec 2026, shot.js): pictures → picture questions, saved in My Questions and added to this sheet */
 async function loadShot() {
-  try { if (!window.MMShot) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = '/worksheet/shot.js?v=2'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }); }
+  try { if (!window.MMShot) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = '/worksheet/shot.js?v=3'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }); }
   catch (e) { toast('Couldn’t open the screenshot tool. Check your connection.'); return false; }
   return true;
 }
-/* "Make it editable" on a picture question already on the sheet (26 Dec 2026): read it, check it, save it over the same question */
+/* "Turn into text" on a picture question already on the sheet (26 Dec 2026): read it, check it, save it over the same question */
 async function picToText(id) {
   await K.loadQimgs([id]);
   if (!K.qimg(id)) return toast('Picture not found. Check your connection.');
