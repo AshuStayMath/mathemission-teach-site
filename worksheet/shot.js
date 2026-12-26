@@ -5,7 +5,9 @@
  * 3. Type and answer for each, then "Add to the sheet". Each becomes a My Question with img:true
  *    (picture in user_kv teach_qimg_<id>, see kit.js), so it can be used again in any sheet.
  * Dark screenshots are inverted so they print as dark text on white. Crops are at most 1000 px wide.
- * MMShot.open({ track, chapters, onDone(records) }) */
+ * See-through pictures (copied writing with no page behind it) get a page colour first, or they would print as a black box.
+ * MMShot.open({ track, chapters, onDone(records) })
+ * MMShot.edit({ rec, data, chapters, onDone(records) }): a picture question already on the sheet → text (26 Dec 2026) */
 (function () {
 const K = window.MMK, esc = K.esc;
 const MAXW = 1000, LIMIT = 30;
@@ -19,6 +21,14 @@ function open(o) {
   el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-x]')) close(); });
   document.addEventListener('paste', onPaste);
   stageAdd();
+}
+/* one saved picture question, straight to step 3; its record is updated, not copied */
+function edit(o) {
+  open({ track: o.rec.track, chapters: o.chapters, onDone: o.onDone });
+  st.edit = o.rec;
+  st.crops = [{ type: o.rec.type, ans: o.rec.ans, text: o.rec.stem || '', marks: o.rec.marks || 4, ai: null, keepPic: true, data: o.data }];
+  stageAnswers();
+  box().querySelector('[data-ai]').click();
 }
 function close() { document.removeEventListener('paste', onPaste); document.querySelector('.shot-sheet')?.remove(); st = null; }
 const box = () => document.querySelector('.shot-sheet');
@@ -37,7 +47,7 @@ function stageAdd() {
   drop.ondrop = e => { e.preventDefault(); drop.classList.remove('on'); addFiles([...e.dataTransfer.files]); };
 }
 function onPaste(e) {
-  if (!st) return;
+  if (!st || st.edit) return;
   const files = [...(e.clipboardData || {}).items || []].filter(i => i.type.startsWith('image/')).map(i => i.getAsFile()).filter(Boolean);
   if (files.length) { e.preventDefault(); addFiles(files); }
 }
@@ -54,7 +64,7 @@ function readPic(file) {
     const url = URL.createObjectURL(file), img = new Image();
     img.onload = () => {
       const sc = Math.min(1, 2400 / img.naturalWidth), w = Math.round(img.naturalWidth * sc), h = Math.round(img.naturalHeight * sc);
-      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(img, 0, 0, w, h);
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(img, 0, 0, w, h); fillPage(cv);
       URL.revokeObjectURL(url);
       const found = findQuestions(cv);
       ok({ cv, w, h, dark: found.dark, boxes: found.boxes });
@@ -62,6 +72,18 @@ function readPic(file) {
     img.onerror = () => { URL.revokeObjectURL(url); bad(new Error('bad image')); };
     img.src = url;
   });
+}
+
+/* see-through picture: put white behind dark writing, or a dark page behind light writing */
+function fillPage(cv) {
+  const x = cv.getContext('2d'), v = x.getImageData(0, 0, cv.width, cv.height).data;
+  let clear = 0, n = 0, lum = 0;
+  for (let i = 0; i < v.length; i += 4) { if (v[i + 3] < 128) clear++; else { n++; lum += (v[i] + v[i + 1] + v[i + 2]) / 3; } }
+  const seeThrough = clear > v.length / 4 * 0.02;
+  x.globalCompositeOperation = 'destination-over';
+  x.fillStyle = seeThrough && n && lum / n > 140 ? '#000' : '#fff';
+  x.fillRect(0, 0, cv.width, cv.height);
+  x.globalCompositeOperation = 'source-over';
 }
 
 /* ---------- question finder: rows of ink separated by blank rows; a big gap starts a new question ---------- */
@@ -147,7 +169,7 @@ function crop(p, b) {
   x.fillStyle = p.dark ? '#000' : '#fff'; x.fillRect(0, 0, w, h);
   if (p.dark) x.filter = 'invert(1) hue-rotate(180deg)';
   x.drawImage(p.cv, b.x, b.y, b.w, b.h, 0, 0, w, h);
-  if (p.dark && x.filter === 'none') {   // no canvas filters (old Safari): invert by hand
+  if (p.dark && !('filter' in CanvasRenderingContext2D.prototype)) {   // no canvas filters (old Safari): invert by hand
     const d = x.getImageData(0, 0, w, h); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = 255 - d.data[i]; d.data[i + 1] = 255 - d.data[i + 1]; d.data[i + 2] = 255 - d.data[i + 2]; } x.putImageData(d, 0, 0);
   }
   { // page colour → pure white, so it prints clean (a grey or cream screenshot background, or an inverted dark one)
@@ -161,11 +183,12 @@ function crop(p, b) {
 
 /* ---------- 3. type and answer ---------- */
 const TYPES = [['sc', 'Single correct'], ['mc', 'Multiple correct'], ['num', 'Numerical'], ['subj', 'Subjective']];
+const addLabel = () => (st.edit ? 'Save the question' : `Add ${st.crops.length} to the sheet`);
 function stageAnswers() {
   const chs = st.chapters.filter(ch => ch.track === st.track);
   const c = card(`<h3>Type and answer · ${st.crops.length} question${st.crops.length > 1 ? 's' : ''}</h3>
     <p class="small">The answer goes in the answer key. Each question is also saved in <b>My Questions</b>, so you can use it again.</p>
-    ${chs.length ? `<label class="f">Chapter for these questions <span class="small dim">(optional)</span></label><select class="i" id="shChap"><option value="">No chapter</option>${chs.map(ch => `<option value="${ch.id}">${esc(ch.name)}</option>`).join('')}</select>` : ''}
+    ${chs.length ? `<label class="f">Chapter for these questions <span class="small dim">(optional)</span></label><select class="i" id="shChap"><option value="">No chapter</option>${chs.map(ch => `<option value="${ch.id}"${st.edit && +st.edit.chapter_id === +ch.id ? ' selected' : ''}>${esc(ch.name)}</option>`).join('')}</select>` : ''}
     <div class="shot-list">${st.crops.map((q, i) => `<div class="q shot-q" data-i="${i}">
       <header><span><span class="qn">${i + 1}</span></span></header>
       <img src="${q.data}" alt="Question ${i + 1}">
@@ -173,7 +196,7 @@ function stageAnswers() {
       <div class="shot-ans"></div>
       <div class="shot-ai"></div>
     </div>`).join('')}</div>
-    <div class="actions"><button class="btn" id="shAdd">Add ${st.crops.length} to the sheet</button><button class="btn ghost" id="shBack">Back to the boxes</button><button class="btn ghost" data-x>Cancel</button></div>`);
+    <div class="actions"><button class="btn" id="shAdd">${addLabel()}</button>${st.edit ? '' : '<button class="btn ghost" id="shBack">Back to the boxes</button>'}<button class="btn ghost" data-x>Cancel</button></div>`);
   const drawAns = el => {
     const q = st.crops[+el.dataset.i], a = el.querySelector('.shot-ans');
     const chk = q.checkAns ? ' <span class="lockt">Check this: read from the picture</span>' : '';
@@ -215,6 +238,7 @@ function stageAnswers() {
       q.ai = { stem: d.stem, options: (d.options || []).slice(0, 4), note: d.note || '', has_figure: !!d.has_figure };
       while (q.ai.options.length && q.ai.options.length < 4 && ['sc', 'mc'].includes(d.type)) q.ai.options.push('');
       q.keepPic = !!d.has_figure;
+      if (st.edit) { drawAi(el); return; }   // its type and answer were already set by the teacher
       if (d.type !== q.type) { q.type = d.type; q.ans = q.type === 'mc' ? [] : null; el.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === q.type)); }
       const pa = String(d.printed_answer || '').toUpperCase();   // printed in the picture: pre-selected, marked "check this"
       if (pa && (q.type === 'sc' || q.type === 'mc')) { const idx = [...pa.matchAll(/[A-D1-4]/g)].map(x => 'ABCD1234'.indexOf(x[0]) % 4); if (idx.length) { q.ans = q.type === 'mc' ? [...new Set(idx)].sort() : idx[0]; q.checkAns = true; } }
@@ -243,7 +267,7 @@ function stageAnswers() {
     });
     el.addEventListener('change', e => { if (e.target.matches('[data-keep]')) q.keepPic = e.target.checked; });
   });
-  c.querySelector('#shBack').onclick = () => { st.i = st.pics.length - 1; stageMark(); };
+  if (!st.edit) c.querySelector('#shBack').onclick = () => { st.i = st.pics.length - 1; stageMark(); };
   c.querySelector('#shAdd').onclick = async () => {
     const miss = st.crops.findIndex(q => (q.type === 'sc' && typeof q.ans !== 'number') || (q.type === 'mc' && !(q.ans || []).length) || (q.type === 'num' && isNaN(parseFloat(String(q.ans ?? '').replace('−', '-')))));
     if (miss >= 0) { c.querySelectorAll('.shot-q')[miss].scrollIntoView({ behavior: 'smooth', block: 'center' }); return K.toast(`Question ${miss + 1}: add the answer.`); }
@@ -251,20 +275,21 @@ function stageAnswers() {
     try {
       const chap = +(c.querySelector('#shChap') || {}).value || null, now = Date.now(), recs = [];
       for (const [i, q] of st.crops.entries()) {
-        const id = 'q' + now.toString(36) + i.toString(36) + Math.random().toString(36).slice(2, 5);
+        const id = st.edit ? st.edit.id : 'q' + now.toString(36) + i.toString(36) + Math.random().toString(36).slice(2, 5);
         const pic = !q.ai || q.keepPic || !q.ai.stem.trim();
         if (pic && !await K.saveQimg(id, q.data)) throw new Error('Couldn’t save the pictures to your account. Check your internet and try again.');
         const opts = q.ai && q.ai.options.some(t => t.trim()) ? q.ai.options.map(t => t.trim()) : ['', '', '', ''];
-        recs.push({ id, track: st.track, chapter_id: chap, type: q.type, stem: (q.ai ? q.ai.stem : q.text).trim(), ...(pic ? { img: true } : {}), src: q.ai ? 'screenshot-ai' : 'screenshot',
+        const { img: _img, ...was } = st.edit || {};   // an edited question keeps its other fields (extra chapters, solution, difficulty)
+        recs.push({ difficulty: 'Moderate', solution: '', ...was, id, track: st.track, chapter_id: chap, type: q.type, stem: (q.ai ? q.ai.stem : q.text).trim(), ...(pic ? { img: true } : {}), src: q.ai ? 'screenshot-ai' : 'screenshot',
           ...(q.type === 'sc' || q.type === 'mc' ? { options: opts } : {}), ans: q.type === 'subj' ? (q.ans || '') : q.ans, marks: q.type === 'subj' ? q.marks : 4,
-          difficulty: 'Moderate', solution: '', updated: now });
+          updated: now });
       }
       const all = await K.myQuestions(); recs.forEach(r => { all[r.id] = r; });
       await K.saveMyQuestions(all);
       const done = st.onDone; close(); done && done(recs);
-    } catch (e) { b.disabled = false; b.textContent = `Add ${st.crops.length} to the sheet`; K.toast(esc(e.message)); }
+    } catch (e) { b.disabled = false; b.textContent = addLabel(); K.toast(esc(e.message)); }
   };
 }
 
-window.MMShot = { open, findQuestions };
+window.MMShot = { open, edit, findQuestions };
 })();

@@ -218,6 +218,22 @@ function texToHtml(t) {
  * in its own user_kv row teach_qimg_<id> = { d: dataURL }, so teach_my_questions stays small. Loaded on demand into QIMG. */
 const QIMG = {};
 const qimgKey = id => 'teach_qimg_' + id;
+/* Pictures saved 20–26 Dec 2026 from a see-through screenshot came out as light writing on a black box (shot.js, fixed 26 Dec):
+ * turn those back to dark writing on white when they load. A picture saved properly never has a black edge all round. */
+async function unblack(d) {
+  if (!d) return d;
+  try {
+    const im = new Image(); im.src = d; await im.decode();
+    const c = document.createElement('canvas'), w = c.width = im.naturalWidth, h = c.height = im.naturalHeight, x = c.getContext('2d');
+    x.drawImage(im, 0, 0);
+    const p = x.getImageData(0, 0, w, h), v = p.data; let n = 0, black = 0;
+    const see = (a, b) => { const i = (b * w + a) * 4; n++; if (v[i + 3] > 250 && v[i] + v[i + 1] + v[i + 2] < 36) black++; };
+    for (let a = 0; a < w; a += 4) { see(a, 0); see(a, h - 1); } for (let b = 0; b < h; b += 4) { see(0, b); see(w - 1, b); }
+    if (black < n * .8) return d;
+    for (let i = 0; i < v.length; i += 4) { const s = v[i] + v[i + 1] + v[i + 2] < 36 ? [0, 0, 0] : [v[i], v[i + 1], v[i + 2]]; v[i] = 255 - s[0]; v[i + 1] = 255 - s[1]; v[i + 2] = 255 - s[2]; }
+    x.putImageData(p, 0, 0); return c.toDataURL('image/png');
+  } catch (e) { return d; }
+}
 async function loadQimgs(ids) {
   ids = [...new Set(ids)].filter(id => id && !(id in QIMG));
   if (!ids.length || !S.user) return;
@@ -225,7 +241,7 @@ async function loadQimgs(ids) {
     const part = ids.slice(i, i + 40);
     try {
       const { data } = await sb.from('user_kv').select('key,value').eq('user_id', S.user.id).in('key', part.map(qimgKey));
-      (data || []).forEach(r => { QIMG[r.key.slice(11)] = r.value && r.value.d; });
+      await Promise.all((data || []).map(async r => { QIMG[r.key.slice(11)] = await unblack(r.value && r.value.d); }));
     } catch (e) {}
   }
 }
@@ -297,5 +313,5 @@ async function pdfLeft() { try { await loadScript('/kit/pdf.js?v=2'); return win
 async function xlsx(filename, sheets) { await loadScript('/kit/xlsx.js?v=1'); window.MMXLSX.download(filename, sheets); }
 
 window.MMK = { sb, SB_URL, SB_KEY, S, pro, esc, fixLt, fixLtAll, pdf, pdfLeft, xlsx, toast, typeset, chrome, boot, fetchAll, fetchIn, chapters, kvGet, kvSet,
-  LET, kind, isRA, isSC, keyText, texToHtml, boards, inkPaperSvg, myQuestions, saveMyQuestions, myToQ, loadQimgs, saveQimg, fillQimgs, qimgHtml, sheetUses, useSheet, typeName, srcText, body, optLabel, hash, rng, shuffle };
+  LET, kind, isRA, isSC, keyText, texToHtml, boards, inkPaperSvg, myQuestions, saveMyQuestions, myToQ, loadQimgs, saveQimg, qimg: id => QIMG[id], fillQimgs, qimgHtml, sheetUses, useSheet, typeName, srcText, body, optLabel, hash, rng, shuffle };
 })();

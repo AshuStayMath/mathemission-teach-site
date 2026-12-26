@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/kit/kit.css?v=9">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="/kit/kit.js?v=12"></script>
+<script src="/kit/kit.js?v=13"></script>
 <style>
 .ix-zap,.ixo-zap{--ix:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M13 2L3 14h9l-1 8 10-12h-9l1-8z%22/%3E%3C/svg%3E")}
 /* Worksheet or DPP switch */
@@ -99,6 +99,7 @@
 #sheet .cols{column-count:2;column-gap:9mm;column-rule:1px solid var(--rule)}
 /* questions */
 #sheet .pq{display:flex;align-items:baseline;gap:2mm;break-inside:avoid;margin:0 0 4.6mm}
+#sheet .pq:has(.stem>p:empty+.qimg){align-items:flex-start}#sheet .pq .stem>p:empty{display:none}#sheet .qimg img{margin:0}
 #sheet .pq .n{flex:none;width:6.5mm;text-align:right;font:700 10.6pt/1.5 Inter,sans-serif;color:var(--blue);font-variant-numeric:tabular-nums}
 #sheet .pq .n::after{content:"."}
 #sheet .pq .b{flex:1;min-width:0}
@@ -847,7 +848,7 @@ async function sheet() {
         <div class="qtools" style="margin-top:8px"><button data-a="up">↑</button><button data-a="down">↓</button><button data-a="del">Remove</button></div></article>`; n++; return `<article class="q" data-id="${esc(id)}"><header><span><span class="qn">Q${n}</span>${esc(K.srcText(q))}${q.chapter_id ? ' · ' + esc(chName(q.chapter_id)) : ''}${alsoTag(q)}</span><span>${esc(q.difficulty || '')}${K.kind(q) === 'subj' && q.marks ? ' · ' + q.marks + ' marks' : ''}</span></header>
         ${K.body(q)}
         <details class="ha"><summary>Answer</summary><div class="ans"><span>Key</span>${esc(K.keyText(q))}</div></details>
-        <div class="qtools" style="margin-top:8px"><button data-a="up">↑</button><button data-a="down">↓</button>${q.passage_id ? (q._pass ? '<button data-a="swap">Swap the set</button><button data-a="del">Remove the set</button>' : '') : '<button data-a="swap">Swap for another</button><button data-a="del">Remove</button>'}</div></article>`; }).join('')}`).join('')}
+        <div class="qtools" style="margin-top:8px"><button data-a="up">↑</button><button data-a="down">↓</button>${q.passage_id ? (q._pass ? '<button data-a="swap">Swap the set</button><button data-a="del">Remove the set</button>' : '') : `${isPic(id) ? '<button data-a="text"><i class=ix-zap></i>Make it editable</button>' : ''}<button data-a="swap">Swap for another</button><button data-a="del">Remove</button>`}</div></article>`; }).join('')}`).join('')}
     ${W.items.length ? '' : '<div class="box"><h3>Your blank worksheet</h3><p class="small">Add questions with the buttons below. They print in the Mathemission design, with sections, marks and an answer key.</p></div>'}
     <div class="box"><h3>Add to this sheet</h3><div class="actions" style="margin-top:6px">
       <button class="btn ghost" id="addMy"><i class=ix-plus></i>From My Questions</button><button class="btn ghost" id="addNew">✎ Write a new question</button>
@@ -948,7 +949,10 @@ function shrinkLogo(file) {
   });
 }
 
+/* a question from a screenshot that is still only a picture (not read into text yet) */
+const isPic = id => { const r = /^MY-/.test(id) && MYQ[id.slice(3)]; return !!(r && r.img && r.src !== 'screenshot-ai'); };
 async function act(id, a) {
+  if (a === 'text') return picToText(id.slice(3));
   if (qOf(id) && qOf(id).passage_id) return actSet(id, a);
   const i = W.items.indexOf(id), q = qOf(id);
   const same = W.items.map((x, j) => j).filter(j => bucketOf(qOf(W.items[j])) === bucketOf(q));
@@ -1030,10 +1034,24 @@ function pickMine() {
   const ps = document.querySelector('.pick-sheet'); if (ps) K.fillQimgs(ps);
 }
 /* From screenshot (20 Dec 2026, shot.js): pictures → picture questions, saved in My Questions and added to this sheet */
+async function loadShot() {
+  try { if (!window.MMShot) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = '/worksheet/shot.js?v=2'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }); }
+  catch (e) { toast('Couldn’t open the screenshot tool. Check your connection.'); return false; }
+  return true;
+}
+/* "Make it editable" on a picture question already on the sheet (26 Dec 2026): read it, check it, save it over the same question */
+async function picToText(id) {
+  await K.loadQimgs([id]);
+  if (!K.qimg(id)) return toast('Picture not found. Check your connection.');
+  if (!await loadShot()) return;
+  window.MMShot.edit({ rec: MYQ[id], data: K.qimg(id), chapters: CH, onDone: ([r]) => {
+    MYQ[r.id] = r; const q = K.myToQ(r), m = META.findIndex(x => x.id === q.id); FULL[q.id] = q; if (m >= 0) META[m] = q;
+    toast('Question saved.'); sheet();
+  } });
+}
 async function pickShot() {
   if (!K.S.user) return toast('Sign in first: picture questions are saved in your account.');
-  try { if (!window.MMShot) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = '/worksheet/shot.js?v=1'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }); }
-  catch (e) { return toast('Couldn’t open the screenshot tool. Check your connection.'); }
+  if (!await loadShot()) return;
   window.MMShot.open({ track: track(), chapters: CH, onDone: recs => {
     const max = PRO() ? PRO_MAX : FREE_MAX;
     recs.forEach(r => { MYQ[r.id] = r; const q = K.myToQ(r); META.push(q); FULL[q.id] = q; if (W.items.length < max) W.items.push(q.id); });
