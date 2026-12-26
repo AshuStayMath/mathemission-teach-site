@@ -1198,7 +1198,7 @@ function pickMine() {
 }
 /* From screenshot (20 Dec 2026, shot.js): pictures → picture questions, saved in My Questions and added to this sheet */
 async function loadShot() {
-  try { if (!window.MMShot) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = '/worksheet/shot.js?v=6'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }); }
+  try { if (!window.MMShot) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = '/worksheet/shot.js?v=7'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }); }
   catch (e) { toast('Couldn’t open the screenshot tool. Check your connection.'); return false; }
   return true;
 }

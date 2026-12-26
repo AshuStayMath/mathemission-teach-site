@@ -275,7 +275,10 @@ const addLabel = () => (st.edit || (st.mine && st.crops.length === 1) ? 'Save th
 /* maths buttons: label, what goes in (¦ = where the cursor, or the selected text, goes), tooltip */
 const KEYS = [['a/b', '\\frac{¦}{}', 'Fraction'], ['x²', '^{¦}', 'Power'], ['x₁', '_{¦}', 'Subscript'], ['√', '\\sqrt{¦}', 'Square root'], ['|x|', '\\left|¦\\right|', 'Modulus'], ['≤', '\\le ', 'Less than or equal'], ['≥', '\\ge ', 'Greater than or equal'], ['≠', '\\ne ', 'Not equal'],
   ['π', '\\pi ', 'Pi'], ['θ', '\\theta ', 'Theta'], ['∞', '\\infty ', 'Infinity'], ['∫', '\\int_{¦}^{} ', 'Integral'], ['lim', '\\lim_{x \\to ¦} ', 'Limit']];
-const inMath = t => (t.replace(/\\\$/g, '').match(/\$/g) || []).length % 2 === 1;
+/* an open $, \( or \[ before the caret */
+const inMath = t => { t = t.replace(/\\\\|\\\$/g, ''); return (t.match(/\$/g) || []).length % 2 === 1 || t.lastIndexOf('\\(') > t.lastIndexOf('\\)') || t.lastIndexOf('\\[') > t.lastIndexOf('\\]'); };
+/* maths wider than the paper is made smaller, as on the printed sheet */
+const fitMaths = el => el.querySelectorAll('mjx-container').forEach(m => { m.style.zoom = ''; const room = m.parentElement.closest('li,div').clientWidth, w = m.getBoundingClientRect().width, need = Math.max(w, m.scrollWidth); if (room && need > room + 1) m.style.zoom = Math.max(0.55, (room - 2) / need).toFixed(3); });
 function put(ta, tpl) {
   const a = ta.selectionStart, b = ta.selectionEnd, sel = ta.value.slice(a, b), maths = inMath(ta.value.slice(0, a));
   const wrap = tpl !== '$' && !maths, t = tpl === '$' ? '$¦$' : wrap ? '$' + tpl.trimEnd() + '$' : tpl;
@@ -363,8 +366,8 @@ function stageAnswers() {
     const o = ['sc', 'mc'].includes(q.type) && q.ai.options.some(t => t.trim()) ? q.ai.options : [], short = o.every(t => t.replace(/\\[a-z]+|[${}\\]/gi, '').length < 24);
     out.innerHTML = (K.texToHtml(q.ai.stem) || '<em>No text yet</em>') + (o.length ? `<ol class="${short ? 'c2' : ''}">${o.map((t, j) => `<li><b>(${'ABCDEF'[j]})</b>${esc(t)}</li>`).join('')}</ol>` : '') + (q.keepPic ? `<img src="${q.data}" alt="">` : '');
     const odd = [q.ai.stem, ...o].some(inMath), say = m => { warn.hidden = !m; warn.textContent = m; };
-    say(odd ? 'A $ sign is missing: every piece of maths needs one before and one after it.' : '');
-    await K.typeset(out);
+    say(odd ? 'Some maths is not closed. Check the $ sign before and after each piece of maths.' : '');
+    await K.typeset(out); fitMaths(out);
     if (!odd && out.isConnected && out.querySelector('mjx-merror,[data-mml-node="merror"]')) say('Some maths could not be shown. Check for a missing { } or a wrong command.');
   };
   const draw = el => { drawL(el); drawR(el); };

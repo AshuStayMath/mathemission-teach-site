@@ -112,7 +112,10 @@ const TYPES = [['sc', 'Single correct'], ['mc', 'Multiple correct'], ['num', 'Nu
 const KEYS = [['a/b', '\\frac{¦}{}', 'Fraction'], ['x²', '^{¦}', 'Power'], ['x₁', '_{¦}', 'Subscript'], ['√', '\\sqrt{¦}', 'Square root'], ['|x|', '\\left|¦\\right|', 'Modulus'], ['≤', '\\le ', 'Less than or equal'], ['≥', '\\ge ', 'Greater than or equal'], ['≠', '\\ne ', 'Not equal'],
   ['π', '\\pi ', 'Pi'], ['θ', '\\theta ', 'Theta'], ['∫', '\\int_{¦}^{} ', 'Integral'], ['lim', '\\lim_{x \\to ¦} ', 'Limit']];
 const KEYS2 = [['Σ', '\\sum_{r=1}^{n} ¦', 'Sum'], ['vec', '\\vec{¦}', 'Vector'], ['∞', '\\infty ', 'Infinity'], ['matrix', '\\begin{bmatrix} ¦ & \\\\ & \\end{bmatrix}', 'Matrix'], ['∈', '\\in ', 'Belongs to'], ['ℝ', '\\mathbb{R}', 'Real numbers'], ['α', '\\alpha ', 'Alpha'], ['β', '\\beta ', 'Beta'], ['→', '\\to ', 'Arrow'], ['(i) (ii)', '\n(i) ¦\n(ii) ', 'Parts on new lines'], ['\\choice', '\\choice{¦}{}{}{}', 'Four options in one line of LaTeX']];
-const inMath = t => (t.replace(/\\\$/g, '').match(/\$/g) || []).length % 2 === 1;
+/* an open $, \( or \[ before the caret */
+const inMath = t => { t = t.replace(/\\\\|\\\$/g, ''); return (t.match(/\$/g) || []).length % 2 === 1 || t.lastIndexOf('\\(') > t.lastIndexOf('\\)') || t.lastIndexOf('\\[') > t.lastIndexOf('\\]'); };
+/* maths wider than the paper is made smaller, as on the printed sheet */
+const fitMaths = el => el.querySelectorAll('mjx-container').forEach(m => { m.style.zoom = ''; const room = m.parentElement.closest('li,div').clientWidth, w = m.getBoundingClientRect().width, need = Math.max(w, m.scrollWidth); if (room && need > room + 1) m.style.zoom = Math.max(0.55, (room - 2) / need).toFixed(3); });
 function put(ta, tpl, plain) {
   const a = ta.selectionStart ?? ta.value.length, b = ta.selectionEnd ?? a, sel = ta.value.slice(a, b), maths = inMath(ta.value.slice(0, a));
   const t = tpl === '$' ? '$¦$' : plain || maths ? tpl : '$' + tpl.trimEnd() + '$', at = t.indexOf('¦'), txt = t.replace('¦', () => sel);
@@ -404,7 +407,7 @@ async function bankTap(btn) {
 /* ---------- from a screenshot (the Worksheet Builder's window, shot.js) ---------- */
 async function fromShot(id) {
   if (!K.S.user) return toast('Sign in first: picture questions are saved in your account.');
-  try { if (!window.MMShot) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = '/worksheet/shot.js?v=6'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }); }
+  try { if (!window.MMShot) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = '/worksheet/shot.js?v=7'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }); }
   catch (e) { return toast('Couldn’t open the screenshot tool. Check your connection.'); }
   const onDone = recs => { recs.forEach(r => { ALL[r.id] = r; }); toast(recs.length > 1 ? `${recs.length} questions saved.` : 'Question saved.'); draw(); };
   if (!id) return window.MMShot.open({ track: F.track || 'adv', chapters: CH, mine: true, onDone });
@@ -466,8 +469,8 @@ function openEditor(id) {
     const k = $('#eKey'), L = (Array.isArray(r.ans) ? r.ans : typeof r.ans === 'number' && isOpt() ? [r.ans] : []).map(j => `(${K.LET[j]})`).join(', ');
     k.innerHTML = isOpt() ? (L ? `Answer key: <b>${L}</b>` : 'Tap the letter of the correct option.') : r.ans !== null && String(r.ans).trim() ? `Answer key: <b>${esc(String(r.ans))}</b>` : '';
     const odd = texts.some(inMath), warn = $('#eWarn'), say = m => { warn.hidden = !m; warn.textContent = m; };
-    say(odd ? 'A $ sign is missing: every piece of maths needs one before and one after it.' : '');
-    K.fillQimgs(out); await typeset($('.edr'));
+    say(odd ? 'Some maths is not closed. Check the $ sign before and after each piece of maths.' : '');
+    K.fillQimgs(out); await typeset($('.edr')); fitMaths(out);
     if (!odd && out.isConnected && out.querySelector('mjx-merror,[data-mml-node="merror"]')) say('Some maths could not be shown. Check for a missing { } or a wrong command.');
   };
   const soon = () => { clearTimeout(timer); timer = setTimeout(show, 300); };
