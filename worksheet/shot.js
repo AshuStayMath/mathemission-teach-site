@@ -22,6 +22,7 @@ const CSS = `
 .shot-win .sw-f p{margin:0 auto 0 0;font-size:13px;color:var(--muted)}
 .shot-win .sw-b{flex:1;min-height:0;overflow-y:auto;padding:16px 18px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .shot-win .sq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.shot-win .sq.one{grid-template-columns:minmax(0,1fr)}.shot-win .sq.one .sq-l{display:none}
 .shot-win .sq+.sq{margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
 .shot-win .sq-l{position:sticky;top:0}
 .shot-win .sq-t{font-size:12.5px;font-weight:600;color:var(--muted);margin:0 0 6px}
@@ -77,13 +78,18 @@ function open(o) {
   document.addEventListener('paste', onPaste);
   stageAdd();
 }
-/* one saved picture question, straight to step 3; its record is updated, not copied */
+/* one saved question of the teacher's own, straight to the check screen; its record is updated, not copied.
+ * o.data = its picture (or nothing: a typed question); o.read = turn the picture into text at once.
+ * A matching question (one correct option) is edited as single correct and stays a matching question. */
 function edit(o) {
   open({ track: o.rec.track, chapters: o.chapters, onDone: o.onDone });
   st.edit = o.rec;
-  st.crops = [{ type: o.rec.type, ans: o.rec.ans, text: o.rec.stem || '', marks: o.rec.marks || 4, ai: null, keepPic: true, data: o.data }];
+  const r = o.rec, opts = (r.options || []).map(t => String(t || '')), typed = !!String(r.stem || '').trim() || opts.some(t => t.trim());
+  while (opts.length < 4) opts.push('');
+  const ai = typed && !o.read ? { stem: r.stem || '', options: opts, note: '', has_figure: false } : null;
+  st.crops = [{ type: r.type === 'match' ? 'sc' : r.type, ans: r.ans, text: r.stem || '', marks: r.marks || 4, ai, open: !!ai, keepPic: !!r.img || !ai, data: o.data }];
   stageAnswers();
-  box().querySelector('[data-ai]').click();
+  if (o.read) box().querySelector('[data-ai]').click();
 }
 function close() { document.removeEventListener('paste', onPaste); document.querySelector('.shot-sheet')?.remove(); st = null; }
 const box = () => document.querySelector('.shot-sheet');
@@ -311,8 +317,8 @@ function stageAnswers() {
       ${many && !K.pro() && st.crops.some(q => !q.ai && !q.busy) ? '<button class="btn ghost" id="shAll"><i class=ix-zap></i>Turn all into text</button>' : ''}
       ${chs.length ? `<select class="i" id="shChap" aria-label="Chapter (optional)"><option value="">Chapter (optional)</option>${chs.map(ch => `<option value="${ch.id}"${st.edit && +st.edit.chapter_id === +ch.id ? ' selected' : ''}>${esc(ch.name)}</option>`).join('')}</select>` : '<span style="margin-left:auto"></span>'}
       <button class="sw-x" data-x aria-label="Close" title="Close">×</button></div>
-    <div class="sw-b">${st.crops.map((q, i) => `<div class="sq shot-q" data-i="${i}"><div class="sq-l"></div><div class="sq-r"></div></div>`).join('')}</div>
-    <div class="sw-f"><p>Also saved in My Questions.</p>${st.edit ? '' : '<button class="btn ghost" id="shMore"><i class=ix-plus></i>Another picture</button>'}<button class="btn" id="shAdd">${addLabel()}</button></div>`);
+    <div class="sw-b">${st.crops.map((q, i) => `<div class="sq shot-q${q.data ? '' : ' one'}" data-i="${i}"><div class="sq-l"></div><div class="sq-r"></div></div>`).join('')}</div>
+    <div class="sw-f"><p>${st.edit ? 'This also changes it in My Questions.' : 'Also saved in My Questions.'}</p>${st.edit ? '' : '<button class="btn ghost" id="shMore"><i class=ix-plus></i>Another picture</button>'}<button class="btn" id="shAdd">${addLabel()}</button></div>`);
   c.classList.remove('shot-card'); c.classList.add('shot-win');
   const chk = q => (q.checkAns ? ' <span class="lockt">Check this: read from the picture</span>' : '');
   const answer = q => {
@@ -331,12 +337,12 @@ function stageAnswers() {
     if (q.busy) { r.innerHTML = '<p class="sq-t">How it prints</p><div class="sq-paper sq-wait"><em>Reading your question…</em></div>'; return; }
     const seen = !q.ai && !st.edit && q.pic.found.length > 1 && q.b.w * q.b.h > q.pic.w * q.pic.h * .9 ? q.pic.found.length : 0;
     const read = q.ai ? `<div class="sq-hd"><p class="sq-t">How it prints</p>${q.only ? '' : `<button class="sq-lnk" data-edit aria-expanded="${!!q.open}">${q.open ? 'Close editing' : 'Edit text'}</button>`}</div>
-        <div class="sq-paper"><b>${n}.</b><div class="sq-pv"></div></div><p class="sq-warn" hidden></p>${q.ai.note ? `<p class="small dim">Please check: ${esc(q.ai.note)}</p>` : ''}
+        <div class="sq-paper">${st.edit ? '' : `<b>${n}.</b>`}<div class="sq-pv"></div></div><p class="sq-warn" hidden></p>${q.ai.note ? `<p class="small dim">Please check: ${esc(q.ai.note)}</p>` : ''}
         ${q.open && !q.only ? `<div class="sq-ed"><p class="sq-t">Question text (maths goes between $ signs)</p>
           <div class="sq-keys"><button data-key="$" title="Maths: puts $ signs round the selected text">$ $</button>${KEYS.map(([l, , tip], k) => `<button data-key="${k}" title="${tip}" aria-label="${tip}">${l}</button>`).join('')}<span data-pslot style="display:contents">${partsBtn(q)}</span></div>
           <textarea class="i" data-stem aria-label="Question text">${esc(q.ai.stem)}</textarea>
           ${['sc', 'mc'].includes(q.type) ? q.ai.options.map((t, j) => `<div class="sq-opt"><b>${'ABCDEF'[j]}</b><input class="i" data-opt="${j}" value="${esc(t)}" aria-label="Option ${'ABCDEF'[j]}"></div>`).join('') : ''}</div>` : ''}
-        <div class="sq-ft"><span class="sq-t" style="margin:0">Print as</span><div class="seg">${[['text', 'Text'], ['both', q.ai.has_figure ? 'Text + picture (has a figure)' : 'Text + picture'], ['pic', 'Picture only']].map(([k, l]) => `<button data-as="${k}" class="${as(q) === k ? 'on' : ''}" aria-pressed="${as(q) === k}">${l}</button>`).join('')}</div></div>`
+        ${q.data ? `<div class="sq-ft"><span class="sq-t" style="margin:0">Print as</span><div class="seg">${[['text', 'Text'], ['both', q.ai.has_figure ? 'Text + picture (has a figure)' : 'Text + picture'], ['pic', 'Picture only']].map(([k, l]) => `<button data-as="${k}" class="${as(q) === k ? 'on' : ''}" aria-pressed="${as(q) === k}">${l}</button>`).join('')}</div></div>` : ''}`
       : seen ? `<div class="sq-read"><p class="small">This picture seems to have <b>${seen} questions</b>.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-crop>Split them</button><button class="btn ghost" data-ai>It is one question</button></div></div>`
       : `<div class="sq-read"><p class="small">The picture will print as it is. As text it prints sharper, and you can edit it.</p><button class="btn" data-ai><i class=ix-zap></i>Turn into text</button></div>`;
     r.innerHTML = `${read}
@@ -347,7 +353,7 @@ function stageAnswers() {
   const grow = el => { const t = el.querySelector('[data-stem]'); if (t) { t.style.height = 'auto'; t.style.height = Math.min(340, t.scrollHeight + 4) + 'px'; } };
   /* left: the picture */
   const drawL = el => {
-    const q = st.crops[+el.dataset.i], n = +el.dataset.i + 1;
+    const q = st.crops[+el.dataset.i], n = +el.dataset.i + 1; if (!q.data) return;
     el.querySelector('.sq-l').innerHTML = `<p class="sq-t">${many ? `Question ${n}: your` : 'Your'} picture</p><div class="sq-pic"><img src="${q.data}" alt="Question ${n}"></div>
       ${st.edit ? '' : `<div class="sq-ft" style="margin-top:0"><button class="sq-lnk" data-crop>Crop or split</button><button class="sq-lnk" data-del>${many ? 'Remove' : 'Use a different picture'}</button></div>`}`;
   };
@@ -429,17 +435,18 @@ function stageAnswers() {
     if (st.crops.some(q => q.busy)) return K.toast('Still reading. One moment.');
     const miss = st.crops.findIndex(q => (q.type === 'sc' && typeof q.ans !== 'number') || (q.type === 'mc' && !(q.ans || []).length) || (q.type === 'num' && isNaN(parseFloat(String(q.ans ?? '').replace('−', '-')))));
     if (miss >= 0) { c.querySelectorAll('.shot-q')[miss].scrollIntoView({ behavior: 'smooth', block: 'center' }); return K.toast(`Question ${miss + 1}: add the answer.`); }
+    if (st.crops.some(q => !q.data && !q.ai.stem.trim())) return K.toast('Write the question first.');
     const b = c.querySelector('#shAdd'); b.disabled = true; b.textContent = 'Saving…';
     try {
       const chap = +(c.querySelector('#shChap') || {}).value || null, now = Date.now(), recs = [];
       for (const [i, q] of st.crops.entries()) {
         const ai = q.only ? null : q.ai;
         const id = st.edit ? st.edit.id : 'q' + now.toString(36) + i.toString(36) + Math.random().toString(36).slice(2, 5);
-        const pic = !ai || q.keepPic || !ai.stem.trim();
+        const pic = !!q.data && (!ai || q.keepPic || !ai.stem.trim());
         if (pic && !await K.saveQimg(id, q.data)) throw new Error('Couldn’t save the pictures to your account. Check your internet and try again.');
         const opts = ai && ai.options.some(t => t.trim()) ? ai.options.map(t => t.trim()) : ['', '', '', ''];
         const { img: _img, ...was } = st.edit || {};   // an edited question keeps its other fields (extra chapters, solution, difficulty)
-        recs.push({ difficulty: 'Moderate', solution: '', ...was, id, track: st.track, chapter_id: chap, type: q.type, stem: (ai ? ai.stem : q.text).trim(), ...(pic ? { img: true } : {}), src: ai ? 'screenshot-ai' : 'screenshot',
+        recs.push({ difficulty: 'Moderate', solution: '', ...was, id, track: st.track, chapter_id: chap, type: was.type === 'match' && q.type === 'sc' ? 'match' : q.type, stem: (ai ? ai.stem : q.text).trim(), ...(pic ? { img: true } : {}), ...(q.data ? { src: ai ? 'screenshot-ai' : 'screenshot' } : {}),
           ...(q.type === 'sc' || q.type === 'mc' ? { options: opts } : {}), ans: q.type === 'subj' ? (q.ans || '') : q.ans, marks: q.type === 'subj' ? q.marks : 4,
           updated: now });
       }
