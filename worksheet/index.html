@@ -682,7 +682,7 @@ function form() {
  * Was two buttons under the long form. Now each way of adding a question starts the blank sheet and opens its own tool. */
 const OWN = [
   ['addNew', 'ix-penline', 'Write a question', 'Type the question, options and answer. Maths in LaTeX works.'],
-  ['addShot', 'ix-image', 'From a screenshot', 'Paste or upload a picture, then turn it into text you can edit.'],
+  ['addShot', 'ix-image', 'From a screenshot', 'Paste a picture. Teach types it for you to check.'],
   ['addMy', 'ix-check', 'From My Questions', 'Pick from the questions you have already saved.'],
   ['addInk', 'ix-printer', 'Handwritten page', 'Print a page you wrote on the Teach board.'],
 ];
@@ -1191,7 +1191,7 @@ function pickMine() {
 }
 /* From screenshot (20 Dec 2026, shot.js): pictures → picture questions, saved in My Questions and added to this sheet */
 async function loadShot() {
-  try { if (!window.MMShot) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = '/worksheet/shot.js?v=3'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }); }
+  try { if (!window.MMShot) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = '/worksheet/shot.js?v=4'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }); }
   catch (e) { toast('Couldn’t open the screenshot tool. Check your connection.'); return false; }
   return true;
 }
