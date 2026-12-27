@@ -145,6 +145,8 @@ a.btn{text-decoration:none}
 #pvwrap{position:fixed;inset:0;z-index:60;background:#0b1020e8;overflow:auto;padding:70px 12px 40px}
 #pvwrap .pbar{position:fixed;top:0;left:0;right:0;z-index:61;display:flex;gap:8px;justify-content:center;align-items:center;padding:12px;background:#060b1f;border-bottom:1px solid var(--line)}
 #pvwrap .pbar span{color:var(--muted);font-size:13px;margin-right:auto;padding-left:6px}
+#pvwrap .pbar .btn{white-space:nowrap;flex:none}
+.pdf-box{position:fixed;inset:0;z-index:95;background:#000a;display:grid;place-items:center;padding:14px}.pdf-box .box{max-width:440px;width:100%;margin:0}.pdf-box p{overflow-wrap:anywhere}
 #pvwrap [data-my]{position:relative}
 #pvwrap .pvEd{position:absolute;right:0;top:-1mm;padding:3px 9px;border:1px solid #1860dc;border-radius:7px;background:#fff;color:#1860dc;font:600 12.5px Inter,sans-serif;cursor:pointer}
 #pvwrap #sheet .set>div:not(.cols)>.pq .pvEd{right:-13mm}
@@ -1267,7 +1269,9 @@ function savePrefs() { PREFS = { inst: W.inst, teacher: W.teacher, batch: W.batc
 
 /* ---------------- the printed sheet ---------------- */
 function setOrder(k) {
-  if (k === 0) return W.items.slice();
+  /* the order the sheet prints in (section by section), so the answer key and the solutions carry the same numbers
+     even when the questions were picked in a mixed order (PYQ Bank, sets, own questions; 27 Dec 2026) */
+  if (k === 0) return sections(W.items).flatMap(s => s.ids);
   const r = K.rng((W.id || W.title) + '|set' + k);
   return sections(W.items).flatMap(s => s.b === 'para' ? K.shuffle([...new Set(s.ids.map(id => qOf(id).passage_id))], r).flatMap(pid => s.ids.filter(id => qOf(id).passage_id === pid)) : K.shuffle(s.ids, r));
 }
@@ -1341,12 +1345,13 @@ async function solsHtml() {
   const sol = Object.fromEntries((bankIds.length ? await K.fetchIn('solutions', 'question_id,key_idea,full_html,alt_html', 'question_id', bankIds) : []).map(s => [s.question_id, s]));
   W.items.filter(id => /^MY-/.test(id) && qOf(id).sol_html).forEach(id => { sol[id] = { full_html: qOf(id).sol_html }; });
   return `<section class="set">${masthead('Solutions', '')}<div class="title">${esc(W.title)}${W.sets > 1 ? ' · in Set A order' : ''}</div>
-    ${W.items.filter(isQ).map((id, i) => { const s = sol[id], q = qOf(id); return `<div class="sol"><div class="hd"><span class="pq" style="margin:0"><span class="n">${i + 1}</span></span><span class="chip">Answer ${esc(K.keyText(q))}</span></div>
+    ${setOrder(0).filter(isQ).map((id, i) => { const s = sol[id], q = qOf(id); return `<div class="sol"><div class="hd"><span class="pq" style="margin:0"><span class="n">${i + 1}</span></span><span class="chip">Answer ${esc(K.keyText(q))}</span></div>
       ${s ? `${s.key_idea ? `<div class="lb">Key idea</div><div>${s.key_idea}</div>` : ''}${s.full_html ? `<div class="lb">Solution</div><div>${s.full_html}</div>` : ''}${s.alt_html ? `<div class="lb">Another way</div><div>${s.alt_html}</div>` : ''}` : '<div><i>No written solution for this question yet.</i></div>'}</div>`; }).join('')}</section>`;
 }
+const footText = () => (K.pro() ? [W.inst, W.teacher].filter(Boolean).join(' · ') : 'Made with Mathemission Teach · teach.mathemission.in');
 /* Page footer and numbers go in the page margins (Chrome / Edge print them on every page). */
 function pageStyle() {
-  const foot = K.pro() ? [W.inst, W.teacher].filter(Boolean).join(' · ') : 'Made with Mathemission Teach · teach.mathemission.in';
+  const foot = footText();
   const css = s => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, ' ') + '"';
   document.getElementById('pagestyle').textContent = `@media print{@page{
     @bottom-left{content:${css(foot)};font:8pt Inter,sans-serif;color:#6b7799}
@@ -1384,6 +1389,41 @@ function fitMaths(el) {
     if (room && w > room + 1) m.style.zoom = Math.max(0.55, (room - 2) / w).toFixed(3);
   });
 }
+const fileTitle = () => (W.title || 'Worksheet').replace(/[\\/:*?"<>|]/g, '-');
+/* "Download PDF" (27 Dec 2026): the page makes the file itself (kit/sheetpdf.js), for tablets and installed apps where the
+ * browser's print window does not open. "Print" still uses that window. */
+async function downloadPdf(sheetEl) {
+  document.querySelector('.pdf-box')?.remove();
+  const box = document.createElement('div'); box.className = 'pdf-box'; let stop = false;
+  box.innerHTML = '<div class="box" role="dialog" aria-label="Download PDF"><h3>Making your PDF</h3><p data-t aria-live="polite">Laying out the pages…</p><div class="actions"><button class="btn ghost" data-x>Cancel</button></div></div>';
+  const h = box.querySelector('h3'), t = box.querySelector('[data-t]'), acts = box.querySelector('.actions');
+  acts.querySelector('[data-x]').onclick = () => { stop = true; box.remove(); };
+  document.body.appendChild(box);
+  try {
+    if (!window.MMSHEETPDF) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = '/kit/sheetpdf.js?v=1'; s.onload = ok; s.onerror = () => { s.remove(); bad(new Error('no connection')); }; document.head.appendChild(s); });
+    const blob = await MMSHEETPDF.make(sheetEl, { foot: footText(), title: W.title, onPage: (i, n) => { if (stop) throw new Error('stopped'); t.textContent = `Page ${i} of ${n}`; } });
+    if (stop) return;
+    const name = fileTitle() + '.pdf', url = URL.createObjectURL(blob);
+    const save = () => { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+    let file = null; try { file = new File([blob], name, { type: 'application/pdf' }); if (!(navigator.canShare && navigator.canShare({ files: [file] }))) file = null; } catch (e) { file = null; }
+    /* iPad and iPhone (27 Dec 2026): a download can get lost in the Home Screen app, so the share sheet saves it (Save to Files, Print, WhatsApp).
+       It opens only from a tap, so nothing is saved until the teacher taps the button. */
+    const ios = /iPad|iPhone/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), viaShare = ios && file;
+    const share = async () => { try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== 'AbortError') save(); } };
+    h.textContent = 'Your PDF is ready';
+    t.textContent = viaShare ? `${name}. Tap Save or share, then choose Save to Files, Print or WhatsApp.`
+      : `${name} should now be in your Downloads. If it is not, tap Save again${file ? ', or Share to send it' : ''}.`;
+    acts.innerHTML = (viaShare ? '<button class="btn" data-h>Save or share</button>' : `<button class="btn" data-s>Save again</button>${file ? '<button class="btn ghost" data-h>Share</button>' : ''}`) + '<button class="btn ghost" data-x>Close</button>';
+    const on = (k, f) => { const b = acts.querySelector(k); if (b) b.onclick = f; };
+    on('[data-s]', save); on('[data-h]', share); on('[data-x]', () => { box.remove(); URL.revokeObjectURL(url); });
+    if (!viaShare) save();
+  } catch (e) {
+    if (stop) return;
+    console.warn(e);
+    h.textContent = 'The PDF could not be made'; t.textContent = 'Check your connection and try again, or use Print.';
+    acts.querySelector('[data-x]').textContent = 'Close';
+  }
+}
 async function preview() {
   const b = app.querySelector('#pvbtn'); b.disabled = true; b.textContent = 'Preparing…';
   try {
@@ -1391,7 +1431,7 @@ async function preview() {
     let pv = document.getElementById('pvwrap');
     if (!pv) { pv = document.createElement('div'); pv.id = 'pvwrap'; document.body.appendChild(pv); }
     pv.innerHTML = `<div class="pbar"><span>Preview · ${W.items.filter(isQ).length} questions${W.sets > 1 ? ` · ${W.sets} sets` : ''}${W.key ? ' · answer key' : ''}${W.sols && K.pro() ? ' · solutions' : ''}</span>
-      <button class="btn" id="pvPrint">Print / save as PDF</button><button class="btn ghost" id="pvClose">Back to editing</button></div>`;
+      <button class="btn" id="pvPdf">Download PDF</button><button class="btn ghost" id="pvPrint">Print</button><button class="btn ghost" id="pvClose">Back to editing</button></div>`;
     pv.appendChild(el);
     document.body.style.overflow = 'hidden';
     await Promise.all([typeset(el), document.fonts ? document.fonts.ready : null]);
@@ -1406,9 +1446,10 @@ async function preview() {
     });
     const close = () => { document.body.style.overflow = ''; document.body.appendChild(el); el.innerHTML = ''; pv.remove(); };
     pv.querySelector('#pvClose').onclick = close;
+    pv.querySelector('#pvPdf').onclick = async () => { if (await sheetGate()) downloadPdf(el); };
     pv.querySelector('#pvPrint').onclick = async () => {
       if (!await sheetGate()) return;
-      document.title = W.title.replace(/[\\/:*?"<>|]/g, '-');
+      document.title = fileTitle();
       window.print();
       document.title = 'Worksheet Builder · Mathemission Teach';
     };
