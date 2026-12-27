@@ -191,7 +191,7 @@ caption Each number is the right neighbour above it minus the left one. Tap Next
 ## Your turn: link it into your brain
 This note is **your copy**. Change anything. The original stays in AK's Lab.
 1. **Read** it once with a pen in hand.
-2. **Link:** tap [[Binomial Theorem]] and [[Finite Differences]]. If that note is not in your notebook yet, the tap opens a new blank note with that title. In each, write 3 lines in your own words: what the idea says and where you would use it.
+2. **Link:** tap [[Binomial Theorem]] and [[Finite Differences]]. Each one opens a short MM Note on that idea. Read it, then start your own note about it and write 3 lines in your own words: what the idea says and where you would use it.
 3. **Connect:** add one link to a note of yours where an alternating binomial sum appeared (a question, a lecture, a trick).
 4. **Modify:** add your own example or classroom story below.
 <!-- /teach -->
@@ -206,7 +206,7 @@ This note is **your copy**. Change anything. The original stays in AK's Lab.
 ## Your turn: link it into your notes
 This note is **your copy** in My Notes. Change anything. The original stays with AK.
 1. **Read** it once with a pen in hand.
-2. **Link:** tap [[Binomial Theorem]] and [[Finite Differences]]. If that note is not in your notebook yet, the tap opens a new blank note with that title. In each, write 3 lines in your own words: what the idea says and where you would use it.
+2. **Link:** tap [[Binomial Theorem]] and [[Finite Differences]]. Each one opens a short MM Note on that idea. Read it, then start your own note about it and write 3 lines in your own words: what the idea says and where you would use it.
 3. **Connect:** add one link to a note of yours where an alternating binomial sum appeared (a PYQ you solved, a chapter note, a question from your Mistake Book).
 4. **Try it:** solve the Try question above before you read its answer, and write your working below.
 <!-- /study -->
