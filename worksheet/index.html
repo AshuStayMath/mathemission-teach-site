@@ -1412,10 +1412,14 @@ async function downloadPdf(sheetEl) {
     const share = async () => { try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== 'AbortError') save(); } };
     h.textContent = 'Your PDF is ready';
     t.textContent = viaShare ? `${name}. Tap Save or share, then choose Save to Files, Print or WhatsApp.`
-      : `${name} should now be in your Downloads. If it is not, tap Save again${file ? ', or Share to send it' : ''}.`;
-    acts.innerHTML = (viaShare ? '<button class="btn" data-h>Save or share</button>' : `<button class="btn" data-s>Save again</button>${file ? '<button class="btn ghost" data-h>Share</button>' : ''}`) + '<button class="btn ghost" data-x>Close</button>';
+      : `${name} should be in your Downloads folder. Tap Open PDF to see it now.`;
+    acts.innerHTML = (viaShare ? '<button class="btn" data-h>Save or share</button>' : `<button class="btn" data-o>Open PDF</button><button class="btn ghost" data-s>Save again</button>${file ? '<button class="btn ghost" data-h>Share</button>' : ''}`) + '<button class="btn ghost" data-x>Close</button>';
     const on = (k, f) => { const b = acts.querySelector(k); if (b) b.onclick = f; };
-    on('[data-s]', save); on('[data-h]', share); on('[data-x]', () => { box.remove(); URL.revokeObjectURL(url); });
+    /* The browser may show nothing when a file is saved (installed app), so the button itself answers (27 Dec 2026). */
+    let copies = 1;
+    const again = e => { const b = e.currentTarget; save(); copies++; b.textContent = 'Saved'; b.disabled = true; t.textContent = `Saved again (copy ${copies}). Look in your Downloads folder for ${name}.`; setTimeout(() => { b.textContent = 'Save again'; b.disabled = false; }, 2000); };
+    const open = () => { if (!window.open(url, '_blank')) t.textContent = `The PDF could not open here. Look in your Downloads folder for ${name}.`; };
+    on('[data-o]', open); on('[data-s]', again); on('[data-h]', share); on('[data-x]', () => { box.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); });
     if (!viaShare) save();
   } catch (e) {
     if (stop) return;
