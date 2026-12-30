@@ -270,7 +270,7 @@ const SRC = {
   adv: { name: 'JEE Advanced PYQs', note: '2006–2026 papers', years: true },
   ra: { name: 'Rankers Assignment Plus', note: 'RA Plus sets' },
   mf: { name: 'MM Fresh Problems', note: "AK's own problems, not from past papers" },
-  sc: { name: 'Sri Chaitanya Style · GTA', note: 'Grand-test style', pro: true },
+  sc: { name: 'Sri Chaitanya Style', note: 'Grand-test style', pro: true },
   fj: { name: 'FIITJEE Style · AITS', note: 'All India Test Series style', pro: true },
   nn: { name: 'Narayana Style · GTA', note: 'Grand-test style', pro: true },
   al: { name: 'ALLEN Style · Test Series', note: 'Leader test style', pro: true },
@@ -285,14 +285,14 @@ function srcNote(s, n) {
   return SRC[s].note;
 }
 const ADV_SRCS = ['adv', 'ra', 'mf', 'sc', 'fj', 'nn', 'al', 'cp', 'my'];
-const MAIN_SRCS = ['main', 'mf', 'cp', 'my'];
+const MAIN_SRCS = ['main', 'mf', 'sc', 'cp', 'my'];   // sc: Sri Chaitanya JEE Main grand tests (GTM), 30 Dec 2026
 function srcOf(q) {
   if (q.my) return 'my';
   if (q.page) return 'page';
   if (/^MF-/.test(q.id)) return 'mf';
   if (/^(CP|BN)-/.test(q.id)) return 'cp';
   if (/^AL-/.test(q.id)) return 'al';
-  if (q.track === 'main') return 'main';
+  if (q.track === 'main') return /^SC-/.test(q.id) ? 'sc' : 'main';
   if (K.isRA(q)) return 'ra';
   const m = /^(SC|FJ|NN)-/.exec(q.id);
   return m ? m[1].toLowerCase() : 'adv';
